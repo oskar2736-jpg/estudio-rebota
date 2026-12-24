@@ -4,13 +4,19 @@
 
 const pausa = () => new Promise(r => { const c = new MessageChannel(); c.port1.onmessage = r; c.port2.postMessage(0); });
 
-async function codecVideo(w, h, fps) {
+/* Safari y todos los navegadores del iPhone: su codificador va mejor con el perfil sencillo de H.264 */
+const WK = /\b(iPad|iPhone|iPod)\b/.test(navigator.userAgent) || /apple/i.test(navigator.vendor || '');
+const espera = ms => new Promise(r => setTimeout(r, ms));
+/* da el primer formato que funciona de verdad: que el navegador diga que lo admite no basta. malos: los que ya han fallado */
+async function codecVideo(w, h, fps, malos = []) {
   if (typeof VideoEncoder === 'undefined' || typeof VideoFrame === 'undefined') return null;
-  const big = w * h > 1100 * 2000, bitrate = Math.round(w * h * fps * .115);
-  const list = [[big ? 'avc1.640033' : 'avc1.64002a', 'avc'], [big ? 'avc1.640034' : 'avc1.640033', 'avc'], ['avc1.4d002a', 'avc'], ['avc1.42002a', 'avc'], ['avc1.42e02a', 'avc'], ['hvc1.1.6.L123.B0', 'hevc'], ['vp09.00.41.08', 'vp9'], ['av01.0.09M.08', 'av1']];
+  const big = w * h > 1100 * 2000, bitrate = Math.round(w * h * fps * .115), nivel = big ? '33' : '2a';
+  const list = [...(WK ? [['avc1.4240' + nivel, 'avc'], ['avc1.42e0' + nivel, 'avc']] : []), [big ? 'avc1.640033' : 'avc1.64002a', 'avc'], [big ? 'avc1.640034' : 'avc1.640033', 'avc'], ['avc1.4d002a', 'avc'], ['avc1.42002a', 'avc'], ['avc1.42e02a', 'avc'], ['hvc1.1.6.L123.B0', 'hevc'], ['vp09.00.41.08', 'vp9'], ['av01.0.09M.08', 'av1']];
   for (const [codec, mux] of list) for (const hardwareAcceleration of ['prefer-hardware', 'no-preference']) {
+    if (malos.includes(codec)) continue;
     const cfg = { codec, width: w, height: h, bitrate, framerate: fps, hardwareAcceleration, latencyMode: 'quality', ...(mux === 'avc' ? { avc: { format: 'avc' } } : mux === 'hevc' ? { hevc: { format: 'hevc' } } : {}) };
-    try { const s = await VideoEncoder.isConfigSupported(cfg); if (s.supported) return { cfg, mux }; } catch (e) { }
+    try { const s = await VideoEncoder.isConfigSupported(cfg); if (!s.supported) continue; } catch (e) { continue; }
+    const p = await prueba(cfg, mux); if (p) return { cfg, mux, full: p.full };
   }
   return null;
 }
@@ -38,12 +44,16 @@ async function codecAudio() {
   return null;
 }
 
-/* algunos navegadores codifican el lienzo en rango completo, que ciertas apps muestran con los colores cambiados.
-   Se prueba con un fotograma y, si pasa, la conversión a rango de vídeo la hace Gfx.yuv() */
-async function rangoCompleto(cfg) {
-  let full = false; const c = document.createElement('canvas'); c.width = cfg.width; c.height = cfg.height; c.getContext('2d').fillRect(0, 0, 9, 9);
-  const e = new VideoEncoder({ output: (_, m) => { if (m?.decoderConfig?.colorSpace?.fullRange) full = true; }, error() { } });
-  try { e.configure(cfg); const f = new VideoFrame(c, { timestamp: 0 }); e.encode(f, { keyFrame: true }); f.close(); await e.flush(); } catch (x) { } finally { try { e.close(); } catch (x) { } } return full;
+/* codifica unos fotogramas de prueba; null si no sale nada útil. full: algunos navegadores codifican el lienzo en rango
+   completo, que ciertas apps muestran con los colores cambiados; si pasa, la conversión a rango de vídeo la hace Gfx.yuv() */
+async function prueba(cfg, mux) {
+  let full = false, n = 0, desc = false, mal = false; const c = document.createElement('canvas'); c.width = cfg.width; c.height = cfg.height; const x = c.getContext('2d'); let e = null;
+  try {
+    e = new VideoEncoder({ output: (_, m) => { n++; const d = m && m.decoderConfig; if (d) { if (d.description) desc = true; if (d.colorSpace && d.colorSpace.fullRange) full = true; } }, error: () => mal = true }); e.configure(cfg);
+    for (let i = 0; i < 3; i++) { x.fillStyle = i & 1 ? '#fff' : '#000'; x.fillRect(0, 0, 9, 9); const f = new VideoFrame(c, { timestamp: Math.round(i * 1e6 / cfg.framerate), duration: Math.round(1e6 / cfg.framerate) }); e.encode(f, { keyFrame: !i }); f.close(); }
+    await Promise.race([e.flush(), espera(6000)]); for (let i = 0; i < 40 && !n && !mal; i++) await espera(25);
+  } catch (q) { mal = true; } finally { try { e.close(); } catch (q) { } c.width = c.height = 0; }
+  return !mal && n && (desc || (mux !== 'avc' && mux !== 'hevc')) ? { full } : null;
 }
 
 /* sonido de todo el vídeo, calculado de una vez y apagado con suavidad al final. tr: tramos {ev, t0, dur, speed} */
@@ -55,9 +65,16 @@ async function pistaSonido(tr, total, snd) {
 
 /* pedir(i, t) da la tirada número i sabiendo que ya van t segundos (o null si el vídeo está completo): recibe un
    sumidero de sonidos y devuelve { speed, look, sc, step() }. on(p) informa del avance de 0 a 1 */
-async function exportarVideo({ pedir, w, h, fps, sound, on, stop }) {
-  const V = await codecVideo(w, h, fps); if (!V) throw new Error('sin-codec'); const A = sound ? await codecAudio() : null; if (sound && !A) throw new Error('sin-codec');
-  try { return await montarVideo({ pedir, w, h, fps, sound, on, stop }, V, A); } finally { if (A && A.cierra) A.cierra(); }
+async function exportarVideo(o) {
+  const malos = []; let ult = null;
+  // si un intento falla se repite con otro formato y, desde el segundo, más pequeño
+  for (let q = 0; q < 3; q++) {
+    if (q) { while (document.hidden && !(o.stop && o.stop())) await espera(300); if (o.stop && o.stop()) throw new Error('cancelado'); }
+    const w = q ? Math.min(o.w, 720) : o.w, h = w * 16 / 9, fps = q > 1 ? Math.min(o.fps, 30) : o.fps, V = await codecVideo(w, h, fps, malos); if (!V) break;
+    const A = o.sound ? await codecAudio() : null; if (o.sound && !A) break;
+    try { return await montarVideo({ ...o, w, h, fps }, V, A); } catch (e) { if (String(e && e.message) === 'cancelado') throw e; console.warn('intento', q + 1, V.cfg.codec, e); ult = e; if (!/^(webgl|sonido)/.test(e.message)) malos.push(V.cfg.codec); } finally { if (A && A.cierra) A.cierra(); }
+  }
+  throw ult || new Error('sin-codec');
 }
 async function montarVideo({ pedir, w, h, fps, sound, on, stop }, V, A) {
   const parar = () => { if (stop && stop()) throw new Error('cancelado'); }, tramos = [];
@@ -69,9 +86,9 @@ async function montarVideo({ pedir, w, h, fps, sound, on, stop }, V, A) {
   // Chrome en Android no comparte archivos de más de 50 MB: en los vídeos largos se baja la calidad lo justo para caber
   if (/Android/i.test(navigator.userAgent)) V.cfg.bitrate = Math.min(V.cfg.bitrate, Math.round(42e6 * 8 / total - 2e5));
   const pista = A ? pistaSonido(tramos, total, sound) : null; if (pista) pista.catch(() => { });
-  const cv = document.createElement('canvas'), g = new Gfx(cv); g.size(w, h, false); const full = await rangoCompleto(V.cfg), colorSpace = { primaries: 'bt709', transfer: 'bt709', matrix: 'bt709', fullRange: false };
+  const cv = document.createElement('canvas'), g = new Gfx(cv); g.size(w, h, false); const full = V.full, colorSpace = { primaries: 'bt709', transfer: 'bt709', matrix: 'bt709', fullRange: false };
   const target = new Mp4Muxer.ArrayBufferTarget(), mux = new Mp4Muxer.Muxer({ target, video: { codec: V.mux, width: w, height: h, frameRate: fps }, ...(A ? { audio: { codec: A.mux, numberOfChannels: 2, sampleRate: 48000 } } : {}), fastStart: 'in-memory', firstTimestampBehavior: 'offset' });
-  let err = null, salen = 0; const enc = new VideoEncoder({ output: (c, m) => { salen++; mux.addVideoChunk(c, m); }, error: e => err = e }); enc.configure(V.cfg); const us = 1e6 / fps; let k = 0;
+  let err = null, salen = 0; const enc = new VideoEncoder({ output: (c, m) => { salen++; try { mux.addVideoChunk(c, m); } catch (e) { err = err || e; } }, error: e => err = e }); enc.configure(V.cfg); const us = 1e6 / fps; let k = 0;
   try {
     for (const { make, nf } of tramos) {
       const run = make(() => { }), per = run.speed / fps / DT; let acc = 1; g.reset(); g.marco(run.texto ? MARCO[run.id] : undefined); g.text(run.texto ? lienzoFrase(run.texto) : null);
@@ -79,15 +96,17 @@ async function montarVideo({ pedir, w, h, fps, sound, on, stop }, V, A) {
         while (acc >= 1 - 1e-7 && !run.sc.done) { run.step(); acc -= 1; }
         g.begin(run.look, clamp(acc)); run.sc.draw(g); g.end();
         const ts = { timestamp: Math.round(k * us), duration: Math.round(us) }, f = full ? new VideoFrame(g.yuv(), { ...ts, format: 'I420', codedWidth: w, codedHeight: h, colorSpace }) : new VideoFrame(cv, ts); enc.encode(f, { keyFrame: k % (fps * 2) === 0 }); f.close(); k++; acc += per;
-        if (err) throw err; parar(); if (k % 3 === 0) { on(k / fps / total * .97); await pausa(); } while (enc.encodeQueueSize > 8) { await new Promise(r => setTimeout(r, 4)); if (err) throw err; }
+        if (err) throw err; parar(); if (k % 3 === 0) { on(k / fps / total * .97); if (g.gl.isContextLost()) throw new Error('webgl perdido'); await pausa(); }
+        // Safari vacía su cola antes de entregar los fotogramas: también se espera a que salgan, con un límite por si los retiene
+        while (enc.encodeQueueSize > 8) { await espera(4); if (err) throw err; } if (WK) for (let i = 0; i < 250 && k - salen > 12; i++) { await espera(4); if (err) throw err; }
       }
     }
-    await enc.flush(); if (err) throw err; if (salen !== k) throw new Error('faltan fotogramas: ' + salen + ' de ' + k); const dur = k / fps;
+    await enc.flush(); for (let i = 0; i < 150 && salen < k && !err; i++) await espera(20); if (err) throw err; if (salen < k * .97) throw new Error('faltan fotogramas: ' + salen + ' de ' + k); const dur = k / fps;
     if (A) {
-      on(.98); const b = await pista, n = Math.min(b.length, Math.round(dur * 48000)), L = b.getChannelData(0), R = b.getChannelData(1); if (A.codifica) await A.codifica(L, R, n, mux, parar); else { const ae = new AudioEncoder({ output: (c, m) => mux.addAudioChunk(c, m), error: e => err = e }); ae.configure(A.cfg);
+      on(.98); const b = await pista.catch(e => { throw new Error('sonido: ' + (e && e.message)); }), n = Math.min(b.length, Math.round(dur * 48000)), L = b.getChannelData(0), R = b.getChannelData(1); if (A.codifica) await A.codifica(L, R, n, mux, parar).catch(e => { if (String(e && e.message) === 'cancelado') throw e; throw new Error('sonido aac: ' + (e && e.message || e)); }); else { const ae = new AudioEncoder({ output: (c, m) => mux.addAudioChunk(c, m), error: e => err = e }); ae.configure(A.cfg);
       for (let i = 0; i < n; i += 4800) { const m = Math.min(4800, n - i), d = new Float32Array(m * 2); d.set(L.subarray(i, i + m), 0); d.set(R.subarray(i, i + m), m); const a = new AudioData({ format: 'f32-planar', sampleRate: 48000, numberOfFrames: m, numberOfChannels: 2, timestamp: Math.round(i / 48000 * 1e6), data: d }); ae.encode(a); a.close(); if (err) throw err; } await ae.flush(); ae.close(); }
     }
-    enc.close(); mux.finalize(); on(1); return { blob: new Blob([target.buffer], { type: 'video/mp4' }), ext: 'mp4', dur, fps: salen / dur, codec: V.cfg.codec + (A ? '+' + A.cfg.codec : '') };
+    enc.close(); mux.finalize(); on(1); return { blob: new Blob([target.buffer], { type: 'video/mp4' }), ext: 'mp4', dur, w, h, fps: salen / dur, codec: V.cfg.codec + (A ? '+' + A.cfg.codec : '') };
   } finally { try { if (enc.state !== 'closed') enc.close(); } catch (e) { } const x = g.gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); }
 }
 
