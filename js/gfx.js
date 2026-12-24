@@ -54,9 +54,9 @@ void main(){ vec3 c=texture(T,u).rgb*4.; c+=texture(T,u+t*vec2(1.,1.)).rgb+textu
 const FS_UP = GL_HEAD + `in vec2 u; uniform sampler2D T; uniform vec2 t; out vec4 o;
 void main(){ vec3 c=texture(T,u+t*vec2(-2.,0.)).rgb+texture(T,u+t*vec2(2.,0.)).rgb+texture(T,u+t*vec2(0.,-2.)).rgb+texture(T,u+t*vec2(0.,2.)).rgb;
   c+=2.*(texture(T,u+t).rgb+texture(T,u-t).rgb+texture(T,u+t*vec2(1.,-1.)).rgb+texture(T,u+t*vec2(-1.,1.)).rgb); o=vec4(c/12.,1.); }`;
-const FS_END = GL_HEAD + `in vec2 u; uniform sampler2D T,B; uniform vec4 P; uniform vec3 F,A,C; uniform float seed,asp; uniform vec3 Z; out vec4 o;
+const FS_END = GL_HEAD + `in vec2 u; uniform sampler2D T,B; uniform vec4 P; uniform vec3 F,A,C; uniform float seed,asp,lat; uniform vec3 Z; out vec4 o;
 float hs(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031+seed); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
-void main(){ vec3 c=texture(T,u).rgb; if(P.x>0.) c+=texture(B,u).rgb*P.x;
+void main(){ vec2 z=(u-.5)/(1.+.03*lat)+.5; vec3 c=texture(T,z).rgb; if(P.x>0.) c+=texture(B,z).rgb*P.x*(1.+.7*lat);
   float d=length((u-.5)*vec2(.9,1.)); c*=1.-P.y*smoothstep(.35,.85,d);
   if(Z.y>0.){ vec2 q=(u-vec2(.5,.52))*vec2(1.,asp*.72); c=mix(mix(A,C,smoothstep(0.,.95,length(q)*1.18))*(1.-P.y*smoothstep(.35,.85,d)),c,smoothstep(Z.x,Z.x+Z.y,(.5-u.y)*Z.z)); }
   c=mix(c,F,P.z);
@@ -111,7 +111,7 @@ class Gfx {
     this.P = {
       sdf: P(VS_SDF, FS_SDF, 'V R px'), tri: P(VS_TRI, FS_TRI, 'V R px'), bg: P(VS_FULL, FS_BG, 'A B asp'),
       layer: P(VS_FULL, FS_LAYER, 'T M O S add cy'), down: P(VS_FULL, FS_DOWN, 'T t first'), up: P(VS_FULL, FS_UP, 'T t'),
-      end: P(VS_FULL, FS_END, 'T B P F A C Z seed asp'), liq: P(VS_FULL, FS_LIQ, 'T t P K'), grid: P(VS_FULL, FS_GRID, 'T Q S N P'), text: P(VS_FULL, FS_TEXT, 'T'), let: P(VS_LET, FS_LET, 'V R px T C'),
+      end: P(VS_FULL, FS_END, 'T B P F A C Z seed asp lat'), liq: P(VS_FULL, FS_LIQ, 'T t P K'), grid: P(VS_FULL, FS_GRID, 'T Q S N P'), text: P(VS_FULL, FS_TEXT, 'T'), let: P(VS_LET, FS_LET, 'V R px T C'),
     };
     // lote de formas
     this.NI = 6000; this.ia = new Float32Array(this.NI * 16); this.ni = 0;
@@ -170,7 +170,7 @@ class Gfx {
 
   /* ---- fotograma ---- */
   begin(look, alpha = 1) {
-    const gl = this.gl; this.look = look; this.a = alpha; this.ni = this.nv = this.nx = 0; this.mode = 0; this.flashA = 0; this.out = 0; this.vig = look.dark ? .24 : .08; this.bloom = look.bloom;
+    const gl = this.gl; this.look = look; this.a = alpha; this.ni = this.nv = this.nx = 0; this.mode = 0; this.flashA = 0; this.out = 0; this.lat = 0; this.vig = look.dark ? .24 : .08; this.bloom = look.bloom;
     this.cam(0, 0, 1, 0, true); gl.disable(gl.DEPTH_TEST); this.bind('main'); gl.disable(gl.BLEND);
     const p = this.P.bg; gl.useProgram(p.p); gl.uniform3fv(p.A, look.bg0); gl.uniform3fv(p.B, look.bg1); gl.uniform1f(p.asp, this.h / this.w); this.full(); gl.enable(gl.BLEND);
   }
@@ -289,7 +289,7 @@ class Gfx {
     }
     const p = this.P.end; gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, this.w, this.h); gl.useProgram(p.p);
     gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, this.bl[0].t); gl.uniform1i(p.B, 1); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, src.t); gl.uniform1i(p.T, 0);
-    gl.uniform4f(p.P, on ? this.bloom * .5 : 0, this.vig, this.flashA, this.out); gl.uniform3fv(p.A, this.look.bg0); gl.uniform3fv(p.C, this.look.bg1); gl.uniform1f(p.asp, this.h / this.w); gl.uniform3fv(p.F, this.flashC || [1, 1, 1]); if (this.tc) gl.uniform3f(p.Z, this.tc.bajo - H / 2, this.ft || 46, this.vh); else gl.uniform3f(p.Z, 0, 0, 0); gl.uniform1f(p.seed, (this.frame++ % 64) / 64); this.full(); if (this.tc) this.frase(); this.cur = null;
+    gl.uniform4f(p.P, on ? this.bloom * .5 : 0, this.vig, this.flashA, this.out); gl.uniform3fv(p.A, this.look.bg0); gl.uniform3fv(p.C, this.look.bg1); gl.uniform1f(p.asp, this.h / this.w); gl.uniform1f(p.lat, this.lat); gl.uniform3fv(p.F, this.flashC || [1, 1, 1]); if (this.tc) gl.uniform3f(p.Z, this.tc.bajo - H / 2, this.ft || 46, this.vh); else gl.uniform3f(p.Z, 0, 0, 0); gl.uniform1f(p.seed, (this.frame++ % 64) / 64); this.full(); if (this.tc) this.frase(); this.cur = null;
   }
   /* frase fija sobre la imagen final: c es el lienzo de lienzoFrase() o null */
   text(c) { this.tc = c; if (this.tt) { this.gl.deleteTexture(this.tt); this.tt = null; } }

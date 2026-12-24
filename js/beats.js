@@ -178,7 +178,9 @@ class Ritmo extends Score {
     this.plan = P; this.n = P.length; this.fin = this.n * this.bar; this.drops = [...P].flatMap((c, i) => /[DE]/.test(c) && c !== P[i - 1] ? [i * this.bar] : []); this.s = 0;
   }
   out() { return true; } fx() { } finale() { } suelta() { }
-  ac(t, b, v, o) { this.sink({ t, k: 'b', b, v: b === 'f' ? v : v * this.gan, ...o }); }
+  ac(t, b, v, o) { if (b === this.tema.kick) (this.kk || (this.kk = [])).push([t, v * this.gan]); this.sink({ t, k: 'b', b, v: b === 'f' ? v : v * this.gan, ...o }); }
+  /* fuerza del último bombo en el instante t: 1 al caer en un drop, y se apaga antes del siguiente */
+  latido(t) { const l = this.kk || []; for (let i = l.length - 1; i >= 0; i--) if (l[i][0] <= t) return l[i][1] ** 2 * Math.exp((l[i][0] - t) / this.spb * 4.2); return 0; }
   /* nota del grado g de la escala menor */
   gr(g) { return this.tema.r + this.tono + (this.tema.sc || MENOR)[mod(g, 7)] + 12 * Math.floor(g / 7); }
   /* acorde del compás, recogido en una octava alrededor del centro */
@@ -224,25 +226,24 @@ class Ritmo extends Score {
 }
 /* canción que dura lo que haga falta: dos compases de subida, drop, un respiro y otro drop, y sigue variando */
 function planLargo(m) { const D = 'D'.repeat(8), E = 'E'.repeat(8), P = m.plan = 'bb' + D + 'rbb' + E + 'bb' + D + 'bb' + E + E + D + E + D + E; m.n = P.length; m.fin = m.n * m.bar; m.drops = [...P].flatMap((c, i) => /[DE]/.test(c) && !/[DE]/.test(P[i - 1]) ? [i * m.bar] : []); }
-/* para los modos que no van al compás: una canción de gimnasio de principio a fin y, por encima y más flojos, los golpes
-   de las bolas afinados con ella. Al acabar la animación, la canción remata en ese instante.
+/* para los modos que no van al compás: una canción de gimnasio de principio a fin y nada más; los golpes de las bolas no
+   suenan y es la imagen la que late con el bombo. Al acabar la animación, la canción remata en ese instante.
    vel: velocidad de la tirada; el ritmo se compensa para que la canción vaya siempre a su paso */
 class Fondo extends Score {
-  constructor(rng, sink, { tema, ins, pitch, vel }) {
-    super(rng, e => sink(e.k === 'n' ? { ...e, v: e.v * .5 } : e.k === 'f' ? { ...e, v: e.v * .55 } : e), { pad: false, ins: ins ?? rng.pick([0, 1, 3, 5]) }); this.tema = tema; this.vel = 1;
+  constructor(rng, sink, { tema, pitch, vel }) {
+    super(rng, () => { }, { pad: false }); this.tema = tema; this.vel = 1;
     const m = this.mu = new Ritmo(rng, e => { const v = this.vel; if (v !== 1) { e = { ...e }; if (e.d) e.d /= v; if (e.w) e.w /= v; if (e.b === 'sube') e.r *= v; } sink(e); }, { tema, pitch }); this.paso(vel || 1); planLargo(m);
-    this.root = m.gr(0) + 12; while (this.root > 54) this.root -= 12; while (this.root < 43) this.root += 12; this.sc = HARM.m.s;
   }
+  out() { return true; } fx() { } late(t) { return this.mu.latido(t); }
   paso(v) { const m = this.mu, k = v / this.vel; this.vel = v; m.spb *= k; m.paso *= k; m.bar *= k; m.pu *= k; }
   /* duración de un pulso para la escena que quiera ir a compás; la canción pasa a seguir el reloj de la animación */
   pulso() { this.paso(1); planLargo(this.mu); return this.mu.spb; }
-  chord() { const m = this.mu, r = this.tema.pr[Math.floor(this.t / m.bar) % 4], z = m.gr(0); return [0, 2, 4].map(x => mod(m.gr(r + x) - z, 12)).sort((a, b) => a - b); }
   pad() {
-    this.suelta(); const m = this.mu, lim = this.t + .04; m.t = this.t;
+    const m = this.mu, lim = this.t + .04; m.t = this.t;
     if (this.fT !== undefined && m.s > 1e8 && this.sigue && this.t - this.fT > 1.2 * m.bar) { const b = Math.ceil(this.t / m.bar); m.plan = m.plan.slice(0, b).padEnd(b, 'E') + 'r'.repeat(40); m.n = m.plan.length; m.s = b * 16; }      // si la escena avisa de que sigue un buen rato tras el final, vuelve suave
     while (m.s <= m.n * 16 && m.s * m.paso < lim) m.toca(m.s++);
   }
-  finale() { if (this.fT !== undefined) return; this.fT = this.t; this.q = this.qf = null; this.finT = this.t + .5; const m = this.mu; m.s = 1e9; m.gan = 1; m.remate(this.t); }
+  finale() { if (this.fT !== undefined) return; this.fT = this.t; const m = this.mu; m.s = 1e9; m.gan = 1; m.remate(this.t); }
 }
 /* tema de una tirada: k = 0 al azar según la semilla, o el número k. viejas: semillas de favoritas guardadas cuando
    sólo había diez canciones, que siguen con la suya */

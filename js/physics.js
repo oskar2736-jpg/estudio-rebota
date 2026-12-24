@@ -83,7 +83,7 @@ class Scene {
   constructor(o) { this.R = o.rng; this.L = o.look; this.S = o.snd; this.O = o.opt || {}; this.kSh = o.shake ?? 1; this.tb = o.tam || 1; this.t = 0; this.done = false; this.fx = new FX(new RNG(o.rng.i(1, 1e9)), o.parts ?? 1); this.sh = 0; this.endT = 1e9; this.fadeT = .7; this.slow = 1; this.heat = 0; this.init(); }
   step(dt) { this.t += dt; this.S.t = this.t; this.sh *= Math.exp(-dt * 7); this.update(dt * this.slow); this.fx.step(dt * this.slow); this.S.pad(this.t > this.endT - 1 ? 0 : .22 + .78 * clamp(this.heat)); if (this.t > 100) this.finish(1); if (this.t >= this.endT) this.done = true; }
   /* fd: segundos de animación desde el dibujo anterior; k60: lo mismo en fotogramas de 60 por segundo */
-  draw(g) { const t = this.t - DT * (1 - g.a); this.fd = clamp(t - (this.ld ?? t - 1 / 60), 0, .15); this.ld = t; this.k60 = this.fd * 60; this.render(g); g.out = smooth(this.endT - this.fadeT, this.endT - .02, this.t); }
+  draw(g) { const t = this.t - DT * (1 - g.a); this.fd = clamp(t - (this.ld ?? t - 1 / 60), 0, .15); this.ld = t; this.k60 = this.fd * 60; this.render(g); g.out = smooth(this.endT - this.fadeT, this.endT - .02, this.t); g.lat = this.S.late ? this.S.late(t) * Math.min(1.5, this.kSh) : 0; }
   finish(d) { if (this.endT > 1e8) this.endT = this.t + d; }
   shake(k) { this.sh = Math.min(60, Math.max(this.sh, k * this.kSh)); }
   /* ajuste k: el que fijó la persona o uno al azar (el azar se gasta siempre, para no cambiar el resto) */
