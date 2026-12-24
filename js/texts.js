@@ -1,0 +1,108 @@
+/* texts.js: frases que se escriben arriba en el vídeo. Cada modo tiene las suyas, según lo que pasa en él.
+   La frase sale de la semilla, así una misma animación lleva siempre la misma; cfg.fr la cambia por la siguiente. */
+'use strict';
+const TEXTS = {
+  gympress: ['Wait for the drop 🔥', 'Every kick makes more 💥', 'One more rep 💪', 'Sound on for this one 🔊'],
+  gymside: ['Perfectly on beat 😮‍💨', 'Left. Right. DROP. 🔥', 'It never misses the beat 🔊', 'Keep moving 🏃'],
+  gymclap: ['Every clap doubles them 👏', 'Wait for the drop 🔥', 'Clap. Clap. Chaos 🤯', 'Sound on 🔊'],
+  gymbite: ['It bites on every beat 😳', 'Wait for the drop 🔥', 'No pain, no gain 💪', 'Volume up 🔊'],
+  gymfour: ['1, 2, 3, 4… DROP 🔥', 'Four hammers. One beat 🔨', 'Do not skip leg day 🦵', 'Always on beat 😮‍💨'],
+  gymswap: ['Up. Down. Repeat 💪', 'Wait for the drop 🔥', 'Never off beat 😮‍💨', 'Your next workout song 🎧'],
+  gymcross: ['Four presses. One target 🎯', 'The core takes every hit 💥', 'Wait until the bass drops 🔥', 'Unbreakable 💪'],
+  gymwoof: ['Feel the bass 🔊', 'Wait for the bass drop 🔥', 'Turn it up 🔊', 'Every kick makes more 🤯'],
+  gymeq: ['You can see the music 🎶', 'Wait for the drop 🔥', 'Volume to the max 🔊', 'The beat makes more balls 🤯'],
+  gymbar: ['One more rep 💪', 'Every rep makes more 🏋️', 'Reps until it is full 😮‍💨', 'Do not drop the bar 🏋️'],
+  mace: ['The mace doubles everything 🤯', 'Left. Right. Chaos 😳', 'Wait until it fills up 👀', 'Every hit makes more 💥'],
+  maces: ['Three maces. One ball 😳', 'Which mace gets it first? 👇', 'It only gets worse 🤯', 'Can it survive the maces? 👀'],
+  crane: ['Wrecking ball vs 1 ball 💥', 'Every hit makes more 🤯', 'Watch it swing 😌', 'Wait for the full chaos 😳'],
+  flail: ['It never stops spinning 😵', 'No safe corner 😳', 'Every hit makes more 🤯', 'Round and round… 😌'],
+  slam: ['Every slam makes more 🔨', 'Left or right? 👇', 'The heaviest hammer 😳', 'Wait for the last slam 🔨'],
+  saw: ['Cut one, get two 🤯', 'The walls are not safe 😳', 'Watch the edges 👀', 'Each cut makes more 😌'],
+  glove: ['Every punch makes more 🥊', 'Left or right punch? 👇', 'One punch = two balls 🥊', 'Can it dodge the gloves? 👀'],
+  flip: ['Endless pinball 😵', 'Every flip makes more 🤯', 'Pinball gone wrong 😳', 'Wait until it goes crazy 👀'],
+  blades: ['Every spin makes more 🌀', 'Do not touch the blades 😳', 'Watch it fill up 😌', 'How many balls at the end? 👇'],
+  yoyo: ['The yo-yo never misses 🪀', 'Every throw makes more 🪀', 'Where will it go next? 👇', 'So satisfying 😌'],
+  eater: ['Eats one, spits two 🤯', 'He is so hungry 😳', 'Feed him 👇', 'He only makes it worse 😂'],
+  snake: ['The snake makes more 🐍', 'Run from the snake 😳', 'Every bite makes two 🐍', 'Wait until the box is full 🤯'],
+  press: ['Every catch makes more 🤯', 'Catch one, get two 👀', 'It doubles every time 🤯', 'How many balls at the end? 👇'],
+  pressbig: ['One giant press. Total chaos 😳', 'Slow… slow… x3 💥', 'Wait for the giant press 👀', 'So slow. So satisfying 😌'],
+  pressfast: ['The fastest press ever ⚡', 'Too fast to escape 😳', 'Blink and it doubles ⚡', 'Can any ball dodge it? 👀'],
+  pressrush: ['Every wall makes more 🤯', 'Will it catch the last one? 👀', 'One block. Infinite balls 😳', 'Wait until the box is full 🤯'],
+  presspinch: ['No way out of this one 😳', 'Two walls. One ball. 👀', 'Every squeeze makes more 🤯', 'Where will it close next? 👇'],
+  presshammer: ['The hammer never misses 🔨', 'Run! 🔨', 'Every smash makes more 🤯', 'Wait for the perfect smash 🔨'],
+  pressdisc: ['Catch one, get two 🤯', 'It keeps rolling. They keep doubling 👀', 'One heavy disc. No escape 👀', 'Wait until the ring is full 😳'],
+  presspiston: ['Which one is next? 👀', 'Dodge the pistons 😳', 'Every hit makes more balls 🤯', 'Left or right? 👇'],
+  pressroll: ['Touched? It doubles 🤯', 'Watch it roll through them 😳', 'It never stops rolling 😌', 'How many balls at the end? 👇'],
+  pressduo: ['Left. Right. Double. 😌', 'Which press gets it first? 👇', 'Every catch makes more 🤯', 'They never stop 👀'],
+  presskeys: ['Like a deadly piano 🎹', 'Do not stand under the keys 😳', 'Every key makes more balls 🎹', 'Wait until it goes crazy 🤯'],
+  presssplit: ['One big ball vs one press 😳', 'Smaller and smaller… 😌', 'How small can it get? 👇', 'Each hit splits it again 💥'],
+  tunnel: ['Is there even an end? 👀', 'Every ring hides another one 😳', 'It never stops… or does it?', 'How many rings can it escape? 👇'],
+  vault: ['Can it crack the safe? 🔐', 'Wait until all the gaps line up 😳', 'Every hit locks a ring 🔐', 'Wait for the perfect shot 🤯'],
+  fuse: ['Every hit starts a fire 🔥', 'Watch the walls burn 🔥', 'Will it burn its way out? 👀', 'Wait for the last wall 🔥'],
+  core: ['Can it reach the core? 👀', 'It has to break IN this time 😳', 'Break the shields. Hit the core. 💥', 'Wait until the core explodes 💥'],
+  poly: ['Triangle. Square. Pentagon… 👀', 'Light every side to break it 💥', 'Each shape has one more side 😳', 'What shape comes next? 👇'],
+  race: ['Which color wins? 👇', 'Pick a color before it ends 👀', 'First one out wins 🏁', 'Comment your color 👇'],
+  survive: ['Only one will survive 😳', 'Which color survives? 👇', 'Do not touch the spikes 💀', 'Pick your ball. Good luck 👀'],
+  duel: ['Which color takes the ring? 👇', 'Lose your color, you are out 💀', 'Only one color can win 😳', 'Pick a color 👀'],
+  classic: ['Can it escape? 👀', 'Will it find the way out?', 'One gap. Every wall. 😳', 'Which wall will stop it?', 'Wait for the last wall 🤯'],
+  classic2: ['Can they escape? 👀', 'Which ball gets out first?', 'Will they find the way out?', 'Wait for the last wall 🤯'],
+  escapex: ['Every escape makes more balls 🤯', 'It starts with just 1 ball…', 'How many balls at the end? 👇', 'Escaping makes it worse 😳', 'Wait until it gets out of control'],
+  freeze: ['How many balls will fit? 👇', 'Too slow = frozen 🥶', 'Wait until there is no space left', 'Every ball freezes in place 🧊', 'Guess the number of balls 👀'],
+  grow: ['It grows with every bounce 😳', 'How big will it get? 👀', 'Will it fill the whole circle?', 'Every bounce makes it bigger', 'Wait until it runs out of space 🤯'],
+  lines: ['Every bounce adds a line ✨', 'How many lines at the end? 👇', 'Watch the lines take over 🤯', 'It gets faster and faster…'],
+  paint: ['Will it paint the whole circle? 🎨', 'Can it cover every spot? 👀', 'Wait until it is all painted 🎨', 'So satisfying when it is full 😌'],
+  target: ['Can it hit every target? 🎯', 'It has to light up the whole ring', 'Every round gets faster 😳', 'Wait for the last target 🎯'],
+  shatter: ['How many hits until it breaks? 💥', 'Every hit cracks the wall 😳', 'Can it break every wall?', 'Wait for the last wall to break 💥'],
+  match: ['Only the same color breaks 👀', 'Match the color to break it 🌈', 'Can it clear every color?', 'Right color = smash 💥'],
+  portal: ['Where will it come out? 🌀', 'In one portal, out the other 🌀', 'The portals keep making more 😳', 'Wait until the portals go crazy 🤯'],
+
+  multiply: ['Every bounce makes a new ball 🤯', 'It starts with just 1 ball…', 'How many balls until it bursts? 👇', 'Wait until it is full 😳', '1 ball. Then 2. Then chaos.'],
+  escape: ['Every broken ring adds more balls 🤯', 'How many rings can they break?', 'More rings broken = more balls 😳', 'Wait for the last ring 👀'],
+  bricks: ['Can they break every brick? 🧱', 'Break bricks, get more balls 🤯', 'Will any brick survive? 👀', 'Wait for the last brick 🧱'],
+  mitosis: ['One cell. Watch it divide 🦠', '1 becomes 2. 2 become 4…', 'How many cells at the end? 👇', 'Wait until there is no space left 😳'],
+  cascade: ['Every gate doubles the balls 🤯', 'How many balls at the bottom? 👇', 'Wait for the avalanche 😳', 'It only gets crazier from here 👀'],
+  fission: ['One hit starts it all 💥', 'Chain reaction in 3, 2, 1… ☢️', 'It only takes one particle 😳', 'Wait for the chain reaction 🤯'],
+  flock: ['One light becomes a swarm ✨', 'Watch it split again and again', 'It starts with a single light…', 'Wait until they all dance ✨'],
+
+  merge: ['Same size? They merge 😌', 'How big will the last one get? 👀', 'Two become one, again and again', 'Wait for the giant one 🤯'],
+  tower: ['Each bounce breaks more glass 💥', 'How far down will it smash? 👀', 'It breaks more every time 😳', 'Wait for the final smash 💥'],
+  net: ['When will the net snap? 👀', 'How many balls can it hold? 👇', 'One ball too many… 😳', 'Wait for the snap 💥'],
+  domino: ['Wait for the last domino 😌', 'One push is all it takes', 'Watch the colors appear 🌈', 'Do not blink 👀'],
+  jelly: ['How many jellies will fit? 👇', 'So squishy 😌', 'Watch them squish together', 'The most satisfying squish 🤤'],
+  liquid: ['Will it fill to the top? 👀', 'Watch the colors flow 🌈', 'Pouring color until it is full 😌', 'So smooth 🤤'],
+  sand: ['Wait until the sand drains ⏳', 'Layer by layer… then it all falls', 'Watch the layers build up 😌', 'Stay for the ending ⏳'],
+  plinko: ['Where will most of them land? 👇', 'Random bounces, perfect shape 🤯', 'It looks random… just wait 👀', 'Watch the pattern appear 😌'],
+  bubble: ['Wait for them to pop 🫧', 'Every bubble finds its place 😌', 'One pop starts them all 🫧', 'Watch the shape appear 👀'],
+  magnet: ['Can it collect every dot? 🧲', 'It attracts everything 🧲', 'Watch it pull them all in 😳', 'Wait for the perfect ball 😌'],
+
+  melody: ['What shape will it draw? 👇', 'Guess the shape before the end 👀', 'Every bounce plays a note 🎶', 'Sound on for this one 🔊'],
+  rhythm: ['Wait until they all hit at once 🤯', 'Every ball has its own beat 🎶', 'Out of sync… until the end 👀', 'Sound on for this one 🔊'],
+  threads: ['Wait for the last thread ✨', 'Every bounce adds a thread 😌', 'Random? Watch it close perfectly', 'Guess the final pattern 👀'],
+  fold: ['Every hit flips the rings 😳', 'Watch the rings turn one by one', 'Your brain will love this 🧠', 'Follow the rings 👀'],
+  ripple: ['One hit moves them all 🌊', 'Watch the waves collide 🌊', 'Every hit makes a new wave 😌', 'Wait for the big one 🌊'],
+  mandala: ['Watch the pattern build itself ✨', 'Perfect symmetry 😌', 'Guess the final pattern 👀', 'Every stroke is mirrored ✨'],
+  spiro: ['Wait for the line to close 😌', 'One line, one perfect flower 🌸', 'Watch it close perfectly ✨', 'Guess the final shape 👀'],
+  sort: ['From chaos to perfect order 😌', 'Wait until every color fits 🌈', 'Watch the colors sort themselves', 'So satisfying when it is done 🌈'],
+
+  chaos: ['Almost identical… then chaos 🤯', 'Wait until time goes backwards ⏪', 'A tiny difference changes it all', 'They start together. Just watch 👀'],
+  nova: ['Watch a star explode 💥', 'It swallows everything… then boom', 'A galaxy is about to be born 🌌', 'Wait for the explosion 🤯'],
+  crystal: ['No two are ever the same ❄️', 'Watch a snowflake grow ❄️', 'Guess the final shape ❄️', 'Nature is satisfying 😌'],
+  territory: ['Which color will win? 👇', 'Pick a color before it ends 👀', 'Only one color can win 😳', 'Comment your color 👇'],
+};
+function fraseDe(id, seed, sc, fr = 0) { const l = (sc && sc.frases && sc.frases()) || (id === 'classic' && sc && sc.nb > 1 && TEXTS.classic2) || TEXTS[id]; return l ? l[((seed >>> 3) % l.length + fr) % l.length] : null; }
+
+/* la frase, dibujada una vez en un lienzo que Gfx pone encima de cada fotograma. Medidas en unidades del lienzo lógico
+   de 1080 × 1920: queda bajo las pestañas de TikTok y por encima de la animación */
+/* sitio para la frase: [tamaño, cuánto baja, alto del desvanecido]. Casi todos van a tamaño completo y sólo bajan lo justo;
+   lo que aun así suba se desvanece antes de llegar a las letras (Gfx.end) */
+const MARCO = {}; for (const [m, ids] of [[[1, 75], 'gympress gymside gymclap gymbite gymfour gymswap gymcross gymwoof gymeq gymbar mace maces crane flail slam saw glove flip blades yoyo eater snake press pressbig pressfast pressrush presspinch presshammer pressdisc presspiston pressroll pressduo presskeys presssplit freeze lines threads rhythm tunnel vault fuse core poly race survive duel bricks bubble classic escape escapex fold grow paint mandala spiro shatter target match mitosis multiply ripple portal'], [[1, 60], 'merge jelly liquid cascade'], [[1, 95], 'magnet'], [[.95, 110], 'sand'], [[1, 120], 'sort'], [[.95, 138], 'plinko'], [[.94, 175], 'territory fission'], [[.88, 160], 'flock'], [[1, 50, 330], 'nova']]) for (const i of ids.split(' ')) MARCO[i] = m;
+const TXT = { w: 1080, h: 220, top: 210, k: 4 / 3, font: '700 70px Figtree,"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif' };
+const cargaLetras = (n = 0) => Promise.all([document.fonts.load('700 74px Figtree', 'Can it escape?'), document.fonts.load('700 88px Unbounded', 'FIGHT 0123')]).then(l => { if (l.every(f => f.length)) window.letrasOk = true; else if (n < 40) return new Promise(r => setTimeout(r, 150)).then(() => cargaLetras(n + 1)); }).catch(() => { });
+const letra = Promise.race([cargaLetras(), new Promise(r => setTimeout(r, 4000))]);
+function lienzoFrase(s) {
+  const c = document.createElement('canvas'), x = c.getContext('2d'); c.width = TXT.w * TXT.k; c.height = TXT.h * TXT.k; x.scale(TXT.k, TXT.k);
+  x.font = TXT.font; x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineJoin = 'round'; const an = t => x.measureText(t).width; let l = [s];
+  if (an(s) > 860) { const p = s.split(' '); let b = 1e9; for (let i = 1; i < p.length; i++) { const u = p.slice(0, i).join(' '), v = p.slice(i).join(' '), m = Math.max(an(u), an(v)) + (i === p.length - 1 && !/\w/.test(v) ? 1e4 : 0); if (m < b) { b = m; l = [u, v]; } } }
+  const f = Math.min(1, 900 / Math.max(...l.map(an))); c.bajo = TXT.top + TXT.h / 2 + (l.length * 41 + 6) * f; x.translate(TXT.w / 2, TXT.h / 2); x.scale(f, f);
+  l.forEach((t, i) => { const y = (i - (l.length - 1) / 2) * 82; x.lineWidth = 17; x.strokeStyle = '#0b0b0e'; x.strokeText(t, 0, y); }); l.forEach((t, i) => { x.fillStyle = '#fff'; x.fillText(t, 0, (i - (l.length - 1) / 2) * 82); }); return c;
+}

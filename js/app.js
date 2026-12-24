@@ -1,0 +1,248 @@
+/* app.js: el estudio. Reproduce, repite, ajusta, guarda y exporta. */
+'use strict';
+{
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const el = (t, a = {}, ...k) => { const e = document.createElement(t); for (const [n, v] of Object.entries(a)) if (n.startsWith('on')) e.addEventListener(n.slice(2), v); else if (n === 'class') e.className = v; else if (v !== undefined && v !== null) e.setAttribute(n, v); for (const c of k.flat()) if (c != null) e.append(c); return e; };
+const ico = n => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), u = document.createElementNS('http://www.w3.org/2000/svg', 'use'); s.setAttribute('class', 'i'); u.setAttribute('href', '#' + n); s.append(u); return s; };
+const mem = { get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } } };
+const rnd = () => crypto.getRandomValues(new Uint32Array(1))[0];
+const num = (v, d = 1) => v.toFixed(d).replace('.', ',');
+
+/* ---------- configuración ---------- */
+const DEF = { mode: 'azar', opt: {}, look: null, own: null, ball: null, tam: 1, glow: 1, trail: 0, parts: 1, shake: 1, vol: .8, ins: null, song: 0, gym: 0, solo: null, pad: true, pitch: 0, ownMode: 'golpe', dur: 0, res: 1080, fps: 60, many: 1, chain: false, txt: true, fr: 0 };
+const cfg = { ...structuredClone(DEF), ...mem.get('rebota.cfg', {}) }; if (cfg.mode !== 'azar' && !MODE[cfg.mode]) cfg.mode = 'azar'; if (cfg.song === -1) cfg.song = 0; cfg.opt = cfg.opt || {}; if (mem.get('rebota.piano', 0) < 2) { cfg.ins = null; cfg.song = 0; mem.set('rebota.piano', 2); mem.set('rebota.cfg', cfg); } if (!mem.get('rebota.limpio', 0)) { cfg.trail = 0; mem.set('rebota.limpio', 1); mem.set('rebota.cfg', cfg); mem.set('rebota.favs', mem.get('rebota.favs', []).map(f => f.c ? { ...f, c: { ...f.c, trail: 0 } } : f)); } cfg.fps = 60;   // sin estelas, tampoco en lo guardado de antes; y siempre 60, aunque quedara guardado 30 de antes
+const keep = () => mem.set('rebota.cfg', cfg);
+const dbg = window.__rebota = { get run() { return run; }, get ended() { return ended; }, get serie() { return serie; }, cfg, nueva: o => nueva(o), makeRun: (...a) => makeRun(...a), musica: (s, k) => musica(s, k), semilla: () => semilla() };   // para revisar desde la consola
+let midi = null, midiName = '', ownBuf = null, ownName = '';
+
+/* ---------- una tirada: modo + semilla + ajustes = siempre la misma animación ---------- */
+/* qué suena: una pieza de piano o, si devuelve null, los sonidos de rebote de siempre. Sale de la semilla, para que al repetir y al descargar sea lo mismo.
+   song: 0 al azar entre las dos cosas, -2 sólo piano, -3 sólo rebotes, -1 tu MIDI, n la pieza n */
+function musica(seed, k) { if (k > 0 && SONGS[k - 1]) return SONGS[k - 1][1]; if (k === -1 && midi) return midi; if (k === -3) return null; const r = new RNG(seed ^ 0x7f4a7c15), p = r.chance(.5), s = r.pick(PIANO); return p || k === -2 ? s : null; }
+/* semilla nueva: primero se sortea piano o rebotes (nunca más de tres seguidas de lo mismo) y luego una pieza que no haya salido hace poco */
+let oidas = [], turnos = [];
+let gyms = [];
+function semilla(id = cfg.mode) {
+  if (MODE[id]?.gym) { let s, m; for (let i = 0; i < 300; i++) { s = rnd(); m = temaDe(s, cfg.gym); if (cfg.gym || !gyms.includes(m)) break; } gyms = [...gyms, m].slice(-6); return s; }
+  const k = cfg.song; if (k > 0 || k === -1 || k === -3) return rnd(); const t = turnos.slice(-3), igual = t.length === 3 && t.every(x => x === t[0]), p = k === -2 || (igual ? !t[0] : Math.random() < .5);
+  let s, m; for (let i = 0; i < 3000; i++) { s = rnd(); m = musica(s, k); if (!!m === p && !(m && oidas.includes(m))) break; } if (m) oidas = [...oidas, m].slice(-30); turnos = [...turnos, !!m].slice(-3); return s;
+}
+function makeRun(id, seed, c, speed, sink) {
+  const S = SCENES[id], look = makeLook(new RNG(seed ^ 0x51ed270b), S.looks || 'dml', c.look === 'mio' && c.own ? ownLook(c.own.bg, c.own.s) : typeof c.look === 'number' ? c.look : null);
+  if (c.ball === 'plano') { look.shade = 0; look.spec = 0; } else if (c.ball === 'mate') { look.shade = .9; look.spec = 0; } else if (c.ball === 'brillo') { look.shade = .9; look.spec = .6; }
+  look.bloom *= c.glow; look.glow *= c.glow; look.trail = c.trail;
+  const gym = MODE[id].gym, song = gym ? null : musica(seed, c.song), snd = MODE[id].lucha ? new Pelea(new RNG(seed ^ 0x2545f491), sink, { tema: temaDe(seed, c.gym), pitch: c.pitch }) : gym ? new Ritmo(new RNG(seed ^ 0x2545f491), sink, { tema: temaDe(seed, c.gym), dur: c.dur && c.dur < 60 ? c.dur : 0, pitch: c.pitch }) : new Score(new RNG(seed ^ 0x2545f491), sink, { song, ins: c.ins ?? (song ? 4 : null), pad: c.pad, pitch: c.pitch });
+  const sc = new S({ rng: new RNG(seed ^ 0x9e3779b9), look, snd, opt: c.opt[id] || {}, parts: c.parts, shake: c.shake, tam: c.tam }); return { id, seed, look, snd, sc, speed, texto: c.txt ? fraseDe(id, seed, sc, c.fr) : null, n: 0, step() { sc.step(DT); this.n++; } };
+}
+const soundOpt = () => ({ vol: cfg.vol, own: ownBuf, ownMode: cfg.ownMode });
+
+/* ---------- escenario ---------- */
+const screen = $('#screen'), cv = $('#cv'), quiet = matchMedia('(prefers-reduced-motion:reduce)').matches; let G; try { G = new Gfx(cv); } catch (e) { setTimeout(() => toast('Este navegador no puede dibujar las animaciones. Prueba con Chrome, Edge o Safari actualizados.')); }
+let run = null, total = 0, paused = false, ended = true, ff = 1, acc = 1, ac = null, player = null, recDest = null, tok = 0, q = 1, fixed = null, expo = null, shot = null, lastBlob = null, tkLast = null, chainT = 0, hold = 0, intro = true, serie = null;
+
+function medida() { if (!G) return; if (fixed) { G.size(fixed[0], fixed[1], false); return; } const r = screen.getBoundingClientRect(); if (r.width < 8) return; const d = Math.min(window.devicePixelRatio || 1, 3), k = Math.min(d, 1080 / Math.min(r.width, r.height * 9 / 16)) * q; G.size(r.width * k, r.height * k, false); if (ended && run && !expo) fondo(); }
+new ResizeObserver(medida).observe(screen);
+
+function audioOn() { if (ac) { if (ac.state !== 'running' && !paused) ac.resume(); return; } try { try { navigator.audioSession.type = 'playback'; } catch (e) { } ac = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' }); ac.resume(); if (run && !ended) nuevoPlayer(); } catch (e) { console.warn('sonido', e); ac = null; } }
+function nuevoPlayer(fade) { if (player) player.stop(undefined, fade); player = null; if (!ac) return; player = new Player(ac, null, soundOpt()); player.out.gain.value = Player.K * cfg.vol; }
+addEventListener('pointerdown', audioOn, { capture: true, passive: true }); addEventListener('keydown', audioOn, true);
+
+/* la música de gimnasio lleva su propio reloj, para que el ritmo no tiemble aunque los fotogramas lleguen a saltos */
+let t0sim = 0, ancla = null; const sink = e => { if (!player || !ac || ff > 4) return; if (e.k === 'b') { const v = run.speed * ff, w = ac.currentTime + .05 + (e.t - t0sim) / v; if (!ancla || ancla.v !== v || Math.abs(ancla.w + (e.t - ancla.t) / v - w) > .06) ancla = { v, w, t: e.t }; return player.ev(e, ancla.w + (e.t - ancla.t) / v); } const w = ac.currentTime + .03 + Math.max(0, (e.t - t0sim) / (run.speed * ff)); player.ev(e, w); };
+
+function acento(L) {                                     // la página se viste con los colores de la animación
+  const s = L.stops.map(c => { const o = toLab(c), C = Math.hypot(o[1], o[2]); return { c, o, h: Math.atan2(o[2], o[1]), p: C * (o[0] > .58 ? 1 : .45) * (o[0] > .93 ? .3 : 1) }; }).sort((a, b) => b.p - a.p), up = x => x.o[0] < .66 ? fromLab([.68, x.o[1], x.o[2]]) : x.c, a = s[0], b = s.slice(1).sort((x, y) => y.p * (.4 + Math.abs(angDiff(y.h, a.h))) - x.p * (.4 + Math.abs(angDiff(x.h, a.h))))[0] || a, R = document.documentElement.style; R.setProperty('--a', toCss(up(a))); R.setProperty('--b', toCss(up(b)));
+}
+
+let bag = []; const bolsa = () => { if (!bag.length) { bag = MODES.filter(m => cfg.solo == null || m.g === cfg.solo).map(m => m.id).sort(() => Math.random() - .5); if (run && bag[bag.length - 1] === run.id) bag.reverse(); } return bag.pop(); };
+
+/* duración de una tirada, corriéndola sin dibujar y a trozos; si tarda demasiado, la típica del modo */
+async function medir(id, seed, my) { const r = makeRun(id, seed, cfg, 1, () => { }), t0 = performance.now(); let t = t0; while (!r.sc.done && r.n < 120 * 130) { r.step(); if ((r.n & 31) === 0 && performance.now() - t > 14) { await pausa(); if (my !== tok) return null; t = performance.now(); if (t - t0 > 900) return MODE[id].T; } } return r.n * DT; }
+const LARGO = 61, otra = () => { const id = cfg.mode === 'azar' ? bolsa() : cfg.mode; return { id, seed: semilla(id) }; };
+/* busca una tirada que dure lo pedido y afina un poco la velocidad */
+async function encajar(id, seed, my, fija) { const t0 = performance.now(); const que = s => MODE[id].gym ? temaDe(s, cfg.gym) : musica(s, cfg.song), m0 = que(seed), igual = () => { let s; for (let i = 0; i < 3000; i++) if (que(s = rnd()) === m0) break; return s; }; let b = null; for (let k = 0; k < 8 && (!b || performance.now() - t0 < 1500); k++) { const s = k ? igual() : seed, t = await medir(id, s, my); if (t === null) return null; const v = clamp(t / cfg.dur, .75, 1.5), e = Math.abs(Math.log(t / v / cfg.dur)) * 9 + Math.abs(Math.log(v)); if (!b || e < b.e) b = { seed: s, speed: v, T: t / v, e }; if (fija || e < .14) break; } return b; }
+
+async function nueva(o = {}) {
+  if (expo) return; const my = ++tok; clearTimeout(chainT); const id = o.id || (cfg.mode === 'azar' ? bolsa() : cfg.mode); let seed = o.seed ?? semilla(id), speed = o.speed || 1, T = o.total || 0; serie = cfg.dur >= 60 && !o.speed ? { l: [{ id, seed }], i: 0, t: 0 } : null;
+  if (cfg.dur && !serie && !o.speed) { $('#clock').innerHTML = '<small>buscando…</small>'; const b = await encajar(id, seed, my, o.seed !== undefined); if (!b) return; ({ seed, speed, T } = b); }
+  if (my === tok) empezar(id, seed, speed, T, o.quiet);
+}
+const titulo = r => r.sc.nombres ? r.sc.nombres().join(' contra ') : MODE[r.id].n;
+function empezar(id, seed, speed, T, silent) {
+  if (!G) return; const cola = ended ? 1.2 : .25; run = makeRun(id, seed, cfg, speed, sink); total = T; ended = false; paused = false; acc = 1; lastBlob = null; t0sim = 0; ancla = null; hold = silent || !llena() || expo ? 0 : fsNew ? .75 : .4; fsNew = false; intro = !!silent && intro; if (ac) { ac.resume(); nuevoPlayer(cola); } G.reset(); ponFrase(); acento(run.look); $('#mask').classList.remove('on'); $('#hName').textContent = titulo(run); if (!silent) hud(false); pintaPausa(); pintaModo(); $('#bFav').setAttribute('aria-pressed', 'false'); cta(); despierta();
+}
+/* la frase del vídeo se ve también aquí, tal como saldrá */
+function ponFrase() { const r = run; if (!G || !r) return; r.texto = cfg.txt ? fraseDe(r.id, r.seed, r.sc, cfg.fr) : null; G.marco(r.texto ? MARCO[r.id] : undefined); G.text(null); const b = $('#otraFrase'); if (b) b.hidden = !cfg.txt; if (r.texto) letra.then(() => { if (run === r && r.texto) { G.text(lienzoFrase(r.texto)); if (ended || paused) repinta(); } }); else if (ended) repinta(); }
+function repinta() { if (!run.n || expo) return; G.begin(run.look, 1); run.sc.draw(G); G.end(); }
+const cambiaFrase = () => { lastBlob = null; ponFrase(); cta(); };
+/* que el móvil no apague la pantalla a mitad: se pide al navegador y, donde no deja, un vídeo diminuto en marcha bajo la animación hace lo mismo */
+let vigilia = null;
+function despierta() {
+  const fp = document.featurePolicy; if (navigator.wakeLock && (!fp || fp.allowsFeature('screen-wake-lock'))) { try { navigator.wakeLock.request('screen').catch(() => { }); } catch (e) { } if (fp) return; }
+  if (!movil() || intro) return; try { if (!vigilia) { const c = document.createElement('canvas'), x = c.getContext('2d'); c.width = c.height = 16; let k = 0; setInterval(() => { x.fillStyle = k++ & 1 ? '#000' : '#020202'; x.fillRect(0, 0, 16, 16); }, 500); vigilia = el('video', { playsinline: '', 'aria-hidden': 'true', tabindex: '-1' }); vigilia.muted = true; vigilia.srcObject = c.captureStream(2); screen.prepend(vigilia); } vigilia.play().catch(() => { }); } catch (e) { }
+}
+const repetir = f => { if (!run || (expo && f !== 'grabar')) return; clearTimeout(chainT); if (serie) { serie.i = serie.t = 0; empezar(serie.l[0].id, serie.l[0].seed, 1, 0); } else empezar(run.id, run.seed, run.speed, total); };
+function pausar(v = !paused) { if (expo) return; if (!run || ended) return ended ? nueva() : 0; paused = v; if (ac) paused ? ac.suspend() : ac.resume(); pintaPausa(); $('#mask').classList.toggle('on', paused); if (llena()) hud(paused); }
+function pintaPausa() { const b = $('#bPause'); b.querySelector('use').setAttribute('href', paused ? '#play' : '#pau'); b.lastElementChild.textContent = paused ? 'Seguir' : 'Pausa'; }
+
+/* ---------- reloj: pasos fijos e interpolación, fluido a cualquier refresco ---------- */
+let last = 0, hz = 16.67, slow = 0, seen = 0, hz0 = 0, tope = false; const difs = [];
+function cuadro(now) {
+  requestAnimationFrame(cuadro); let d = now - last; last = now; if (!G || G.lost) return; if (d > 250 || d <= 0) d = hz; difs.push(d); if (difs.length > 40) difs.shift(); if (difs.length === 40 && (++seen % 20) === 0) { hz = difs.slice().sort((a, b) => a - b)[20]; if (!fixed && !expo && !document.hidden && run && !ended && !paused) { slow = hz > 22 && !tope ? slow + 1 : 0; if (slow >= 4) { slow = difs.length = 0; if (q < 1 && hz > hz0 * .88) { q = 1; tope = true; } else if (q > .5) { hz0 = hz; q *= .76; } medida(); } } } const k = Math.round(d / hz); if (k >= 1 && k < 6 && Math.abs(d - k * hz) < hz * .3) d = k * hz;
+  if (expo && expo.live !== true) return; if (!run || ended) return;
+  if (hold > 0) { hold -= d / 1000; G.begin(run.look, 1); G.end(); return; }
+  if (!paused) { t0sim = run.sc.t; acc += d / 1000 * run.speed * ff / DT; let g = 0; const lim = performance.now() + 28; while (acc >= 1 && !run.sc.done) { run.step(); acc -= 1; if (++g > 160 || (g > 6 && performance.now() > lim)) { acc = Math.min(acc, 1); break; } } }
+  G.begin(run.look, clamp(acc)); run.sc.draw(G); G.end(); if (shot) { const f = shot; shot = null; f(cv); } if ((seen & 3) === 0 || paused) reloj(); if (run.sc.done && !paused) fin();
+}
+function reloj() { const t = (run ? run.n * DT / run.speed : 0) + (serie ? serie.t : 0); $('#clock').innerHTML = num(t) + ' s' + (total ? '<small>de ' + num(total, 0) + ' s</small>' : ''); }
+function fin() {
+  ended = true; reloj();
+  if (serie) { serie.t += run.n * DT; if (serie.t < LARGO) { const n = serie.l[++serie.i] || (serie.l[serie.i] = otra()); empezar(n.id, n.seed, 1, 0, hoja() || !llena()); hold = 0; return; } }
+  if (expo && expo.live) { expo.done(); return; }
+  if (cfg.chain) { chainT = setTimeout(() => nueva(), 650); return; } $('#mask').classList.add('on'); if (llena()) { clearTimeout(hudT); hudT = setTimeout(() => ended && hud(true), 1500); } else hud(true);
+}
+
+/* ---------- pantalla completa y móvil ---------- */
+const mq = matchMedia('(max-width:620px),(pointer:coarse) and (max-height:500px)'), B = document.body; const movil = () => B.classList.contains('movil'), llena = () => B.classList.contains('llena'); let hudT = 0;
+function hud(on, auto) { clearTimeout(hudT); $('#hud').classList.toggle('off', !on); B.classList.toggle('quieta', !on); if (on && auto) hudT = setTimeout(() => !paused && !ended && hud(false), auto); $('#hPlay').hidden = !(ended || paused || intro); }
+function modoPagina() { const m = mq.matches; B.classList.toggle('movil', m); if (m) B.classList.add('llena'); else if (!B.dataset.fs) B.classList.remove('llena'); if (!m) { $$('.abierta').forEach(x => x.classList.remove('abierta')); B.classList.remove('hoja'); } hud(true, m && run && !ended ? 2600 : 0); medida(); } mq.addEventListener('change', modoPagina);
+let fsNew = false; function pideFs() { try { const e = document.documentElement; if (!document.fullscreenElement && e.requestFullscreen) { fsNew = true; e.requestFullscreen({ navigationUI: 'hide' }).catch(() => { }); } } catch (e) { } }
+function entrar() { if (expo) return; B.dataset.fs = 1; B.classList.add('llena'); pideFs(); tok++; clearTimeout(chainT); if (player) { player.stop(); player = null; } ended = true; hud(true); medida(); fondo(); }
+function salir() { delete B.dataset.fs; if (!movil()) B.classList.remove('llena'); if (document.fullscreenElement) document.exitFullscreen().catch(() => { }); medida(); hud(true); if (ended) nueva({ quiet: true }); }
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && B.dataset.fs) salir(); else setTimeout(medida, 60); });
+function fondo() { if (!G || !run) return; const c = G.tc; G.tc = null; G.reset(); G.begin(run.look, 1); G.end(); G.tc = c; }        // fondo limpio mientras se espera el toque
+const abrir = id => { $$('.abierta').forEach(x => x.classList.remove('abierta')); $(id).classList.add('abierta'); $(id).scrollTop = 0; B.classList.add('hoja'); hud(true); }, cerrar = () => { $$('.abierta').forEach(x => x.classList.remove('abierta')); B.classList.remove('hoja'); }; $$('[data-close]').forEach(b => b.onclick = cerrar);
+const hoja = () => !!$('.abierta');
+
+screen.addEventListener('click', e => { if (expo) return; if (hoja()) return cerrar(); if (!llena()) { if (paused) return pausar(false); return nueva(); } if (movil()) { if (ended || intro) { pideFs(); return nueva(); } if (paused) return pausar(false); const on = $('#hud').classList.contains('off'); hud(on, on ? 3200 : 0); } else nueva(); });
+addEventListener('pointermove', e => { if (llena() && !movil() && e.pointerType === 'mouse' && !ended && Math.hypot(e.movementX, e.movementY) > 2) hud(true, 1400); }, { passive: true });
+$('#hPlay').onclick = e => { e.stopPropagation(); if (movil()) pideFs(); paused ? pausar(false) : nueva(); }; $('#hNext').onclick = () => { if (movil()) pideFs(); cerrar(); nueva(); }; $('#hAgain').onclick = () => { cerrar(); repetir(); }; $('#hSave').onclick = () => guardarVideo(); $('#hClose').onclick = salir;
+const verModos = () => { const s = cfg.mode === 'lucha' ? '#lucha' : '#modos'; if (movil()) abrir(s); else { if (llena()) salir(); $(s).scrollIntoView(); } };
+$('#hSet').onclick = () => { if (movil()) abrir('#panel'); else { salir(); $('#panel').scrollIntoView({ block: 'center' }); } }; $('#hModes').onclick = verModos;
+$('#bNext').onclick = () => nueva(); $('#bAgain').onclick = repetir; $('#bPause').onclick = () => pausar(); $('#bFull').onclick = entrar; $('#bFav').onclick = $('#pFav').onclick = () => favorito(); $('#pFavs').onclick = () => abrir('#favoritas'); $('#bSave').onclick = () => guardarVideo(); $('#bTk').onclick = () => guardarVideo(true); $('#bStop').onclick = e => { e.stopPropagation(); if (expo) expo.stop = true; };
+$$('[data-ff]').forEach(b => b.onclick = () => { ff = +b.dataset.ff; $$('[data-ff]').forEach(x => x.setAttribute('aria-pressed', x === b)); });
+addEventListener('click', e => { if (e.detail && e.target.closest) e.target.closest('button,summary')?.blur(); });
+addEventListener('keydown', e => { if (e.target.closest('input,select,textarea') || e.metaKey || e.ctrlKey || e.altKey || expo || $('#listo').open) return; const k = e.key.toLowerCase(); if (k === ' ') { if (e.target.closest('button,summary')) return; e.preventDefault(); pausar(); } else if (k === 'n') nueva(); else if (k === 'r') repetir(); else if (k === 'f') llena() ? salir() : entrar(); else if (k === 'g') guardarVideo(); else if (k === 'escape') { if (hoja()) cerrar(); else if (B.dataset.fs) salir(); } });
+document.addEventListener('visibilitychange', () => { if (!ac) return; document.hidden ? (!expo && ac.suspend()) : (!paused && ac.resume()); });
+
+/* ---------- avisos ---------- */
+let toT = 0; function toast(t, b, f) { const o = $('#toast'), [s, k] = o.children; s.textContent = t; k.hidden = !b; if (b) { k.textContent = b; k.onclick = () => { o.hidden = true; f(); }; } o.hidden = false; clearTimeout(toT); toT = setTimeout(() => o.hidden = true, b ? 14000 : 5200); }
+
+/* ---------- vídeo ---------- */
+/* con el vídeo hecho se abre una ventana: compartir exige un toque reciente, y crear el vídeo tarda más de lo que el navegador lo recuerda */
+let listo = null, listoUrl = '';
+const GUIA = 'Elige Instagram o TikTok en el menú que se abre. Si no aparecen, guarda el vídeo y súbelo desde la app.';
+function bajar(name, blob, msg) {
+  const video = blob.type.startsWith('video/'), file = new File([blob], name, { type: blob.type.split(';')[0] }); let puede = false; try { puede = video && !!navigator.canShare && navigator.canShare({ files: [file] }); } catch (e) { }
+  if (listoUrl) URL.revokeObjectURL(listoUrl); listoUrl = URL.createObjectURL(blob); listo = file; const v = $('#lV'); v.hidden = !video; if (video) v.src = listoUrl;
+  $('#lComp').hidden = !puede; $('#listoT').textContent = video ? 'Vídeo listo' : 'Vídeos listos'; $('#lNota').textContent = [msg, puede ? GUIA : video ? 'Este navegador no puede compartir vídeos directamente. Guárdalo y súbelo desde la app.' : 'Se guardan juntos en un .zip.'].filter(Boolean).join(' ');
+  if (!$('#listo').open) $('#listo').showModal(); cta();
+}
+$('#lComp').onclick = async () => {
+  const b = $('#lComp'); b.disabled = true; $('#lV').pause();
+  try { await navigator.share({ files: [listo] }); $('#lNota').textContent = 'Enviado a la app que has elegido. Termina de publicarlo allí.'; }
+  catch (e) { $('#lNota').textContent = e && e.name === 'AbortError' ? GUIA : 'El móvil no ha dejado compartir este vídeo. Guárdalo y súbelo desde la app.'; }
+  finally { b.disabled = false; }
+};
+$('#lBaja').onclick = () => { const a = el('a', { href: listoUrl, download: listo.name }); $('#listo').append(a); a.click(); a.remove(); $('#lNota').textContent = 'Descarga iniciada. Búscalo en Descargas o en Archivos.'; };
+$('#lX').onclick = () => $('#listo').close(); $('#listo').addEventListener('close', () => $('#lV').pause());
+function cta() { const s = $('#bSave span'); s.textContent = lastBlob ? 'Compartir vídeo' : cfg.many > 1 ? 'Crear ' + cfg.many + ' vídeos' : 'Crear vídeo'; $('#saveHint').textContent = (cfg.many > 1 ? cfg.many + ' animaciones distintas en un .zip, cada una en ' : '') + 'MP4 vertical de ' + cfg.res + ' × ' + cfg.res * 16 / 9 + ' a ' + cfg.fps + ' fps, con sonido.'; }
+function progreso(p, t) { $('#prog').hidden = p === null; if (p === null) return; $('#dial').style.setProperty('--p', p * 100); $('#dial').textContent = Math.round(p * 100) + '%'; if (t) $('#progT').textContent = t; }
+
+/* tk: la animación en pantalla, sola y entera, siempre en 1080 × 1920 a 60 fps aunque los ajustes de vídeo digan otra cosa */
+async function guardarVideo(tk) {
+  if (expo || !run) return; const cual = serie || run, vol = [cfg.vol, cfg.txt, cfg.fr].join(); if (tk) { if (tkLast && tkLast.cual === cual && tkLast.vol === vol) return bajar(tkLast.name, tkLast.blob, tkLast.msg); } else if (lastBlob) return bajar(lastBlob.name, lastBlob.blob); cerrar(); const n = tk || movil() ? 1 : cfg.many, wasEnd = ended; expo = { stop: false }; hud(false); if (ac) ac.suspend(); await letra; const c = structuredClone(cfg); if (tk) { c.res = 1080; c.fps = 60; } const w = c.res, h = c.res * 16 / 9, files = [];
+  try {
+    for (let i = 0; i < n; i++) {
+      const lab = n > 1 ? 'Vídeo ' + (i + 1) + ' de ' + n : tk ? 'Preparando tu vídeo, de principio a fin.' : 'Creando el vídeo. Puedes dejarlo trabajando.'; progreso(i / n, lab); let l = i ? [otra()] : serie ? serie.l : [{ id: run.id, seed: run.seed, speed: run.speed }]; const largo = i ? cfg.dur >= 60 : !!serie; if (i && cfg.dur && !largo) { const b = await encajar(l[0].id, l[0].seed, tok); if (b) l = [{ id: l[0].id, seed: b.seed, speed: b.speed }]; }
+      const r = await exportarVideo({ pedir: (k, t) => { if (k && (!largo || t >= LARGO)) return null; const q = l[k] || (l[k] = otra()); return s => makeRun(q.id, q.seed, c, q.speed || 1, s); }, w, h, fps: c.fps, sound: soundOpt(), on: p => progreso((i + p) / n), stop: () => expo.stop }); files.push({ name: 'rebota-' + (l.length > 1 ? 'serie' : l[0].id === 'lucha' && !i && run.sc.F ? 'lucha-' + run.sc.F.map(f => f.def.id).join('-vs-') : l[0].id) + '-' + l[0].seed.toString(36) + '.' + r.ext, blob: r.blob }); dbg.info = { ...r, blob: undefined, size: r.blob.size, l };
+    }
+  } catch (e) { if (String(e.message) === 'sin-codec' && !files.length) { progreso(null); expo = null; return grabarDirecto(); } if (String(e.message) !== 'cancelado') { console.error(e); toast('No se ha podido crear el vídeo. Prueba con 720 × 1280 o graba la pantalla.'); } if (!files.length) { cierraExpo(wasEnd); return; } }
+  progreso(null); cierraExpo(wasEnd);
+  if (tk) { const ok = /^(avc|hvc).*mp4a/.test(dbg.info.codec); tkLast = dbg.last = { ...files[0], cual, vol, msg: ok ? '' : 'Este navegador no usa el formato ideal para TikTok; Chrome o Edge lo hacen mejor.' }; return bajar(tkLast.name, tkLast.blob, tkLast.msg); }
+  const f = files.length > 1 ? { name: 'rebota-' + files.length + '-videos.zip', blob: await hacerZip(files) } : files[0]; lastBlob = dbg.last = f; await bajar(f.name, f.blob);
+}
+function cierraExpo(wasEnd) { progreso(null); expo = null; last = performance.now(); if (ac && !paused && !document.hidden) ac.resume(); if (wasEnd) hud(true); else if (llena()) hud(true, 2600); cta(); }
+
+/* sin codificador en el navegador: se graba mientras se ve */
+async function grabarDirecto() {
+  audioOn(); if (typeof MediaRecorder === 'undefined' || !cv.captureStream) return toast('Este navegador no puede crear vídeos. Usa pantalla completa y graba la pantalla.'); let rec; try { recDest = ac ? ac.createMediaStreamDestination() : null; if (recDest) Player.chain(ac).end.connect(recDest); fixed = [cfg.res, cfg.res * 16 / 9]; medida(); const o = ff; ff = 1; await new Promise(res => { expo = { live: true, stop: false, done: res }; repetir('grabar'); rec = grabadora(cv, recDest && recDest.stream, cfg.fps); toast('Grabando mientras se reproduce. No cambies de pestaña.'); }); ff = o; const r = await rec.end(); const f = { name: 'rebota-' + run.id + '-' + run.seed.toString(36) + '.' + r.ext, blob: r.blob }; lastBlob = dbg.last = f; await bajar(f.name, f.blob); } catch (e) { console.error(e); toast('Este navegador no puede crear vídeos. Usa pantalla completa y graba la pantalla.'); } finally { expo = null; fixed = null; if (recDest) try { Player.chain(ac).end.disconnect(recDest); } catch (e) { } recDest = null; medida(); hud(true); $('#mask').classList.add('on'); }
+}
+
+/* ---------- guardados ---------- */
+let favs = mem.get('rebota.favs', []).filter(f => MODE[f.id]);
+function favorito() { if (!run) return; const go = c => { const t = document.createElement('canvas'); t.width = 162; t.height = 252; const r = c.width / c.height, sh = c.height * .875, sw = Math.min(c.width, sh * 162 / 252); t.getContext('2d').drawImage(c, (c.width - sw) / 2, (c.height - sh) / 2, sw, sh, 0, 0, 162, 252); const { opt, look, own, ball, glow, trail, parts, shake, ins, song, gym, pad, pitch } = cfg; favs.unshift({ id: run.id, n: titulo(run), seed: run.seed, speed: run.speed, total, img: t.toDataURL('image/jpeg', .8), c: { opt: { [run.id]: opt[run.id] || {} }, look, own, ball, glow, trail, parts, shake, ins, song: song === -1 ? 0 : song, gym, pad, pitch, ...(MODE[run.id].gym ? { dur: cfg.dur } : {}) } }); favs = favs.slice(0, 30); mem.set('rebota.favs', favs); pintaFavs(); $('#bFav').setAttribute('aria-pressed', 'true'); toast('Añadida a tus favoritas.'); }; if (ended) toast('Pulsa la estrella mientras se reproduce.'); else shot = go; }
+function pintaFavs() { $('#favNone').hidden = favs.length > 0; $('#favs').replaceChildren(...favs.map((f, i) => el('div', { class: 'fav' }, el('img', { src: f.img, alt: '', loading: 'lazy' }), el('b', {}, f.n || MODE[f.id].n), el('button', { class: 'go', 'aria-label': 'Reproducir ' + (f.n || MODE[f.id].n), onclick: () => { Object.assign(cfg, JSON.parse(JSON.stringify(f.c))); cfg.opt = { ...cfg.opt }; keep(); pintaAjustes(); cerrar(); if (!movil()) $('#simulador').scrollIntoView(); empezar(f.id, f.seed, f.speed, f.total); } }), el('button', { class: 'del', 'aria-label': 'Quitar', onclick: () => { favs.splice(i, 1); mem.set('rebota.favs', favs); pintaFavs(); } }, ico('tra'))))); }
+
+/* ---------- modos ---------- */
+const ZT = 1.014, pos = i => (i = MODES[i].h ?? i - MODES.filter(m => m.h != null || m.p != null).length, [[i % 8, 8], [Math.floor(i / 8), 5]].map(([k, n]) => (k * ZT + (ZT - 1) / 2) / (n * ZT - 1) * 100 + '%').join(' ')); let grupo = -1;
+/* los modos con h tienen su miniatura en la tira modos2.webp (8 x 1), y los que llevan p, en modos3.webp o, desde el 12, en modos4.webp; desde el 24, en modos5.webp (12 x 1) */
+const mini = (m, i) => m.lucha ? (() => { const f = run && run.sc.F; return f ? 'background:url(' + caras[f[0].def.id] + ') 0 50%/50% no-repeat,url(' + caras[f[1].def.id] + ') 100% 50%/50% no-repeat,var(--s2)' : ''; })() : m.p != null ? 'background:url(modos' + (3 + Math.floor(m.p / 12)) + '.webp) ' + (m.p % 12 * ZT + (ZT - 1) / 2) / (12 * ZT - 1) * 100 + '% 50%/' + 1200 * ZT + '% 101.4% no-repeat' : m.h == null ? 'background-position:' + pos(i) : 'background:url(modos2.webp) ' + pos(i).split(' ')[0] + ' 50%/811.2% 101.4% no-repeat';
+/* ---------- lucha: su propia página, con las bolas para elegir ---------- */
+let caras = {}, hueco = 'a'; const duo = () => cfg.opt.lucha || {}, ponBola = (k, id) => { const o = { ...duo() }; if (id) o[k] = id; else delete o[k]; cfg.opt = { ...cfg.opt, lucha: o }; keep(); pintaLucha(); };
+const caraDe = id => el('span', { class: 'cara', style: id ? 'background-image:url(' + (caras[id] || '') + ')' : null }, id ? null : ico('dado'));
+function pintaLucha() {
+  const o = duo(), hu = (k, t) => { const l = LUX[o[k]]; return el('div', { class: 'hueco' + (hueco === k ? ' on' : ''), style: '--c:' + (l ? l.css : 'var(--mu)') }, el('button', { class: 'elige', 'aria-pressed': String(hueco === k), 'aria-label': t + ': ' + (l ? l.n : 'al azar') + '. Pulsa para cambiarla', onclick: () => { hueco = k; pintaLucha(); } }, caraDe(l && l.id), el('b', {}, l ? l.n : 'Al azar'), el('small', {}, l ? l.d : 'Una distinta en cada combate.')), l ? el('button', { class: 'suelta', onclick: () => { hueco = k; ponBola(k, null); } }, ico('dado'), 'Al azar') : null); };
+  $('#duelo').replaceChildren(hu('a', 'Primera bola'), el('i', { class: 'vs' }, 'VS'), hu('b', 'Segunda bola'));
+  $('#bolas').replaceChildren(...LU.map(l => el('button', { class: 'bola' + (o.a === l.id || o.b === l.id ? ' on' : ''), style: '--c:' + l.css, 'aria-pressed': String(o.a === l.id || o.b === l.id), onclick: () => { const k = hueco; hueco = k === 'a' ? 'b' : 'a'; ponBola(k, l.id); } }, caraDe(l.id), el('b', {}, l.n), el('small', {}, l.d))));
+}
+function pelear() { cfg.mode = 'lucha'; keep(); marca(); cerrar(); if (!movil()) $('#simulador').scrollIntoView(); nueva(); }
+$('#bPelea').onclick = pelear; $('#bAzar').onclick = () => { cfg.opt = { ...cfg.opt, lucha: { ...duo(), a: undefined, b: undefined } }; hueco = 'a'; pintaLucha(); pelear(); };
+/* cambiar de página: la de lucha enseña las bolas en vez de los modos, y vuelve al modo que hubiera antes */
+function pagina(l) { if ((cfg.mode === 'lucha') === l) return; if (l) { cfg.antes = [cfg.mode, cfg.solo]; cfg.mode = 'lucha'; } else { [cfg.mode, cfg.solo] = cfg.antes || ['azar', null]; bag = []; } keep(); pintaAjustes(); nueva(); }
+function pintaPagina() { const l = cfg.mode === 'lucha'; B.classList.toggle('plucha', l); $('#lucha').hidden = !l; $('#modos').hidden = l; $$('claude-header nav a').forEach(a => a.dataset.p !== undefined && (a.dataset.p === 'lucha') === l && a.dataset.p !== 'modos' ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')); $('#hModes').lastChild.textContent = l ? 'Bolas' : 'Modos'; $('#hLucha').lastChild.textContent = l ? 'Modos' : 'Lucha'; }
+$$('claude-header nav a').forEach(a => a.addEventListener('click', e => { const p = a.dataset.p; if (p === undefined || expo) return; pagina(p === 'lucha'); if (p === 'lucha') { e.preventDefault(); $('#simulador').scrollIntoView(); } }));
+$('#hLucha').onclick = e => { e.stopPropagation(); if (expo) return; pagina(cfg.mode !== 'lucha'); verModos(); };
+
+function elegir(id, solo = null) { cfg.mode = id; cfg.solo = solo; keep(); bag = []; pintaAjustes(); cerrar(); if (!movil()) $('#simulador').scrollIntoView(); nueva(); }
+function pintaModos() {
+  $('#chips').replaceChildren(...['Todos', ...GROUPS].map((n, i) => el('button', { 'aria-pressed': String(grupo === i - 1), onclick: () => { grupo = i - 1; pintaModos(); } }, n)));
+  const c = MODES.map((m, i) => ({ m, i })).filter(o => grupo < 0 || o.m.g === grupo).map(({ m, i }) => { const th = el('div', { class: 'th', style: mini(m, i) }), b = el('button', { class: 'card', 'data-id': m.id, 'aria-pressed': String(cfg.mode === m.id), onclick: () => elegir(m.id) }, th, el('h3', {}, m.n), el('p', {}, m.d)); b.addEventListener('pointerenter', e => e.pointerType === 'mouse' && viva(m.id, th)); b.addEventListener('pointerleave', () => viva(null)); return b; });
+  const gy = GROUPS.length - 1; if (grupo === gy) c.unshift(el('button', { class: 'card azar', 'data-id': 'azar', 'data-solo': gy, 'aria-pressed': String(cfg.mode === 'azar' && cfg.solo === gy), onclick: () => elegir('azar', gy) }, el('div', { class: 'th' }, ico('dado')), el('h3', {}, 'Sorpresa de gym'), el('p', {}, 'Cada clic, otra prensa y otra canción, siempre de este apartado.'))); if (grupo < 0) c.unshift(el('button', { class: 'card azar', 'data-id': 'azar', 'aria-pressed': String(cfg.mode === 'azar' && cfg.solo == null), onclick: () => elegir('azar') }, el('div', { class: 'th' }, ico('dado')), el('h3', {}, 'Sorpresa'), el('p', {}, 'Cada clic, un modo distinto. Los ' + MODES.length + ' van saliendo sin repetirse.'))); $('#grid').replaceChildren(...c);
+}
+/* al pasar el ratón, la tarjeta cobra vida */
+let vG = null, vR = null, vT = 0; const vC = document.createElement('canvas');
+function viva(id, th) { clearTimeout(vT); vR = null; vC.remove(); if (!id || quiet || movil()) return; vT = setTimeout(() => { try { vG = vG || new Gfx(vC); } catch (e) { return; } vG.size(320, 320, true); vG.reset(); const r = makeRun(id, rnd(), { ...DEF, opt: {} }, 1, () => { }), warm = MODE[id].T * .3 / DT; let shown = false; vR = r; const f = () => { if (vR !== r) return; const e = performance.now() + (r.n < warm ? 11 : 0); do { r.step(); r.step(); } while (r.n < warm && performance.now() < e && !r.sc.done); if (r.sc.done) { vR = null; vC.remove(); return; } vG.begin(r.look, 1); r.sc.draw(vG); vG.end(); if (!shown && (r.n > warm || r.n > 240)) { shown = true; th.append(vC); } requestAnimationFrame(f); }; f(); }, 130); }
+
+/* ---------- ajustes ---------- */
+let reT = 0; const cambio = () => { keep(); cta(); clearTimeout(reT); reT = setTimeout(() => { if (!run || expo) return; if (serie) { const l = serie.l; serie.i = serie.t = 0; empezar(l[0].id, l[0].seed, 1, 0, hoja()); } else if (cfg.dur) nueva({ id: run.id, seed: run.seed, quiet: hoja() }); else empezar(run.id, run.seed, 1, 0, hoja()); }, 220); };
+let uid = 0;
+function deslizador({ n, r: [a, b, s, u = ''], get, set, azar, live, f }) {
+  const id = 'r' + (++uid), dec = (String(s).split('.')[1] || '').length, o = el('output', { for: id }), i = el('input', { type: 'range', id, min: a, max: b, step: s }), row = el('div', { class: 'row', 'data-q': n }, el('label', { for: id }, n), o); const p = () => { const v = get(), au = v === null || v === undefined, x = au ? (a + b) / 2 : v; row.classList.toggle('auto', au); i.value = x; i.style.setProperty('--v', (x - a) / (b - a) * 100 + '%'); o.textContent = au ? 'al azar' : f ? f(v) : num(+v, dec) + u; };
+  i.oninput = () => { set(+i.value); p(); live ? (keep(), live()) : cambio(); }; if (azar) { const d = el('button', { class: 'rnd', title: 'Dejar al azar', 'aria-label': n + ': dejar al azar', onclick: () => { set(null); p(); cambio(); } }, ico('dado')); row.append(d); } row.append(i); p(); return row;
+}
+function opciones({ n, c, get, set, azar, live }) { const box = el('div', { class: 'opts', role: 'group', 'aria-label': n }), row = el('div', { class: 'row', 'data-q': n + ' ' + c.map(x => x[0]).join(' ') }, el('span', { class: 'full' }, n), box), p = () => { const v = get() ?? null; box.replaceChildren(...(azar ? [['Al azar', null]] : []).concat(c).map(([t, k]) => el('button', { 'aria-pressed': String(v === k), class: k === null ? 'dado' : '', onclick: () => { set(k); p(); live ? (keep(), live()) : cambio(); } }, k === null ? ico('dado') : null, t))); }; p(); return row; }
+function interruptor({ n, get, set, live }) { const b = el('button', { class: 'sw', role: 'switch', 'aria-label': n, 'aria-checked': String(!!get()) }); b.onclick = () => { set(!get()); b.setAttribute('aria-checked', String(!!get())); live ? (keep(), live()) : cambio(); }; return el('div', { class: 'row', 'data-q': n }, el('span', {}, n), el('span'), b); }
+const abiertas = new Set(mem.get('rebota.sec', ['Modo', 'Física del modo']));
+function seccion(n, ic, ...k) { const d = el('details', { 'data-s': n }, el('summary', {}, ico(ic), n), el('div', { class: 'body' }, ...k)); d.open = abiertas.has(n); d.ontoggle = () => { if ($('#find').value) return; d.open ? abiertas.add(n) : abiertas.delete(n); mem.set('rebota.sec', [...abiertas]); }; return d; }
+const V = (k, extra = {}) => ({ get: () => cfg[k], set: v => cfg[k] = v, ...extra });
+
+function pintaModo() { const c = $('#now'); if (!c || !run) return; $('#suena').textContent = 'Suena: ' + (run.snd.tema ? run.snd.tema.n + ' · ' + run.snd.tema.bpm + ' golpes por minuto' : run.snd.song ? run.snd.song.n || midiName : 'sonidos de rebote (' + INSTR[run.snd.ins].n + ')'); const m = MODE[run.id]; c.querySelector('.th').style.cssText = mini(m, MODES.indexOf(m)); c.querySelector('b').textContent = titulo(run); c.querySelector('span').textContent = m.d; $('#cv').setAttribute('aria-label', 'Animación ' + m.n + '. Pulsa para ver otra distinta.'); if ($('#fisica')?.dataset.id !== run.id) pintaFisica(); }
+function pintaFisica() { const b = $('#fisica'); if (!b || !run) return; const m = MODE[run.id], O = () => cfg.opt[m.id] || {}; b.dataset.id = m.id; b.replaceChildren(...m.o.map(o => { const get = () => O()[o.k], set = v => { const q = { ...O() }; if (v === null) delete q[o.k]; else q[o.k] = v; cfg.opt[m.id] = q; }; return o.r ? deslizador({ n: o.n, r: o.r, get, set, azar: true }) : opciones({ n: o.n, c: o.c, get, set, azar: true }); }), el('button', { class: 'btn', onclick: () => { cfg.opt[m.id] = {}; pintaFisica(); cambio(); } }, ico('dado'), 'Todo al azar')); }
+function pintaAjustes() {
+  uid = 0; const pal = el('div', { class: 'pal', role: 'group', 'aria-label': 'Paleta' }), own = el('div', { class: 'own' }), pp = () => { pal.replaceChildren(...LOOKS.map((L, i) => el('button', { 'aria-label': 'Paleta ' + (i + 1), 'aria-pressed': String(cfg.look === i), style: 'background:' + L.bg[0], onclick: () => { cfg.look = cfg.look === i ? null : i; pp(); cambio(); } }, L.s.slice(0, 4).map(c => el('i', { style: 'background:' + c }))))); az.setAttribute('aria-pressed', String(cfg.look === null)); mi.setAttribute('aria-pressed', String(cfg.look === 'mio')); own.hidden = cfg.look !== 'mio'; if (cfg.look === 'mio') { cfg.own = cfg.own || { bg: '#141a33', s: ['#ff4d6d', '#ffb347', '#4ce0b3', '#38a3ff'] }; own.replaceChildren(...[['Fondo', cfg.own.bg, v => cfg.own.bg = v], ...cfg.own.s.map((c, i) => ['Color ' + (i + 1), c, v => cfg.own.s[i] = v])].map(([n, c, f], i) => el('label', {}, el('input', { type: 'color', id: 'c' + i, value: c, oninput: e => { f(e.target.value); cambio(); } }), n))); } }, az = el('button', { class: 'dado', onclick: () => { cfg.look = null; pp(); cambio(); } }, ico('dado'), 'Al azar'), mi = el('button', { onclick: () => { cfg.look = 'mio'; pp(); cambio(); } }, 'Mis colores'); pp();
+  const fmid = el('input', { type: 'file', accept: '.mid,.midi,audio/midi', hidden: '', id: 'fmid' }), faud = el('input', { type: 'file', accept: 'audio/*,video/mp4', hidden: '', id: 'faud' }), bmid = el('button', { class: 'btn', onclick: () => fmid.click() }, midi ? 'MIDI: ' + midiName : 'Cargar una melodía MIDI'), baud = el('button', { class: 'btn', onclick: () => faud.click() }, ownBuf ? 'Audio: ' + ownName : 'Usar mi propio audio');
+  fmid.onchange = async () => { const f = fmid.files[0]; if (!f) return; try { midi = readMidi(await f.arrayBuffer()); midiName = f.name; cfg.song = -1; cambio(); pintaAjustes(); toast('Melodía cargada: ' + midi.length + ' notas.'); } catch (e) { toast('No he podido leer ese MIDI. Prueba con otro archivo .mid.'); } };
+  faud.onchange = async () => { const f = faud.files[0]; if (!f) return; audioOn(); try { ownBuf = await ac.decodeAudioData(await f.arrayBuffer()); ownName = f.name; pintaAjustes(); cambio(); toast('Audio cargado: ' + num(ownBuf.duration) + ' s.'); } catch (e) { toast('No he podido leer ese audio. Prueba con un MP3, WAV o M4A.'); } };
+  const songs = el('select', { class: 'btn full', id: 'songs', 'aria-label': 'Melodía de los golpes', onchange: e => { cfg.song = +e.target.value; cambio(); } }, [['Al azar: piano o sonidos de rebote', 0], ['Solo piano, una pieza distinta cada vez', -2], ['Solo sonidos de rebote', -3], ...SONGS.map((s, i) => [s[0], i + 1]), ...(midi ? [['Tu MIDI: ' + midiName, -1]] : [])].map(([n, v]) => el('option', { value: v }, n))); songs.value = cfg.song; const gymsel = el('select', { class: 'btn full', id: 'gyms', 'aria-label': 'Música de las prensas de gym y de las luchas', onchange: e => { cfg.gym = +e.target.value; cambio(); } }, [['Al azar: una canción distinta cada vez', 0], ...TEMAS.map((x, i) => [x.n + ' · ' + x.bpm + ' bpm', i + 1])].map(([n, v]) => el('option', { value: v }, n))); gymsel.value = cfg.gym;
+  const esDur = v => v >= 60 ? 'Más de 1 min' : v ? v + ' s' : 'Natural';
+  $('#secs').replaceChildren(
+    seccion('Modo', 'modosi', el('div', { class: 'now', id: 'now' }, el('div', { class: 'th' }), el('b'), el('span')), el('button', { class: 'btn', onclick: verModos }, cfg.mode === 'lucha' ? 'Elegir las bolas' : 'Cambiar de modo'), cfg.mode === 'lucha' ? null : el('div', { class: 'row', 'data-q': 'modo sorpresa al azar' }, el('span', {}, 'Un modo distinto en cada clic'), el('span'), el('button', { class: 'sw', role: 'switch', 'aria-label': 'Un modo distinto en cada clic', 'aria-checked': String(cfg.mode === 'azar'), onclick: e => { const on = cfg.mode !== 'azar'; cfg.solo = null; bag = []; cfg.mode = on ? 'azar' : run ? run.id : 'classic'; e.currentTarget.setAttribute('aria-checked', String(on)); keep(); marca(); } }))),
+    seccion('Física del modo', 'fis', cfg.mode === 'lucha' ? null : deslizador({ n: 'Tamaño de las bolas', r: [.4, 1, .05], ...V('tam'), f: v => Math.round(v * 100) + ' %' }), el('div', { class: 'body', id: 'fisica', style: 'padding:0' })),
+    seccion('Colores', 'pal', el('div', { class: 'row', 'data-q': 'paleta colores fondo' }, el('span', { class: 'full' }, 'Paleta'), el('div', { class: 'opts' }, az, mi), pal, own), opciones({ n: 'Acabado de las bolas', c: [['Mate', 'mate'], ['Brillante', 'brillo'], ['Plano', 'plano']], ...V('ball'), azar: true })),
+    seccion('Efectos', 'efe', ...[['Estelas', 'trail'], ['Brillo', 'glow'], ['Partículas', 'parts'], ['Temblor de cámara', 'shake']].map(([n, k]) => deslizador({ n, r: [0, 2, .1], ...V(k), f: v => Math.round(v * 100) + ' %' }))),
+    seccion('Sonido', 'son', deslizador({ n: 'Volumen', r: [0, 1, .05], ...V('vol'), f: v => Math.round(v * 100) + ' %', live: () => { if (player) player.out.gain.value = Player.K * cfg.vol; } }), opciones({ n: 'Instrumento', c: [['Marimba', 0], ['Kalimba', 1], ['Cajita de música', 2], ['Cristal', 3], ['Piano', 4], ['Handpan', 5], ['Arpa', 6]], ...V('ins'), azar: true }), el('div', { class: 'row', 'data-q': 'melodía canción midi' }, el('label', { class: 'full', for: 'songs' }, 'Melodía de los golpes'), songs, el('p', { class: 'note full', id: 'suena' })), el('div', { class: 'row', 'data-q': 'música canción gym gimnasio drop electrónica' }, el('label', { class: 'full', for: 'gyms' }, 'Música de las prensas de gym y de las luchas'), gymsel), deslizador({ n: 'Tono', r: [-12, 12, 1], ...V('pitch'), f: v => (v > 0 ? '+' : '') + v }), interruptor({ n: 'Acorde de fondo', ...V('pad') }), bmid, fmid, baud, faud, ...(ownBuf ? [opciones({ n: 'Cada golpe toca', c: [['Tu sonido entero', 'golpe'], ['El siguiente trocito', 'trozos']], ...V('ownMode') }), el('button', { class: 'btn', onclick: () => { ownBuf = null; pintaAjustes(); cambio(); } }, 'Quitar mi audio')] : [])),
+    seccion('Vídeo', 'cam', interruptor({ n: 'Texto en el vídeo', ...V('txt'), live: () => { cambiaFrase(); repetir(); } }), el('button', { class: 'btn', id: 'otraFrase', hidden: cfg.txt ? null : '', onclick: () => { cfg.fr++; keep(); cambiaFrase(); } }, ico('rep'), 'Otra frase'), opciones({ n: 'Duración', c: [0, 15, 20, 30, 40, 60].map(v => [esDur(v), v]), ...V('dur'), live: () => { total = 0; nueva(run ? { id: cfg.mode === 'azar' ? undefined : run.id } : {}); } }), opciones({ n: 'Tamaño', c: [['1080 × 1920', 1080], ['720 × 1280', 720], ['1440 × 2560', 1440]], ...V('res'), live: () => { lastBlob = null; cta(); } }), ...(movil() ? [] : [deslizador({ n: 'Vídeos de golpe', r: [1, 10, 1], ...V('many'), live: () => { lastBlob = null; cta(); } })]), interruptor({ n: 'Al acabar, empezar otra sola', ...V('chain'), live: () => { if (cfg.chain && ended) nueva(); } })),
+    el('button', { class: 'btn', style: 'width:100%;margin-top:14px', onclick: () => { for (const k in DEF) cfg[k] = structuredClone(DEF[k]); midi = ownBuf = null; keep(); pintaAjustes(); marca(); cta(); nueva(); toast('Ajustes de fábrica.'); } }, 'Volver a los ajustes de fábrica'));
+  pintaModo(); pintaFisica(); marca(); filtra();
+}
+const marca = () => pintaPagina() || $$('.card').forEach(c => c.setAttribute('aria-pressed', String(c.dataset.id === cfg.mode && (c.dataset.id !== 'azar' || (c.dataset.solo ?? null) == cfg.solo))));
+const plano = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); function filtra() { const f = plano($('#find').value.trim()); $$('#secs details').forEach(d => { const t = plano(d.dataset.s); let any = false; d.querySelectorAll('[data-q]').forEach(r => { const ok = !f || t.includes(f) || plano(r.dataset.q).includes(f); r.hidden = !ok; any = any || ok; }); d.hidden = !!f && !any && !t.includes(f); d.open = f ? !d.hidden : abiertas.has(d.dataset.s); }); } $('#find').oninput = filtra;
+
+/* ---------- arranque ---------- */
+try { caras = retratos(); } catch (e) { console.warn('retratos', e); } modoPagina(); pintaModos(); pintaLucha(); letra.then(() => { if (cfg.mode === 'lucha') pintaPagina(); }); pintaAjustes(); pintaFavs(); cta(); requestAnimationFrame(cuadro);
+if (quiet) { const s = 'classic'; run = G && makeRun(s, rnd(), cfg, 1, sink); if (run) { acento(run.look); medida(); fondo(); pintaModo(); } $('#mask').classList.add('on'); hud(true); }
+else { medida(); const lindos = ['escapex', 'grow', 'classic', 'mandala', 'escape', 'fold']; nueva({ id: cfg.mode === 'azar' ? lindos[rnd() % lindos.length] : undefined, quiet: true }); hud(true); }
+setTimeout(() => { const f = run ? run.snd.ins : 0; Player.warm([f, ...INSTR.map((_, i) => i).filter(i => i !== f)]); }, 300);
+
+}
