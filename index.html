@@ -78,7 +78,6 @@ claude-header nav a[aria-current]{color:var(--on);background:linear-gradient(120
 .cta{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:60px;padding:14px 18px;border-radius:17px;background:linear-gradient(100deg,var(--a),var(--b));color:var(--on);font-weight:700;font-size:18px;transition:filter .15s,transform .15s}
 .cta:hover{filter:brightness(1.07)}.cta:active{transform:scale(.985)}
 .hint{margin:9px 2px 16px;font-size:14px;color:var(--mu)}
-.duo{display:none;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}
 .find{position:relative;display:block;margin-bottom:8px}
 .find svg{position:absolute;left:14px;top:13px;color:var(--mu)}
 .find input{width:100%;height:48px;padding:0 14px 0 46px;border:0;border-radius:14px;background:var(--s2)}
@@ -132,17 +131,18 @@ select.btn option{background:var(--s2)}
 </style>
 <section class="lab wrap" id="simulador" aria-label="Simulador">
   <div class="stage" id="stage">
+    <button class="mnom" id="mNom" aria-label="Cambiar de modo"><span></span></button>
     <div class="tools l">
       <button id="bNext" class="hot"><svg class="i"><use href="#dado"/></svg>Otra</button>
       <button id="bAgain"><svg class="i"><use href="#rep"/></svg>Repetir</button>
       <button id="bPause"><svg class="i"><use href="#pau"/></svg><span>Pausa</span></button>
       <button id="bTk" title="Crea el vídeo de la animación que estás viendo y lo comparte"><svg class="i"><use href="#comp"/></svg>Compartir</button>
     </div>
-    <div class="screen" id="screen"><canvas id="cv" role="img" aria-label="Animación. Pulsa para ver otra distinta."></canvas><div class="mask" id="mask"><span><svg class="i"><use href="#play"/></svg></span></div>
+    <div class="screen" id="screen"><canvas id="cv" role="img" aria-label="Animación. Pulsa para ver otra distinta."></canvas><div class="mask" id="mask"><span><svg class="i"><use href="#play"/></svg></span><em>Toca para verla con sonido</em></div>
       <div class="prog" id="prog" hidden><div class="dial" id="dial">0</div><p id="progT"></p><button id="bStop">Cancelar</button></div></div>
     <div class="tools r">
-      <button id="bFull"><svg class="i"><use href="#full"/></svg>Pantalla completa</button>
-      <button id="bFav" aria-pressed="false"><svg class="i"><use href="#star"/></svg>Favorita</button>
+      <button id="bFull" aria-label="Pantalla completa"><svg class="i"><use href="#full"/></svg>Pantalla completa</button>
+      <button id="bFav" aria-label="Favorita" aria-pressed="false"><svg class="i"><use href="#star"/></svg>Favorita</button>
       <div class="ff" role="group" aria-label="Velocidad de la vista previa"><button data-ff="1" aria-pressed="true">1×</button><button data-ff="2" aria-pressed="false">2×</button><button data-ff="4" aria-pressed="false">4×</button><button data-ff="8" aria-pressed="false">8×</button></div>
       <div class="clock" id="clock">0,0 s</div>
     </div>
@@ -151,7 +151,6 @@ select.btn option{background:var(--s2)}
     <div class="phead"><h2>Ajustes</h2><button class="x" data-close aria-label="Cerrar"><svg class="i"><use href="#x"/></svg></button></div>
     <button class="cta" id="bSave"><svg class="i"><use href="#comp"/></svg><span>Crear vídeo</span></button>
     <p class="hint" id="saveHint">MP4 vertical de 1080 × 1920 a 60 fps, con sonido.</p>
-    <div class="duo"><button class="btn" id="pFav"><svg class="i"><use href="#star"/></svg>Favorita</button><button class="btn" id="pFavs">Ver favoritas</button></div>
     <label class="find"><svg class="i"><use href="#lupa"/></svg><input type="search" id="find" placeholder="Buscar un ajuste" aria-label="Buscar un ajuste" autocomplete="off"></label>
     <div id="secs"></div>
   </aside>
@@ -203,6 +202,7 @@ select.btn option{background:var(--s2)}
 </style>
 <section class="sec wrap" id="lucha" aria-label="Lucha" hidden>
   <div class="top"><h2>Lucha</h2><button class="x" data-close aria-label="Cerrar"><svg class="i"><use href="#x"/></svg></button></div>
+  <p class="guia">Toca dos bolas de la lista para enfrentarlas.</p>
   <div class="duelo" id="duelo"></div>
   <div class="acc"><button class="cta" id="bPelea"><svg class="i"><use href="#lucha-i"/></svg><span>¡A pelear!</span></button><button class="btn" id="bAzar"><svg class="i"><use href="#dado"/></svg>Las dos al azar</button></div>
   <div class="bolas" id="bolas"></div>
@@ -222,7 +222,7 @@ kbd{display:inline-block;min-width:26px;padding:2px 8px;border-radius:8px;backgr
 </style>
 <section class="sec wrap" id="favoritas" aria-label="Favoritas">
   <div class="top"><h2>Favoritas</h2><button class="x" data-close aria-label="Cerrar"><svg class="i"><use href="#x"/></svg></button></div>
-  <div class="vacio" id="favNone">Cuando una animación te guste, pulsa la estrella. Aquí la tendrás para repetirla idéntica o sacarla en vídeo.</div>
+  <div class="vacio" id="favNone">Cuando una animación te guste, pulsa la estrella que tiene al lado. Aquí la tendrás para repetirla idéntica o sacarla en vídeo.</div>
   <div class="grid" id="favs"></div>
 </section>
 </main>
@@ -249,29 +249,73 @@ kbd{display:inline-block;min-width:26px;padding:2px 8px;border-radius:8px;backgr
 .llena{overflow:hidden}
 .llena claude-header,.llena footer{visibility:hidden}
 .llena .toast{bottom:calc(112px + env(safe-area-inset-bottom))}
+/* móvil: arriba el nombre, en medio la animación, debajo los controles y abajo las pestañas, siempre a la vista */
+.mnom,.mtabs,.mask em,.guia{display:none}
+.movil{--tab:calc(60px + env(safe-area-inset-bottom));height:100dvh;overflow:hidden}
 .movil claude-header,.movil footer{display:none}
 .movil .lab{display:contents}
-.movil .htop .cerrar{display:none}
-.htop #hLucha{display:none}.movil .htop #hLucha{display:flex;align-items:center;gap:8px;width:auto;height:44px;padding:0 16px;border-radius:99px;background:rgb(24 24 30/.88);box-shadow:0 0 0 1px #ffffff14}
-.movil .panel,.movil .sec{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:40;width:100%;height:auto;max-height:62dvh;margin:0;padding:18px 18px calc(24px + env(safe-area-inset-bottom));overflow:auto;overscroll-behavior:contain;border-radius:26px 26px 0 0;background:var(--s1);box-shadow:0 0 0 1px #ffffff12,0 -20px 70px #000a;transform:translateY(106%);visibility:hidden;transition:transform .32s cubic-bezier(.2,.8,.2,1),visibility 0s .32s}
-.movil .abierta{transform:none;visibility:visible;transition:transform .32s cubic-bezier(.2,.8,.2,1)}
+.movil:not(.llena) .stage{position:fixed;inset:0 0 var(--tab);z-index:10;height:auto;display:grid;grid-template:"nom r" auto "scr scr" minmax(0,1fr) "l l" auto/minmax(0,1fr) auto;gap:8px;align-content:stretch;justify-items:stretch;padding:calc(8px + env(safe-area-inset-top)) 12px 10px;border-radius:0;background:var(--bg)}
+.movil:not(.llena) .screen{grid-area:scr;order:0;width:100%;height:100%;aspect-ratio:auto;border-radius:22px;box-shadow:none}
+.movil:not(.llena) .mnom{grid-area:nom;justify-self:start;display:flex;align-items:center;gap:8px;max-width:100%;min-height:44px;padding:0 14px;border-radius:14px;background:var(--s2);font-weight:700;font-size:17px}
+.mnom span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mnom::after{content:"";flex:none;width:8px;height:8px;margin:-4px 2px 0 2px;border:solid var(--mu);border-width:0 2px 2px 0;transform:rotate(45deg)}
+.movil:not(.llena) .tools{flex-flow:row nowrap;gap:8px;justify-self:stretch}
+.movil .tools.r{grid-area:r}.movil .tools.l{grid-area:l}
+.movil .tools.r .ff,.movil .tools.r .clock{display:none}
+.movil .tools.r button{width:44px;min-width:44px;height:44px;padding:0;place-content:center;font-size:0;gap:0;color:var(--tx)}
+.movil .tools.r button[aria-pressed=true]{background:var(--a);color:var(--on)}
+.movil .tools.l button{flex:1 1 0;min-width:0;height:58px;padding:0 2px;place-content:center;gap:4px;font-size:13px;color:var(--tx)}
+.movil .tools.l .hot{background:var(--s2)}
+.movil .tools.l #bTk{flex:2.3 1 0;display:flex;align-items:center;justify-content:center;gap:9px;background:linear-gradient(100deg,var(--a),var(--b));color:var(--on);font-size:17px;font-weight:700}
+.movil #bAgain{order:1}.movil #bPause{order:2}.movil #bNext{order:3}.movil #bTk{order:4}
+.movil .mask{align-content:center;gap:14px}
+.movil .mask span{width:80px;height:80px}
+.movil.intro .mask{opacity:1}.movil.ajustando .mask{opacity:0}
+.movil.intro .mask em{display:block;padding:8px 15px;border-radius:99px;background:rgb(12 12 16/.86);color:#fff;font-style:normal;font-weight:600;font-size:15px}
+.movil:not(.llena) .mtabs{position:fixed;left:0;right:0;bottom:0;z-index:45;display:flex;height:var(--tab);padding:0 6px env(safe-area-inset-bottom);background:var(--s1);box-shadow:0 -1px 0 var(--s3)}
+.mtabs button{flex:1 1 0;display:grid;place-content:center;justify-items:center;gap:3px;font-size:13px;font-weight:600;color:var(--mu)}
+.mtabs button[aria-expanded=true]{color:var(--a)}
+.movil.llena #hModes,.movil.llena #hSet,.movil.llena #hSave{display:none}
+.movil .hbar{max-width:250px}
+/* hojas: se apoyan sobre las pestañas; la de ajustes deja ver la animación mientras se cambia */
+.movil .panel,.movil .sec{position:fixed;left:0;right:0;bottom:var(--tab);top:auto;z-index:40;width:100%;height:calc(100dvh - var(--tab) - env(safe-area-inset-top) - 12px);margin:0;padding:18px 16px 24px;overflow:auto;overscroll-behavior:contain;border-radius:24px 24px 0 0;background:var(--s1);box-shadow:0 -20px 70px #000a;transform:translateY(calc(100% + 80px));visibility:hidden;transition:transform .28s cubic-bezier(.2,.8,.2,1),visibility 0s .28s}
+.movil .panel{height:54dvh}
+.movil .abierta{transform:none;visibility:visible;transition:transform .28s cubic-bezier(.2,.8,.2,1)}
+.movil.ajustando:not(.llena) .stage{bottom:calc(54dvh + var(--tab));grid-template:"scr" minmax(0,1fr)/minmax(0,1fr)}
+.movil.ajustando .stage .tools,.movil.ajustando .stage .mnom{display:none}
 .movil .x{display:grid}
-.movil .duo{display:grid}
-.movil .phead,.movil .sec>.top{position:sticky;top:-18px;z-index:3;margin:-18px -18px 4px;padding:16px 18px 12px;background:var(--s1)}
-.movil .screen{touch-action:none}
-.movil.hoja .screen{transform:translateY(-30dvh) scale(.76)}
-.movil.hoja .hud .play,.movil.hoja .htop{display:none}
-.movil .sec .top{align-items:center;gap:12px 16px}.movil .sec h2{font-size:24px}
-.movil .chips{flex-wrap:nowrap;overflow-x:auto;width:calc(100% + 36px);margin-inline:-18px;padding-inline:18px;scrollbar-width:none}.movil .chips button{flex:none}
-.movil .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.movil .card,.movil .vacio,.movil .fav{background:var(--s2)}
-.movil .card h3{font-size:15px;padding:12px 13px 0}.movil .card p{font-size:14px;padding:0 13px 14px}
+.movil .panel>.cta,.movil .panel>.hint{display:none}
+.movil .phead,.movil .sec>.top{position:sticky;top:-18px;z-index:3;margin:-18px -16px 4px;padding:14px 16px 12px;background:var(--s1)}
+.movil .screen{touch-action:manipulation}
+.movil .sec .top{align-items:center;gap:10px 16px}.movil .sec h2,.movil .phead h2{font-size:22px}
+.movil .chips{flex-wrap:nowrap;overflow-x:auto;width:calc(100% + 32px);margin-inline:-16px;padding-inline:16px;scrollbar-width:none}.movil .chips button{flex:none;min-height:44px}
+.movil .opts button{min-height:44px}
+.movil .grid,.movil #favs{grid-template-columns:repeat(auto-fill,minmax(102px,1fr));gap:10px}
+.movil .card,.movil .vacio,.movil .fav{background:var(--s2)}.movil .card{border-radius:16px}
+.movil .card h3{font:600 14px/1.25 Figtree,sans-serif;letter-spacing:0;padding:9px 10px 11px}.movil .card p{display:none}
+.movil .card.azar svg{width:48px;height:48px}
+.movil .fav b{padding:9px 10px 10px;font-size:14px;line-height:1.25}
 .movil .find input{font-size:16px}
+.movil #lucha.abierta{display:flex;flex-direction:column}
+.movil .guia{display:block;margin:0 0 12px;color:var(--mu);font-size:15px}
+.movil #lucha>*{flex:none}
+.movil .hueco .cara{width:60px}.movil .hueco .elige{padding:10px 8px;gap:6px}.movil .hueco .suelta{display:none}
+.movil .acc{order:9;position:sticky;bottom:-24px;z-index:3;margin:12px -16px -24px;padding:12px 16px 14px;background:var(--s1);gap:8px}
+.movil .bolas{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.movil .bola{border-radius:18px}
+@media(max-width:350px){.movil .tools.l #bTk{font-size:15px;gap:6px}.movil .tools.l #bTk svg{width:18px}}
+@media(orientation:landscape){.movil{--tab:calc(48px + env(safe-area-inset-bottom))}.movil:not(.llena) .stage{grid-template:"scr nom r" auto "scr l l" minmax(0,1fr)/minmax(0,1fr) 200px auto;padding-inline:max(12px,env(safe-area-inset-left)) max(12px,env(safe-area-inset-right))}.movil:not(.llena) .tools.l{flex-wrap:wrap;align-content:end}.movil .tools.l #bTk{flex-basis:100%}.mtabs button{grid-auto-flow:column;align-items:center;gap:8px}}
 .toast{position:fixed;width:max-content;left:50%;bottom:calc(26px + env(safe-area-inset-bottom));translate:-50% 0;z-index:60;display:flex;align-items:center;gap:14px;max-width:min(92vw,520px);padding:13px 18px;border-radius:17px;background:var(--tx);color:#111116;font-weight:600;box-shadow:0 14px 50px #000a}
 .toast button{flex:none;padding:9px 14px;border-radius:11px;background:#111116;color:#fff;font-weight:600;white-space:nowrap}
 </style>
+<nav class="mtabs" id="mtabs" aria-label="Secciones">
+  <button data-h="#modos" aria-expanded="false"><svg class="i"><use href="#modosi"/></svg>Modos</button>
+  <button data-h="#lucha" aria-expanded="false"><svg class="i"><use href="#lucha-i"/></svg>Lucha</button>
+  <button data-h="#favoritas" aria-expanded="false"><svg class="i"><use href="#star"/></svg>Favoritas</button>
+  <button data-h="#panel" aria-expanded="false"><svg class="i"><use href="#aju"/></svg>Ajustes</button>
+</nav>
 <div class="hud" id="hud">
-  <div class="htop"><span id="hName"></span><button id="hLucha"><svg class="i"><use href="#lucha-i"/></svg>Lucha</button><button class="cerrar" id="hClose" aria-label="Salir de pantalla completa"><svg class="i"><use href="#x"/></svg></button></div>
+  <div class="htop"><span id="hName"></span><button class="cerrar" id="hClose" aria-label="Salir de pantalla completa"><svg class="i"><use href="#x"/></svg></button></div>
   <button class="play" id="hPlay" aria-label="Empezar"><svg class="i"><use href="#play"/></svg></button>
   <div class="hbar"><button id="hModes"><svg class="i"><use href="#modosi"/></svg>Modos</button><button id="hSet"><svg class="i"><use href="#aju"/></svg>Ajustes</button><button id="hNext" class="hot"><svg class="i"><use href="#dado"/></svg>Otra</button><button id="hAgain"><svg class="i"><use href="#rep"/></svg>Repetir</button><button id="hSave"><svg class="i"><use href="#comp"/></svg>Compartir</button></div>
 </div>
@@ -334,6 +378,6 @@ kbd{display:inline-block;min-width:26px;padding:2px 8px;border-radius:8px;backgr
 <script src="js/catalog.js"></script><script src="js/fight.js"></script>
 <script src="js/mp4-muxer.js"></script>
 <script src="js/export.js"></script>
-<script src="js/app.js"></script>
+<script src="js/app.js?v=2"></script>
 </body>
 </html>
