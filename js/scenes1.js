@@ -174,7 +174,7 @@ SCENES.melody = class extends Scene {
   }
   build(R, sc) {
     const S = this.S, sg = S.song, G = []; for (let i = 0; i <= 900; i++) { const [x, y] = this.guide(i / 900 * .985); G.push([x * sc, y * sc]); }
-    const V = 440, r = 17 * this.tb, bt = .5, lv = [[[4, 4, 4, 4], [6, 2, 4, 4], [4, 4, 2, 2, 4]], [[4, 2, 2, 4, 4], [3, 3, 2, 4, 4], [2, 2, 4, 2, 2, 4]], [[2, 2, 2, 2, 4, 2, 2], [3, 1, 2, 2, 3, 1, 2, 2], [2, 2, 2, 2, 2, 2, 2, 2]], [[2, 1, 1, 2, 2, 2, 1, 1, 2, 2], [1, 1, 2, 1, 1, 2, 1, 1, 2, 2, 2]], [[1, 1, 1, 1, 2, 1, 1, 1, 1, 1, 1, 2, 2], [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]]];
+    const bt = S.pulso ? S.pulso() : .5, V = 220 / bt, r = 17 * this.tb, lv = [[[4, 4, 4, 4], [6, 2, 4, 4], [4, 4, 2, 2, 4]], [[4, 2, 2, 4, 4], [3, 3, 2, 4, 4], [2, 2, 4, 2, 2, 4]], [[2, 2, 2, 2, 4, 2, 2], [3, 1, 2, 2, 3, 1, 2, 2], [2, 2, 2, 2, 2, 2, 2, 2]], [[2, 1, 1, 2, 2, 2, 1, 1, 2, 2], [1, 1, 2, 1, 1, 2, 1, 1, 2, 2, 2]], [[1, 1, 1, 1, 2, 1, 1, 1, 1, 1, 1, 2, 2], [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]]];
     let x = G[0][0], y = G[0][1], gi = 0, dx = Math.sign(G[8][0] - x) || 1, dy = Math.sign(G[8][1] - y) || 1, t = 0; const p = [{ x, y, t: 0, dx, dy, k: 0 }], w = []; let bar = [], g = 0;
     const clear = (x0, y0, x1, y1, n0) => { const L = Math.hypot(x1 - x0, y1 - y0), m = Math.ceil(L / 9); for (let s = 1; s <= m; s++) { const qx = lerp(x0, x1, s / m), qy = lerp(y0, y1, s / m); for (let i = Math.max(0, w.length - 60); i < n0; i++) { const o = w[i]; if (Math.abs(qx - o.x) < o.w / 2 + r - 1 && Math.abs(qy - o.y) < o.h / 2 + r - 1) return false; } } return true; };
     while (gi < 892 && p.length < 900) {

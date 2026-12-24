@@ -32,10 +32,22 @@ const TON = {
   acid: m => { const o = seg(.32); sierra(o, hz(m), .8, 0); filtro(o, t => 260 + 3600 * Math.exp(-t * 15), .93); for (let i = 0; i < o.length; i++) o[i] = Math.tanh(o[i] * 1.7) * .7; return env(o, t => Math.exp(-t * 5), .002, .04); },
   /* bajo de goma, el del slap house */
   slap: m => { const o = seg(.5), f = hz(m); for (let i = 0; i < o.length; i++) { const t = i / SR, w = TAU * f * t; o[i] = Math.tanh(1.5 * Math.sin(w + 3.2 * Math.exp(-t * 13) * Math.sin(w)) + .5 * Math.exp(-t * 26) * Math.sin(w * 4)) * .85; } return env(o, t => Math.exp(-t * 4), .002, .05); },
+  /* cencerro afinado, el del phonk: dos ondas cuadradas que no casan del todo */
+  cow: m => { const o = seg(.5), f = hz(m); for (const [r, a] of [[1, .5], [1.483, .3]]) for (let h = 1; h < 14; h += 2) { const w = TAU * f * r * h / SR; if (w > 2.6) break; for (let i = 0; i < o.length; i++) o[i] += Math.sin(w * i) * a / Math.pow(h, .85); } for (let i = 0; i < o.length; i++) o[i] = Math.tanh(o[i] * 1.7) * .75; return env(o, t => .55 * Math.exp(-t * 22) + .45 * Math.exp(-t * 6.5), .001, .05); },
+  /* hoover de rave: sierras que suben hasta la nota, con su octava grave */
+  hoover: m => { const o = seg(1.2), f = hz(m); [[1, .26, 0], [1.012, .22, .3], [.988, .22, .6], [.5, .3, .2], [2.006, .1, .8]].forEach(([r, a, ph]) => { let p = ph; for (let i = 0; i < o.length; i++) { const t = i / SR, d = f * r * (1 - .3 * Math.exp(-t * 26)) * (1 + .004 * Math.sin(TAU * 5.5 * t)) / SR; let v = 2 * p - 1; if (p < d) { const u = p / d; v -= u + u - u * u - 1; } else if (p > 1 - d) { const u = (p - 1) / d; v -= u * u + u + u + 1; } o[i] += v * a; p += d; if (p >= 1) p -= 1; } }); filtro(o, t => 2200 + 3600 * Math.exp(-t * 5), .4); for (let i = 0; i < o.length; i++) o[i] = Math.tanh(o[i] * 1.8) * .7; return env(o, t => .75 + .25 * Math.exp(-t * 6), .004, .05); },
+  /* chirrido de hardstyle: sierra muy saturada con el filtro abriéndose */
+  screech: m => { const o = seg(1.1), f = hz(m); sierra(o, f, .6, 0); sierra(o, f * 1.007, .5, .5); for (let i = 0; i < o.length; i++) o[i] = Math.tanh(o[i] * 3); filtro(o, t => 1100 + 3400 * Math.pow(Math.sin(PI * Math.min(1, .15 + t * 2.6)), 2), .78); for (let i = 0; i < o.length; i++) o[i] = Math.tanh(o[i] * 1.1) * .66; return env(o, t => .8 + .2 * Math.exp(-t * 8), .003, .05); },
+  /* campana brillante */
+  bell: m => { const o = seg(1.3), f = hz(m); for (let i = 0; i < o.length; i++) { const t = i / SR, w = TAU * f * t; o[i] = (Math.sin(w + 2.2 * Math.exp(-t * 7) * Math.sin(w * 3.5)) * .6 + Math.sin(w * 2.003) * .22 * Math.exp(-t * 5)) * .9; } return env(o, t => Math.exp(-t * 3.2), .001, .1); },
+  /* bajo de dos sierras que se pelean */
+  reese: m => { const o = seg(.8), f = hz(m); sierra(o, f * .991, .5, 0); sierra(o, f * 1.009, .5, .4); filtro(o, t => 420 + 900 * Math.exp(-t * 6), .35); for (let i = 0; i < o.length; i++) o[i] = Math.tanh(o[i] * 1.9 + Math.sin(TAU * f * i / SR) * .7) * .75; return env(o, t => Math.exp(-t * .9), .003, .04); },
+  /* bajo cortito y seco que galopa */
+  psy: m => { const o = seg(.2), f = hz(m); sierra(o, f, .7, 0); filtro(o, t => 240 + 3000 * Math.exp(-t * 34), .5); for (let i = 0; i < o.length; i++) o[i] = Math.tanh(o[i] * 1.5 + Math.sin(TAU * f * i / SR) * .8) * .8; return env(o, t => Math.exp(-t * 9), .0015, .03); },
   /* 808 largo */
   sub: m => { const o = seg(1.3), f = hz(m); let p = 0; for (let i = 0; i < o.length; i++) { const t = i / SR; p += TAU * f * (1 + 1.6 * Math.exp(-t * 38)) / SR; o[i] = Math.tanh(Math.sin(p) * 2.1) * .8; } return env(o, t => Math.exp(-t * 1.7), .002, .1); },
 };
-const TONB = { bass: [28, 58], growl: [28, 58], sub: [28, 53], slap: [28, 58], acid: [33, 73], lead: [38, 93], stab: [38, 88], rave: [38, 83], rumble: [28, 43], pluck: [48, 93] };
+const TONB = { bass: [28, 58], growl: [28, 58], sub: [28, 53], slap: [28, 58], acid: [33, 73], lead: [38, 93], stab: [38, 88], rave: [38, 83], rumble: [28, 43], pluck: [48, 93], cow: [48, 93], hoover: [38, 88], screech: [43, 88], bell: [48, 93], reese: [28, 58], psy: [28, 58] };
 const PER = {
   /* bombo seco y con pegada */
   kick() { const o = seg(.42); let p = 0; for (let i = 0; i < o.length; i++) { const t = i / SR; p += TAU * (47 + 95 * Math.exp(-t * 24) + 420 * Math.exp(-t * 130)) / SR; o[i] = Math.tanh(Math.sin(p) * 2.1 * Math.exp(-t * 6.2)); } return env(o, () => .98, .0006, .05); },
@@ -65,8 +77,10 @@ const percu = n => Player.buf('d' + n, PER[n]);
    bpm; r: tónica (nota grave); pr: acorde de cada compás, en grados de la escala menor; pu: tiempos entre golpes de la prensa.
    k, c, h, o: bombo, palmada, plato y plato abierto en 16 pasos. b: bajo (0 raíz, 5 quinta, 7 octava) y bi su sonido.
    m: melodía de cuatro compases en grados de la escala (hexadecimal, 7 es la octava), - alarga la nota. li: su sonido, mo: su octava.
-   st: golpes de acorde. arp: arpegio en semicorcheas */
+   sc: escala, si no es la menor. sn: caja en vez de palmada. st: golpes de acorde. arp: arpegio en semicorcheas */
+const MENOR = [0, 2, 3, 5, 7, 8, 10];
 const X4 = { pu: 1, k: 'x...x...x...x...', c: '....x.......x...', o: '..x...x...x...x.', st: '................', mo: 12, li: 'rave', kick: 'tek' };      // siempre bombo a negras: cada bombo, un golpe
+const FRI = [0, 1, 3, 5, 7, 8, 10];      // escala frigia: más oscura
 const TEMAS = [
   { n: 'Adrenalina', bpm: 132, r: 33, pr: [0, 5, 2, 6], h: '..x...x...x...x.', b: '..0.0.0...0.0.7.', bi: 'bass',
     m: ['7..7..7.7.9.7...', '9..9..9.9.7.5...', '9..9..9.9.b.9...', '8..8..8.a.8.6...'] },
@@ -88,6 +102,72 @@ const TEMAS = [
     m: ['7-7.7.6.7-9.7.4.', '9-9.9.8.9-b.9.5.', 'a-a.a.9.a-8.a.6.', '7-7.9.7.6-4.6.7.'] },
   { n: 'La cima', bpm: 134, r: 29, pr: [5, 2, 6, 0], h: 'x.x.x.x.x.x.x.x.', b: '..00..0...00..0.', bi: 'bass', li: 'lead', st: 'x..x..x.x..x..x.',
     m: ['9--9--9-b---9---', '9--9--8-6---4---', '8--8--8-a---8---', '7--7--9-b---e---'] },
+  /* phonk: cencerro, 808 y bombo a negras */
+  { n: 'Modo bestia', bpm: 130, r: 29, pr: [0, 0, 1, 0], sc: FRI, li: 'cow', mo: 24, h: 'x.x.x.x.x.x.x.x.', b: '0..0..0...0.0...', bi: 'sub',
+    m: ['7..7..a.9..7..4.', '7..7..a.b..a..9.', '8..8..b.a..8..5.', '7..7..a.9.7.4...'] },
+  { n: 'Garaje', bpm: 135, r: 31, pr: [0, 0, 5, 1], sc: FRI, li: 'cow', mo: 24, h: 'x.xxx.xxx.xxx.xx', b: '0..0....0..0..0.', bi: 'sub',
+    m: ['b.b..a.9..a.7...', 'b.b..a.9..7.9...', 'c.c..b.9..b.7...', '8.8..a.b..a.8...'] },
+  { n: 'Medianoche', bpm: 128, r: 28, pr: [0, 5, 0, 6], li: 'cow', mo: 24, h: 'x.x.x.x.x.x.x.x.', b: '0.....0...0...0.', bi: 'sub',
+    m: ['7.9.b..9.7..9...', '9.7.5..7.9..b...', '7.9.b..c.b..9...', 'a.8.6..8.a..9.8.'] },
+  { n: 'Derrape', bpm: 140, r: 30, pr: [0, 0, 0, 1], sc: FRI, li: 'cow', mo: 24, h: 'x.xxx.xxx.xxx.xx', sn: 1, b: '0..0..0..0..0.0.', bi: 'reese',
+    m: ['7777..9.7..4..7.', '7777..a.9..7..9.', '7777..9.7..4..7.', '8888..a.8..5..8.'] },
+  { n: 'Colmillo', bpm: 132, r: 33, pr: [0, 1, 0, 6], sc: FRI, li: 'cow', mo: 24, h: '..x...x...x...x.', b: '..0..0..0.0..0.7', bi: 'growl',
+    m: ['e..c..b.9..b..c.', 'c..b..a.8..a..b.', 'e..c..b.9..7..4.', '6..8..a.b..a..8.'] },
+  { n: 'Sombra', bpm: 126, r: 32, pr: [0, 0, 3, 1], sc: FRI, li: 'cow', mo: 24, h: 'x.x.x.x.x.x.x.x.', b: '0...0.0...0.0...', bi: 'sub',
+    m: ['4.7.9.7.b.9.7.9.', '4.7.9.7.c.b.9.7.', '3.7.a.7.c.a.7.a.', '5.8.a.8.c.a.8.5.'] },
+  { n: 'Noche de hierro', bpm: 138, r: 29, pr: [0, 5, 6, 0], li: 'cow', mo: 24, kick: 'hard', h: 'x.xxx.xxx.xxx.xx', b: '..0..0.0..0..0.0', bi: 'reese',
+    m: ['9..9..7.9.b.9.7.', '9..9..7.9.c.b.9.', 'a..a..8.a.d.c.a.', 'b..9..7.4.7.9.7.'] },
+  /* hardstyle */
+  { n: 'Titán', bpm: 150, r: 33, pr: [5, 6, 0, 4], kick: 'hard', li: 'screech', h: '..x...x...x...x.', b: '..0...0...0...0.', bi: 'bass',
+    m: ['c---b-9---7-9---', 'd---c-a---8-a---', 'e---c-b---9-b---', 'b---9-8---6-8---'] },
+  { n: 'Récord personal', bpm: 152, r: 31, pr: [0, 5, 2, 6], kick: 'hard', li: 'lead', h: 'x.x.x.x.x.x.x.x.', b: '..0...0...0...0.', bi: 'bass',
+    m: ['b--b--c-b-9-7---', '9--9--b-9-7-5---', 'b--b--d-c-b-9---', 'a--a--b-a-8-6---'] },
+  { n: 'Martillo', bpm: 155, r: 28, pr: [0, 0, 5, 6], kick: 'hard', li: 'screech', h: 'x.x.x.x.x.x.x.x.', b: '..00..00..00..00', bi: 'reese',
+    m: ['7.7.7-9-7.7.b-9-', '7.7.7-9-c-b-9-7-', '9.9.9-b-9.9.c-b-', 'a.a.a-8-6-8-a-8-'] },
+  { n: 'Invencible', bpm: 148, r: 29, pr: [5, 2, 6, 0], kick: 'hard', mo: 12, h: '..x...x...x...x.', b: '..0..00...0..07.', bi: 'bass',
+    m: ['9---c---b---9---', 'b---9---7---9---', 'a---d---c---a---', 'b---9-8-7---4---'] },
+  { n: 'Coliseo', bpm: 145, r: 30, pr: [0, 6, 5, 4], kick: 'hard', li: 'hoover', st: 'x.......x.......', h: 'x.x.x.x.x.x.x.x.', b: '..0...0...0...00', bi: 'growl',
+    m: ['7--7--7-9-b-9---', '6--6--6-8-a-8---', '5--5--5-7-9-7---', '4--4--6-8-b-8---'] },
+  /* techno */
+  { n: 'Búnker', bpm: 140, r: 29, pr: [0, 0, 0, 1], sc: FRI, li: 'stab', h: '..x...x...x...x.', b: '..00..00..00..00', bi: 'psy',
+    m: ['7.....7...7.....', '7.....7...8...7.', '7.....7...7.....', '8.....8...a...8.'] },
+  { n: 'Máquina', bpm: 144, r: 31, pr: [0, 0, 0, 0], li: 'acid', h: 'x.xxx.xxx.xxx.xx', b: '.0.0.0.0.0.0.0.7', bi: 'psy',
+    m: ['7.7a7.7.9.7b7.4.', '7.7a7.7.c.b97.4.', '7.7a7.7.9.7b7.4.', '7.4.7.9.b.9.7.4.'] },
+  { n: 'Turbina', bpm: 138, r: 33, pr: [0, 0, 5, 6], li: 'hoover', h: '..x...x...x...x.', b: '..0...0...0..00.', bi: 'reese',
+    m: ['7-----9-----7---', '7-----b-----9---', '9-----b-----9---', '8-----a-----8-6-'] },
+  { n: 'Acero', bpm: 148, r: 28, pr: [0, 1, 0, 1], sc: FRI, kick: 'hard', li: 'stab', sn: 1, h: 'x.x.x.x.x.x.x.x.', b: '..0..0.0..0..0.0', bi: 'acid',
+    m: ['7..7..7..7..8...', '8..8..8..8..a...', '7..7..7..7..b...', 'a..8..7..5..4...'] },
+  /* trance y psy */
+  { n: 'Horizonte', bpm: 138, r: 33, pr: [5, 6, 0, 2], li: 'lead', arp: 1, h: '..x...x...x...x.', b: '..00..00..00..00', bi: 'bass',
+    m: ['c-----b---9-b---', 'a-----b---c-d---', 'e-----b---c-b---', 'b---9---7-9-----'] },
+  { n: 'Amanecer', bpm: 136, r: 31, pr: [0, 5, 2, 6], li: 'bell', mo: 24, arp: 1, h: 'x.x.x.x.x.x.x.x.', b: '..0...0...0...0.', bi: 'bass',
+    m: ['7-9-b---9-7-4---', '5-7-9---b-9-7---', '6-9-b---c-b-9---', '8-a-d---c-a-8---'] },
+  { n: 'Segundo aire', bpm: 140, r: 29, pr: [0, 2, 5, 6], li: 'lead', arp: 1, h: 'x.xxx.xxx.xxx.xx', b: '.000.000.000.000', bi: 'bass',
+    m: ['b-9-7-9-b---e---', 'b-9-6-9-b---d---', 'c-9-7-9-c---b---', 'a-8-6-8-a---b-a-'] },
+  { n: 'Vértigo', bpm: 145, r: 28, pr: [0, 0, 1, 0], sc: FRI, li: 'acid', h: '..x...x...x...x.', b: '.000.000.000.000', bi: 'psy',
+    m: ['7.9.b.7.9.b.c.b.', '7.9.b.7.9.b.e.c.', '8.a.c.8.a.c.d.c.', 'e.c.b.9.8.7.5.4.'] },
+  { n: 'Hipnosis', bpm: 142, r: 30, pr: [0, 0, 5, 1], sc: FRI, li: 'bell', mo: 24, h: '..x...x...x...x.', b: '.000.000.000.007', bi: 'psy',
+    m: ['7..9..7..b..9.7.', '7..9..7..c..b.9.', '5..9..7..b..9.7.', '8..a..8..c..a.8.'] },
+  /* house de gimnasio */
+  { n: 'Calentamiento', bpm: 124, r: 31, pr: [0, 5, 2, 6], kick: 'kick', li: 'pluck', mo: 24, st: '..x...x...x...x.', h: '..x...x...x...x.', b: '..0.0..0..0.0.7.', bi: 'slap',
+    m: ['7..9..b.9.7.4...', '9..7..5.7.9.7...', '6..9..b.c.b.9...', '8..6..8.a.8.6...'] },
+  { n: 'Sudor', bpm: 126, r: 29, pr: [0, 6, 5, 6], kick: 'kick', li: 'hoover', st: 'x..x..x...x.x...', h: 'x.x.x.x.x.x.x.x.', b: '..00.0.0..00.0.7', bi: 'slap',
+    m: ['7.7..9.7.b..9...', '6.6..8.6.a..8...', '5.5..7.5.9..7...', '6.6..8.a.b..a.8.'] },
+  { n: 'Potencia', bpm: 128, r: 33, pr: [0, 0, 5, 4], kick: 'kick', li: 'stab', h: 'x.x.x.x.x.x.x.x.', b: '..0..0.0..0..07.', bi: 'growl',
+    m: ['7..7.7..9..9.b..', '7..7.7..c..b.9..', '9..9.9..b..b.c..', '8..8.8..a..8.6..'] },
+  { n: 'Voltaje', bpm: 130, r: 28, pr: [0, 2, 6, 5], kick: 'kick', li: 'screech', mo: 12, h: 'x.xxx.xxx.xxx.xx', b: '0..0..0.0..0..7.', bi: 'reese',
+    m: ['b.b.b.9.b..c.b..', 'b.b.b.9.b..d.b..', 'a.a.a.8.a..b.a..', '9.9.9.7.9..b.c..'] },
+  /* rave y festival */
+  { n: 'Avispero', bpm: 150, r: 32, pr: [0, 0, 6, 5], li: 'hoover', sn: 1, h: 'x.xxx.xxx.xxx.xx', b: '..0..0..0.0..0.0', bi: 'reese',
+    m: ['7-7-9---7-4-7---', '7-7-b---9-7-9---', '6-6-a---8-6-8---', '5-5-9---c-b-9---'] },
+  { n: 'Revolución', bpm: 146, r: 29, pr: [0, 5, 6, 4], st: 'x..x..x..x..x.x.', h: 'x.x.x.x.x.x.x.x.', b: '..0.0.0...0.0.0.', bi: 'bass',
+    m: ['b.b.b..9b..c.b..', 'c.c.c..bc..e.c..', 'd.d.d..cd..c.a..', 'b.b.8..ab..8.6..'] },
+  { n: 'Estampida', bpm: 160, r: 28, pr: [0, 0, 5, 6], kick: 'hard', li: 'rave', h: 'x.x.x.x.x.x.x.x.', b: '..0...0...0...0.', bi: 'growl',
+    m: ['7.79..7.9.b.9.7.', '7.79..7.9.c.b.9.', '9.9b..9.b.c.b.9.', '8.8a..8.a.b.a.8.'] },
+  { n: 'Estadio', bpm: 128, r: 30, pr: [5, 6, 0, 0], li: 'rave', st: 'x...............', h: '..x...x...x...x.', b: '0.......0..0..0.', bi: 'sub',
+    m: ['c..c..c.b..9....', 'd..d..d.c..a....', 'b..b..b.9..7....', '7..9..b.c..b.9..'] },
+  { n: 'Gladiador', bpm: 132, r: 33, pr: [0, 5, 3, 4], sc: [0, 2, 3, 5, 7, 9, 10], li: 'rave', h: 'x.x.x.x.x.x.x.x.', b: '..0..0..0..0.0..', bi: 'bass',
+    m: ['7--9--b-e---c---', '9--b--c-e---b---', 'a--c--e-c---a---', 'b--9--8-6---4---'] },
 ].map(x => ({ ...X4, ...x }));
 
 class Ritmo extends Score {
@@ -100,7 +180,7 @@ class Ritmo extends Score {
   out() { return true; } fx() { } finale() { } suelta() { }
   ac(t, b, v, o) { this.sink({ t, k: 'b', b, v: b === 'f' ? v : v * this.gan, ...o }); }
   /* nota del grado g de la escala menor */
-  gr(g) { return this.tema.r + this.tono + [0, 2, 3, 5, 7, 8, 10][mod(g, 7)] + 12 * Math.floor(g / 7); }
+  gr(g) { return this.tema.r + this.tono + (this.tema.sc || MENOR)[mod(g, 7)] + 12 * Math.floor(g / 7); }
   /* acorde del compás, recogido en una octava alrededor del centro */
   ac3(b, r = this.tema.pr[b % 4]) { return [0, 2, 4].map(x => { let m = this.gr(r + x) + 24; while (m > 61) m -= 12; while (m < 50) m += 12; return m; }); }
   drama() { return /[DE]/.test(this.plan[Math.min(this.n - 1, Math.floor(this.t / this.bar))]); }
@@ -126,7 +206,7 @@ class Ritmo extends Score {
       const u = sig !== 'b'; if (!callar) { if (beat) this.ac(t, T.kick, .8); if (u || q % 2 === 0 && (q >= 8 || beat)) this.ac(t, 'snare', (u ? .26 : .16) + q * .013); }
     } else { if (beat) this.ac(t, T.kick, .85); if (q % 4 === 2) this.ac(t, 'hat', .2, { p: .15 }); if (c === 'i' && b % 2 && q % 8 === 4) this.ac(t, 'clap', .3); }
     /* bajo */
-    if (drop && !(fin && q >= 8)) { const x = T.b[q]; if (x !== '.' && x !== '-') { let m = this.gr(T.pr[b % 4]) + (T.bo || 0); const lo = 28 + (T.bo || 0); while (m > lo + 11) m -= 12; while (m < lo) m += 12; m += { 0: 0, 5: 7, 7: 12 }[x]; let l = 1; while (T.b[q + l] === '-') l++; this.ac(t, T.bi, { bass: .32, growl: .32, acid: .34, slap: .36, sub: .36 }[T.bi], { m, d: d * (l + (T.bi === 'sub' ? 3 : .7)) }); } }
+    if (drop && !(fin && q >= 8)) { const x = T.b[q]; if (x !== '.' && x !== '-') { let m = this.gr(T.pr[b % 4]) + (T.bo || 0); const lo = 28 + (T.bo || 0); while (m > lo + 11) m -= 12; while (m < lo) m += 12; m += { 0: 0, 5: 7, 7: 12 }[x]; let l = 1; while (T.b[q + l] === '-') l++; this.ac(t, T.bi, { bass: .32, growl: .32, acid: .34, slap: .36, sub: .36, reese: .32, psy: .36 }[T.bi], { m, d: d * (l + (T.bi === 'sub' ? 3 : .7)) }); } }
     /* retumbe grave que rueda entre bombos */
     if (drop && !(fin && q >= 8) && q % 4) { let m = this.gr(T.pr[b % 4]); while (m > 39) m -= 12; while (m < 28) m += 12; this.ac(t, 'rumble', [0, .2, .3, .34][q % 4], { m }); }
     /* acordes */
@@ -134,7 +214,7 @@ class Ritmo extends Score {
     else if (!callar) { if (c === 'r' ? q === 0 : c === 'b' ? q % 4 === 2 : on('x..x..x...x..x..')) ch.forEach((m, i) => this.ac(t, c === 'r' ? 'lead' : 'stab', c === 'r' ? .12 : .17, { m, d: c === 'r' ? this.bar * .95 : d * 1.6, p: (i - 1) * .3 })); }
     /* melodía: entera en los drops; antes sólo se insinúa */
     const M = T.m[b % 4], x = M[q]; if (x !== '.' && x !== '-' && !callar && !(fin && q >= 12)) {
-      let l = 1; while (M[q + l] === '-') l++; const m = this.gr(parseInt(x, 16)) + T.mo, D = d * (l + (M[q + l] === '.' ? .6 : -.12)), v = { lead: .4, rave: .46, stab: .46, pluck: .5, acid: .34 }[T.li];
+      let l = 1; while (M[q + l] === '-') l++; const m = this.gr(parseInt(x, 16)) + T.mo, D = d * (l + (M[q + l] === '.' ? .6 : -.12)), v = { lead: .4, rave: .46, stab: .8, pluck: .85, acid: .34, cow: .52, hoover: .4, screech: .34, bell: .42 }[T.li];
       if (drop) { this.ac(t, T.li, v, { m, d: D }); this.ac(t, 'lead', E ? .13 : .07, { m: m + 12, d: D }); }
       else { this.ac(t, 'pluck', c === 'i' ? .3 : .36, { m, d: d * 3 }); this.ac(t + d * 3, 'pluck', .1, { m, d: d * 3, p: .5 }); }
     }
@@ -142,8 +222,32 @@ class Ritmo extends Score {
   }
   remate(t) { this.ac(t, 'f', 18000, { w: .004 }); this.ac(t, 'metal', .7); this.ac(t, this.tema.kick, 1); this.ac(t, 'crash', .6); this.ac(t, 'bomba', 1); this.ac3(0, 0).forEach(m => this.ac(t, 'lead', .16, { m, d: 1.1, rl: .4 })); }
 }
-/* tema de una tirada: k = 0 al azar según la semilla, o el número k */
-function temaDe(seed, k) { return TEMAS[k - 1] || new RNG(seed ^ 0x3c6ef372).pick(TEMAS); }
+/* canción que dura lo que haga falta: dos compases de subida, drop, un respiro y otro drop, y sigue variando */
+function planLargo(m) { const D = 'D'.repeat(8), E = 'E'.repeat(8), P = m.plan = 'bb' + D + 'rbb' + E + 'bb' + D + 'bb' + E + E + D + E + D + E; m.n = P.length; m.fin = m.n * m.bar; m.drops = [...P].flatMap((c, i) => /[DE]/.test(c) && !/[DE]/.test(P[i - 1]) ? [i * m.bar] : []); }
+/* para los modos que no van al compás: una canción de gimnasio de principio a fin y, por encima y más flojos, los golpes
+   de las bolas afinados con ella. Al acabar la animación, la canción remata en ese instante.
+   vel: velocidad de la tirada; el ritmo se compensa para que la canción vaya siempre a su paso */
+class Fondo extends Score {
+  constructor(rng, sink, { tema, ins, pitch, vel }) {
+    super(rng, e => sink(e.k === 'n' ? { ...e, v: e.v * .5 } : e.k === 'f' ? { ...e, v: e.v * .55 } : e), { pad: false, ins: ins ?? rng.pick([0, 1, 3, 5]) }); this.tema = tema; this.vel = 1;
+    const m = this.mu = new Ritmo(rng, e => { const v = this.vel; if (v !== 1) { e = { ...e }; if (e.d) e.d /= v; if (e.w) e.w /= v; if (e.b === 'sube') e.r *= v; } sink(e); }, { tema, pitch }); this.paso(vel || 1); planLargo(m);
+    this.root = m.gr(0) + 12; while (this.root > 54) this.root -= 12; while (this.root < 43) this.root += 12; this.sc = HARM.m.s;
+  }
+  paso(v) { const m = this.mu, k = v / this.vel; this.vel = v; m.spb *= k; m.paso *= k; m.bar *= k; m.pu *= k; }
+  /* duración de un pulso para la escena que quiera ir a compás; la canción pasa a seguir el reloj de la animación */
+  pulso() { this.paso(1); planLargo(this.mu); return this.mu.spb; }
+  chord() { const m = this.mu, r = this.tema.pr[Math.floor(this.t / m.bar) % 4], z = m.gr(0); return [0, 2, 4].map(x => mod(m.gr(r + x) - z, 12)).sort((a, b) => a - b); }
+  pad() {
+    this.suelta(); const m = this.mu, lim = this.t + .04; m.t = this.t;
+    if (this.fT !== undefined && m.s > 1e8 && this.sigue && this.t - this.fT > 1.2 * m.bar) { const b = Math.ceil(this.t / m.bar); m.plan = m.plan.slice(0, b).padEnd(b, 'E') + 'r'.repeat(40); m.n = m.plan.length; m.s = b * 16; }      // si la escena avisa de que sigue un buen rato tras el final, vuelve suave
+    while (m.s <= m.n * 16 && m.s * m.paso < lim) m.toca(m.s++);
+  }
+  finale() { if (this.fT !== undefined) return; this.fT = this.t; this.q = this.qf = null; this.finT = this.t + .5; const m = this.mu; m.s = 1e9; m.gan = 1; m.remate(this.t); }
+}
+/* tema de una tirada: k = 0 al azar según la semilla, o el número k. viejas: semillas de favoritas guardadas cuando
+   sólo había diez canciones, que siguen con la suya */
+const viejas = new Set();
+function temaDe(seed, k) { return TEMAS[k - 1] || new RNG(seed ^ 0x3c6ef372).pick(viejas.has(seed) ? TEMAS.slice(0, 10) : TEMAS); }
 
 /* cómo toca Player todo esto: batería directa; lo demás pasa por un filtro y se agacha con cada bombo */
 Player.prototype.beat = function (e, w) {

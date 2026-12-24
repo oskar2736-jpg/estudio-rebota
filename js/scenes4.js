@@ -123,7 +123,7 @@ SCENES.fold = class extends Scene {
 /* ===== Supernova: una estrella traga y traga materia, colapsa y estalla en galaxia ===== */
 SCENES.nova = class extends Scene {
   static looks = 'd';
-  init() {
+  init() { this.S.sigue = true;
     const { R } = this; this.M = 2600; this.B = new Balls(this.M); this.h0 = R.n(); this.arms = this.o('arms', () => R.i(2, 5)); this.dir = R.sign(); this.rs = 26; this.mass = 0; this.mode = 0; this.cy = -30; this.pu = 0; this.S1 = 0; this.T = R.r(27, 30); this.spin = R.r(.12, .3); this.fl = 0; this.garm = this.o('garm', () => R.i(2, 4)); this.flat = R.r(.62, 1); this.gr = R.r(-.5, .5);
   }
   update(dt) {

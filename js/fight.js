@@ -13,8 +13,7 @@ const d1 = v => (Math.round(v * 10) / 10).toString();
    Dos compases de subida, drop, un respiro y otro drop; al caer una de las dos, la canción remata en ese instante */
 class Pelea extends Ritmo {
   constructor(rng, sink, o = {}) {
-    super(rng, sink, { tema: o.tema || rng.pick(TEMAS), pitch: o.pitch }); this.lb = {}; this.ug = -9; this.uv = 0; const D = 'D'.repeat(8), E = 'E'.repeat(8), P = this.plan = 'bb' + D + 'rbb' + E + 'bb' + D + 'bb' + E + E + D + E + D + E;
-    this.n = P.length; this.fin = this.n * this.bar; this.drops = [...P].flatMap((c, i) => /[DE]/.test(c) && !/[DE]/.test(P[i - 1]) ? [i * this.bar] : []);
+    super(rng, sink, { tema: o.tema || rng.pick(TEMAS), pitch: o.pitch }); this.lb = {}; this.ug = -9; this.uv = 0; planLargo(this);
   }
   golpe(n, v = .7, x = 0, r = 1) { if (this.t - (this.lb[n] ?? -9) < .11 || (this.t - this.ug < .07 && v <= this.uv * 1.25)) return; this.lb[n] = this.ug = this.t; this.uv = v; this.emite({ n, v: clamp(v, .05, 1.3) * .8, p: x / 480, r }, 1); }
   pad() { const lim = this.t + .04; while (this.s <= this.n * 16 && this.s * this.paso < lim) this.toca(this.s++); }      // con poca antelación, para que el K.O. corte limpio
