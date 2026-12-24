@@ -161,7 +161,7 @@ async function guardarVideo(tk) {
   } catch (e) { if (String(e.message) === 'sin-codec' && !files.length) { progreso(null); expo = null; return grabarDirecto(); } if (String(e.message) !== 'cancelado') { console.error(e); toast('No se ha podido crear el vídeo. Prueba con 720 × 1280 o graba la pantalla.'); } if (!files.length) { cierraExpo(wasEnd); return; } }
   progreso(null); cierraExpo(wasEnd);
   if (tk) { const ok = /^(avc|hvc).*mp4a/.test(dbg.info.codec); tkLast = dbg.last = { ...files[0], cual, vol, msg: ok ? '' : 'Este navegador no usa el formato ideal para TikTok; Chrome o Edge lo hacen mejor.' }; return bajar(tkLast.name, tkLast.blob, tkLast.msg); }
-  const f = files.length > 1 ? { name: 'rebota-' + files.length + '-videos.zip', blob: await hacerZip(files) } : files[0]; lastBlob = dbg.last = f; await bajar(f.name, f.blob);
+  const f = files.length > 1 ? { name: 'rebota-' + files.length + '-videos.zip', blob: await hacerZip(files) } : files[0]; lastBlob = dbg.last = f; await bajar(f.name, f.blob, /opus/.test(dbg.info.codec) ? 'Ojo: este navegador no ha podido crear el sonido en el formato de Instagram y TikTok, y allí puede salir mudo. Prueba con otro navegador.' : '');
 }
 function cierraExpo(wasEnd) { progreso(null); expo = null; last = performance.now(); if (ac && !paused && !document.hidden) ac.resume(); if (wasEnd) hud(true); else if (llena()) hud(true, 2600); cta(); }
 

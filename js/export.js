@@ -14,7 +14,25 @@ async function codecVideo(w, h, fps) {
   }
   return null;
 }
+/* AAC hecho aquí mismo (js/aac/worker.js), igual en todos los móviles: muchos navegadores sólo codifican Opus, que
+   Instagram y TikTok dejan mudo dentro de un MP4 */
+async function abreAac() {
+  let w = null; try {
+    w = new Worker('js/aac/worker.js'); let id = 0; const espera = new Map(), falla = e => { for (const p of espera.values()) p.no(e); espera.clear(); };
+    w.onmessage = ({ data: d }) => { const p = espera.get(d.id); espera.delete(d.id); if (p) d.success ? p.si(d.data) : p.no(d.error); }; w.onerror = e => falla(new Error('aac: ' + e.message));
+    const pide = (type, data, tr = []) => new Promise((si, no) => { espera.set(++id, { si, no }); w.postMessage({ id, command: { type, data } }, tr); }), cfg = { codec: 'mp4a.40.2', sampleRate: 48000, numberOfChannels: 2, bitrate: 192000 };
+    const { ctx, frameSize: N, extradata } = await Promise.race([pide('init', cfg), new Promise((_, no) => setTimeout(no, 20000, new Error('aac: tarda demasiado')))]);
+    return { cfg, mux: 'aac', cierra: () => { falla(new Error('cancelado')); w.terminate(); }, async codifica(L, R, n, mux, parar) {
+      const meta = { decoderConfig: { codec: cfg.codec, sampleRate: 48000, numberOfChannels: 2, description: new Uint8Array(extradata) } };
+      // el primer paquete es el arranque del codificador (tiempo negativo): se quita y el sonido queda clavado a la imagen
+      const mete = r => { for (const p of r.packets) if (p.pts >= 0 && p.pts < n) mux.addAudioChunkRaw(new Uint8Array(p.encodedData), 'key', p.pts / 48000 * 1e6, N / 48000 * 1e6, meta); };
+      for (let i = 0; i < n; i += N) { const d = new Float32Array(N * 2), m = Math.min(N, n - i); for (let k = 0; k < m; k++) { d[k * 2] = L[i + k]; d[k * 2 + 1] = R[i + k]; } mete(await pide('encode', { ctx, audioData: d.buffer, timestamp: i }, [d.buffer])); if ((i / N & 63) === 0) parar(); }
+      mete(await pide('flush', { ctx }));
+    } };
+  } catch (e) { console.warn('aac', e); if (w) w.terminate(); return null; }
+}
 async function codecAudio() {
+  const propio = await abreAac(); if (propio) return propio;
   if (typeof AudioEncoder === 'undefined') return null;
   for (const [codec, mux] of [['mp4a.40.2', 'aac'], ['opus', 'opus']]) { const cfg = { codec, sampleRate: 48000, numberOfChannels: 2, bitrate: 192000 }; try { const s = await AudioEncoder.isConfigSupported(cfg); if (s.supported) return { cfg, mux }; } catch (e) { } }
   return null;
@@ -39,6 +57,9 @@ async function pistaSonido(tr, total, snd) {
    sumidero de sonidos y devuelve { speed, look, sc, step() }. on(p) informa del avance de 0 a 1 */
 async function exportarVideo({ pedir, w, h, fps, sound, on, stop }) {
   const V = await codecVideo(w, h, fps); if (!V) throw new Error('sin-codec'); const A = sound ? await codecAudio() : null; if (sound && !A) throw new Error('sin-codec');
+  try { return await montarVideo({ pedir, w, h, fps, sound, on, stop }, V, A); } finally { if (A && A.cierra) A.cierra(); }
+}
+async function montarVideo({ pedir, w, h, fps, sound, on, stop }, V, A) {
   const parar = () => { if (stop && stop()) throw new Error('cancelado'); }, tramos = [];
   // primera pasada sin dibujar: da los golpes y la duración exacta, y el sonido se calcula mientras se dibuja
   let total = 0, clock = performance.now(); for (let i = 0, make; (make = pedir(i, total)); i++) {
@@ -63,8 +84,8 @@ async function exportarVideo({ pedir, w, h, fps, sound, on, stop }) {
     }
     await enc.flush(); if (err) throw err; if (salen !== k) throw new Error('faltan fotogramas: ' + salen + ' de ' + k); const dur = k / fps;
     if (A) {
-      on(.98); const b = await pista, n = Math.min(b.length, Math.round(dur * 48000)), L = b.getChannelData(0), R = b.getChannelData(1), ae = new AudioEncoder({ output: (c, m) => mux.addAudioChunk(c, m), error: e => err = e }); ae.configure(A.cfg);
-      for (let i = 0; i < n; i += 4800) { const m = Math.min(4800, n - i), d = new Float32Array(m * 2); d.set(L.subarray(i, i + m), 0); d.set(R.subarray(i, i + m), m); const a = new AudioData({ format: 'f32-planar', sampleRate: 48000, numberOfFrames: m, numberOfChannels: 2, timestamp: Math.round(i / 48000 * 1e6), data: d }); ae.encode(a); a.close(); if (err) throw err; } await ae.flush(); ae.close();
+      on(.98); const b = await pista, n = Math.min(b.length, Math.round(dur * 48000)), L = b.getChannelData(0), R = b.getChannelData(1); if (A.codifica) await A.codifica(L, R, n, mux, parar); else { const ae = new AudioEncoder({ output: (c, m) => mux.addAudioChunk(c, m), error: e => err = e }); ae.configure(A.cfg);
+      for (let i = 0; i < n; i += 4800) { const m = Math.min(4800, n - i), d = new Float32Array(m * 2); d.set(L.subarray(i, i + m), 0); d.set(R.subarray(i, i + m), m); const a = new AudioData({ format: 'f32-planar', sampleRate: 48000, numberOfFrames: m, numberOfChannels: 2, timestamp: Math.round(i / 48000 * 1e6), data: d }); ae.encode(a); a.close(); if (err) throw err; } await ae.flush(); ae.close(); }
     }
     enc.close(); mux.finalize(); on(1); return { blob: new Blob([target.buffer], { type: 'video/mp4' }), ext: 'mp4', dur, fps: salen / dur, codec: V.cfg.codec + (A ? '+' + A.cfg.codec : '') };
   } finally { try { if (enc.state !== 'closed') enc.close(); } catch (e) { } const x = g.gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); }
