@@ -3,6 +3,8 @@
 'use strict';
 
 class Anillos extends Arena {
+  /* elige el desvío cuya trayectoria llega antes al hueco w (cuenta con que el muro gira mientras tanto) */
+  alHueco(w, r) { return (x, y, q) => { const [X, Y, D] = this.land(x, y, q, r); return -Math.abs(angDiff(Math.atan2(Y, X), w.a + (w.w || 0) * D / this.v)); }; }
   /* k equipos con colores que no se confunden entre sí ni con el fondo */
   equipos(k) {
     const { R, L } = this, d = (a, b) => { const p = toLab(a), q = toLab(b); return Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]); }, l = (L.light ? ['#e3203f', '#1f63e6', '#0f9d58', '#f28a00', '#8a35d6', '#12a5b8', '#e0379a'] : ['#ff3f5c', '#38a8ff', '#ffd52e', '#2fe07f', '#b266ff', '#ff8a26', '#ffffff']).map(hex).sort((a, b) => Math.min(.3, d(b, L.bg0)) - Math.min(.3, d(a, L.bg0))).slice(0, k); R.shuffle(l); this.h0 = .5 / k; const cy = t => l[Math.floor(mod(t, 1) * k)]; this.L.ramp = { cy, at: cy };

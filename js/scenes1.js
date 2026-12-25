@@ -64,7 +64,7 @@ SCENES.multiply = class extends Scene {
 SCENES.escape = class extends Scene {
   init() {
     const { R } = this, n = this.n = this.o('n', () => R.i(16, 20)); this.cy = -30; const cnt = [1]; for (let i = 1; i < n; i++) cnt.push(i < 6 ? cnt[i - 1] + 2 : Math.ceil(cnt[i - 1] * 1.36)); this.cnt = cnt; this.rings = []; const w = R.sign(), style = R.i(0, 2), h = R.n(), sp = R.r(.7, 1.5);
-    for (let i = 0; i < n; i++) { const u = i / (n - 1); const Q = lerp(112, 502, u), v = lerp(560, 960, u), Ti = lerp(1.8, .5, u ** 1.2), rb = lerp(15, 10, clamp(cnt[i] / 260)); this.rings.push({ R: Q, h: clamp(PI * (1.5 * Q / v) / (cnt[i] * Ti) + rb * .85 / Q, rb * 1.5 / Q, .62), a: style === 1 ? i * .5 + R.r(.1) : R.r(TAU), w: (style === 0 ? w * (i % 2 ? 1 : -1) : w) * (style === 2 ? lerp(1.6, .5, u) : 1) * sp * R.r(.75, 1.2), c: h + u * R.r(.8, 1), f: 0 }); }
+    for (let i = 0; i < n; i++) { const u = i / (n - 1); const Q = lerp(112, 502, u), v = lerp(560, 960, u), Ti = lerp(1.8, .5, u ** 1.2), rb = lerp(15, 10, clamp(cnt[i] / 260)); this.rings.push({ R: Q, h: clamp(1.7 * PI * (1.5 * Q / v) / (cnt[i] * Ti) + rb * .85 / Q, Math.max(rb * 2.1 / Q, .085), .62), a: style === 1 ? i * .5 + R.r(.1) : R.r(TAU), w: (style === 0 ? w * (i % 2 ? 1 : -1) : w) * (style === 2 ? lerp(1.6, .5, u) : 1) * sp * R.r(.75, 1.2), c: h + u * R.r(.8, 1), f: 0 }); }
     this.k = 0; this.B = new Balls(560); this.r = 15 * this.tb; const a = R.r(TAU); this.B.add(0, 0, Math.cos(a) * 480, Math.sin(a) * 480, this.r, h); this.since = 0; this.v = 560; this.h0 = h; this.cap = this.o('cap', () => 520); this.fl = 0;
   }
   smash(q, i) {
@@ -77,7 +77,7 @@ SCENES.escape = class extends Scene {
   }
   update(dt) {
     const { B, S } = this, H = 3, h = dt / H; B.save(); this.since += dt; this.heat = this.k / this.n; const want = lerp(15, 10, clamp(B.n / 260)) * this.tb; this.r += (want - this.r) * dt * 3; for (let i = 0; i < B.n; i++) { B.r[i] = this.r; if (B.b[i] > 0) B.b[i] -= dt * 4; }
-    this.rings.forEach((q, i) => { q.a += q.w * dt; if (q.f > 0) q.f -= dt * 4; }); const q0 = this.rings[this.k]; if (q0 && this.since > 1.8) q0.h = Math.min(1.5, q0.h + dt * .4 * (this.since - 1.6));
+    this.rings.forEach((q, i) => { q.a += q.w * dt; if (q.f > 0) q.f -= dt * 4; });
     for (let s = 0; s < H; s++) {
       B.move(h); if (B.n > 1 && B.n < 540) B.collide(.98, .8, null, this.r);
       for (let i = 0; i < B.n; i++) {
@@ -87,7 +87,7 @@ SCENES.escape = class extends Scene {
         if (v > 0) { B.vx[i] -= 2 * v * nx; B.vy[i] -= 2 * v * ny; const sp = Math.hypot(B.vx[i], B.vy[i]), k = lerp(1, this.v / sp, .35); const j = this.R.r(-.06, .06); const cx = B.vx[i] * k, cy = B.vy[i] * k; B.vx[i] = cx - cy * j; B.vy[i] = cy + cx * j; q.f = Math.max(q.f, B.n < 30 ? .7 : .25); B.b[i] = 1; if (v > 120) S.hit(.25 + .6 * (this.k / this.n) + this.R.r(-.2, .25), B.n < 12 ? .6 : .35, x / 500); }
       }
     }
-    if (this.t > 75) this.finish(1);
+    if (this.t > 90 && this.k < this.n) { this.k = this.n - 1; this.smash(this.rings[this.k], 0); }   // si a los 90 s queda algún anillo, revienta todo
   }
   render(g) {
     const { B, L } = this, A = g.a; this.cam(g, 0, -this.cy, 1 - .10 * smooth(this.endT - 2.6, this.endT - 1, this.t)); if (this.fl > 0) { g.flash([1, 1, 1], this.fl); this.fl -= .05 * this.k60; }
