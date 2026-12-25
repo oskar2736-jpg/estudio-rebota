@@ -18,7 +18,7 @@ let midi = null, midiName = '', ownBuf = null, ownName = '';
 /* ---------- una tirada: modo + semilla + ajustes = siempre la misma animación ---------- */
 /* qué suena: de serie, mezcla: cada tirada saca al azar canción de gimnasio (beats.js), pieza de piano o sonidos de rebote. Sale de la semilla, para que al repetir y al descargar sea lo mismo.
    song: -4 mezcla, 0 canción de gimnasio, -2 sólo piano, -3 sólo rebotes, -1 tu MIDI, n la pieza n */
-const TIPOS = [0, -2, -3], CALMA = [-3], cual = (seed, c, id) => c.song === -4 ? { ...c, song: new RNG(seed ^ 0x1d872b41).pick(MODE[id]?.relax ? CALMA : TIPOS) } : c;      // en Relax la mezcla deja siempre el sonido de lo que pasa (asmr); el piano, sólo si se elige
+const TIPOS = [0, -2, -3], CALMA = [-3], cual = (seed, c, id) => MODE[id]?.relax ? { ...c, song: -3 } : c.song === -4 ? { ...c, song: new RNG(seed ^ 0x1d872b41).pick(TIPOS) } : c;      // en Relax nunca hay música: silencio y sólo el sonido de lo que pasa
 /* los modos a compás y las luchas van siempre con su canción: se mueven con ella. c, ya pasado por cual() */
 const gymSuena = (id, c) => !!MODE[id]?.gym || !!MODE[id]?.lucha || (!ownBuf && (!c.song || (c.song === -1 && !midi)));
 /* una sola cosa cada vez: la canción, la melodía o los rebotes. Con canción no hay nada más; con pieza de piano, MIDI o audio propio,
@@ -40,12 +40,12 @@ function semilla(id = cfg.mode) {
 }
 function makeRun(id, seed, c, speed, sink) {
   c = cual(seed, c, id);
-  sink = solo(sink, gymSuena(id, c) ? 'b' : ownBuf || musica(seed, c.song) ? 'nota' : 'nota+');
+  sink = solo(sink, gymSuena(id, c) ? 'b' : MODE[id].relax ? 'nota+' : ownBuf || musica(seed, c.song) ? 'nota' : 'nota+');
   const S = SCENES[id], look = makeLook(new RNG(seed ^ 0x51ed270b), S.looks || 'dml', c.look === 'mio' && c.own ? ownLook(c.own.bg, c.own.s) : typeof c.look === 'number' ? c.look : null);
   if (c.ball === 'plano') { look.shade = 0; look.spec = 0; } else if (c.ball === 'mate') { look.shade = .9; look.spec = 0; } else if (c.ball === 'brillo') { look.shade = .9; look.spec = .6; }
   look.bloom *= c.glow; look.glow *= c.glow; look.trail = c.trail;
   const gym = MODE[id].gym, fondo = !gym && gymSuena(id, c), song = gym || fondo ? null : musica(seed, c.song), snd = MODE[id].lucha ? new Pelea(new RNG(seed ^ 0x2545f491), sink, { tema: temaDe(seed, c.gym), pitch: c.pitch }) : gym ? new (MODE[id].duro ? Machaca : Ritmo)(new RNG(seed ^ 0x2545f491), sink, { tema: temaDe(seed, c.gym, MODE[id].duro), dur: c.dur && c.dur < 60 ? c.dur : 0, pitch: c.pitch }) : fondo ? new Fondo(new RNG(seed ^ 0x2545f491), sink, { tema: temaDe(seed, c.gym), pitch: c.pitch, vel: speed }) : new Score(new RNG(seed ^ 0x2545f491), sink, { song, ins: c.ins ?? (song ? 4 : null), pad: false, pitch: c.pitch });
-  snd.asmr = !gym && !fondo && !song && !ownBuf; const sc = new S({ rng: new RNG(seed ^ 0x9e3779b9), look, snd, opt: c.opt[id] || {}, parts: c.parts, shake: c.shake, tam: c.tam }); return { id, seed, look, snd, sc, speed, texto: c.txt ? fraseDe(id, seed, sc, c.fr) : null, n: 0, step() { sc.step(DT); this.n++; } };
+  snd.asmr = !!MODE[id].relax; const sc = new S({ rng: new RNG(seed ^ 0x9e3779b9), look, snd, opt: c.opt[id] || {}, parts: c.parts, shake: c.shake, tam: c.tam }); return { id, seed, look, snd, sc, speed, texto: c.txt ? fraseDe(id, seed, sc, c.fr) : null, n: 0, step() { sc.step(DT); this.n++; } };
 }
 const soundOpt = () => ({ vol: cfg.vol, own: ownBuf, ownMode: cfg.ownMode });
 
@@ -358,6 +358,6 @@ const plano = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, 
 try { caras = retratos(); } catch (e) { console.warn('retratos', e); } modoPagina(); pintaModos(); pintaLucha(); letra.then(() => { if (cfg.mode === 'lucha') pintaPagina(); }); pintaAjustes(); pintaFavs(); cta(); requestAnimationFrame(cuadro);
 if (quiet) { const s = 'classic'; run = G && makeRun(s, rnd(), cfg, 1, sink); if (run) { acento(run.look); medida(); fondo(); pintaModo(); } $('#mask').classList.add('on'); hud(true); }
 else { medida(); const lindos = ['escapex', 'grow', 'classic', 'mandala', 'escape', 'fold']; nueva({ id: cfg.mode === 'azar' ? lindos[rnd() % lindos.length] : undefined, quiet: true }); hud(true); }
-setTimeout(() => { const f = run ? run.snd.ins : 0; Player.warm([f, ...INSTR.map((_, i) => i).filter(i => i !== f)]); }, 300);
+setTimeout(() => { const f = run ? run.snd.ins : 0; Player.graba(); Player.warm([f, ...INSTR.map((_, i) => i).filter(i => i !== f)]); }, 300);
 
 }

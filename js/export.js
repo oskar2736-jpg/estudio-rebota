@@ -59,6 +59,7 @@ async function prueba(cfg, mux) {
 
 /* sonido de todo el vídeo, calculado de una vez y apagado con suavidad al final. tr: tramos {ev, t0, dur, speed} */
 async function pistaSonido(tr, total, snd) {
+  if (tr.some(x => x.ev.some(e => ASMR[e.n]))) await Player.graba();
   const ctx = new OfflineAudioContext(2, Math.ceil(total * 48000), 48000);
   for (const { ev, t0, dur, speed } of tr) { const p = new Player(ctx, null, snd); p.out.gain.value = Player.K * snd.vol; for (const e of ev) { const t = t0 + e.t / speed + .012; if (t < total - .01) p.ev(e, t); } p.pg.gain.setTargetAtTime(0, t0 + Math.max(0, dur - .5), .12); }
   const b = await ctx.startRendering(), n = b.length, m = Math.min(n, 12000); for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); for (let i = 0; i < m; i++) d[n - 1 - i] *= i / m;
