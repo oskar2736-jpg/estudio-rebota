@@ -17,7 +17,7 @@ class Pelea extends Ritmo {
   }
   golpe() { } late(t) { return this.latido(t); }      // sólo suena la canción
   pad() { const lim = this.t + .04; while (this.s <= this.n * 16 && this.s * this.paso < lim) this.toca(this.s++); }      // con poca antelación, para que el K.O. corte limpio
-  acaba() { this.s = 1e9; this.gan = 1; this.remate(this.t); }
+  acaba() { this.s = 1e9; this.gan = 1; this.corta(this.t); this.remate(this.t); }
 }
 
 /* ---------- piezas de dibujo, en coordenadas de la bola: d hacia donde apunta, s a un lado ---------- */

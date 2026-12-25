@@ -52,8 +52,32 @@ function audioOn() { if (ac) { if (ac.state !== 'running' && !paused) ac.resume(
 function nuevoPlayer(fade) { if (player) player.stop(undefined, fade); player = null; if (!ac) return; player = new Player(ac, null, soundOpt()); player.out.gain.value = Player.K * cfg.vol; }
 addEventListener('pointerdown', audioOn, { capture: true, passive: true }); addEventListener('keydown', audioOn, true);
 
-/* la música de gimnasio lleva su propio reloj, para que el ritmo no tiemble aunque los fotogramas lleguen a saltos */
-let t0sim = 0, ancla = null; const sink = e => { if (!player || !ac || ff > 4) return; if (e.k === 'b') { const v = run.speed * ff, w = ac.currentTime + .05 + (e.t - t0sim) / v; if (!ancla || ancla.v !== v || Math.abs(ancla.w + (e.t - ancla.t) / v - w) > .06) ancla = { v, w, t: e.t }; return player.ev(e, ancla.w + (e.t - ancla.t) / v); } const w = ac.currentTime + .03 + Math.max(0, (e.t - t0sim) / (run.speed * ff)); player.ev(e, w); };
+/* la canción de gimnasio manda: se apunta casi un segundo por delante, clavada al reloj del sonido, y es la imagen la que la
+   sigue. Si el móvil da un tirón, la animación recupera sola y la música ni se corta ni se pisa.
+   mus: en el segundo w del sonido va el segundo t de la animación, a velocidad v. pista: lo apuntado hace poco */
+let t0sim = 0, mus = null, pista = [], quieto = 0, ultAc = -1; const cuando = t => mus.w + (t - mus.t) / mus.v, suenaYa = e => { const w = cuando(e.t), n = ac.currentTime; if (w > n - .04 || e.b === 'f') player.ev(e, Math.max(w, n)); };
+const sink = e => {
+  if (e.k === 'b') {
+    if (e.b !== 'corta') { pista.push(e); if (mus && player) suenaYa(e); return; }
+    pista = pista.filter(x => x.t < e.t); if (mus && player) { const w = Math.max(cuando(e.t), ac.currentTime + .02); player.corta(w); mus = { v: mus.v, w, t: e.t }; } return;
+  }
+  if (!player || !ac || ff > 4) return; const w = ac.currentTime + .03 + Math.max(0, (e.t - t0sim) / (run.speed * ff)); player.ev(e, w);
+};
+function bombea() {
+  if (!run || ended || paused || hold > 0 || !player || !ac || !run.snd.adelanta || (expo && expo.live !== true)) return; const n = ac.currentTime, v = run.speed * ff, t = run.sc.t; let t1 = t;
+  if (mus && (mus.v !== v || (n - mus.w) * v + mus.t < t - .35 * v)) { const x = mus.t + (n - mus.w) * mus.v; if (x > t) t1 = x; player.corta(n); mus = null; }      // cambia la velocidad, o el sonido se quedó parado
+  if (ff > 4) { pista = pista.filter(e => e.t > t - 3); return; } if (ac.state !== 'running') return;
+  if (!mus) { mus = { v, w: n + (t1 > t ? .015 : .06), t: t1 }; for (const e of pista) if (e.t >= t1 - .001 || e.b === 'f') suenaYa(e); }
+  run.snd.adelanta(mus.t + (n - mus.w + .8) * v); if (pista.length > 600) pista = pista.filter(e => e.t > t - 3);
+}
+setInterval(bombea, 100);
+/* cuántos pasos toca dar en este fotograma (d: segundos) para ir con la canción */
+function pasos(d) {
+  const v = run.speed * ff, p = d * v / DT; if (!player || !ac || !run.snd.adelanta || ff > 4) return p; const n = ac.currentTime; quieto = n === ultAc ? quieto + d : 0; ultAc = n;
+  if (quieto > .6) return p; if (ac.state !== 'running') return 0; bombea(); if (!mus) return p;      // el sonido está arrancando: se le espera un momento
+  const f = (mus.t + (n - clamp(ac.outputLatency || 0, 0, .3) - mus.w) * v - run.sc.t) / DT - acc, x = f - p; if (run.n < 12 && f < 0) return 0;
+  return x * DT > .1 * v ? f : Math.max(0, p + clamp(x * .1, -.2 * p, .2 * p));
+}
 
 function acento(L) {                                     // la página se viste con los colores de la animación
   const s = L.stops.map(c => { const o = toLab(c), C = Math.hypot(o[1], o[2]); return { c, o, h: Math.atan2(o[2], o[1]), p: C * (o[0] > .58 ? 1 : .45) * (o[0] > .93 ? .3 : 1) }; }).sort((a, b) => b.p - a.p), up = x => x.o[0] < .66 ? fromLab([.68, x.o[1], x.o[2]]) : x.c, a = s[0], b = s.slice(1).sort((x, y) => y.p * (.4 + Math.abs(angDiff(y.h, a.h))) - x.p * (.4 + Math.abs(angDiff(x.h, a.h))))[0] || a, R = document.documentElement.style; R.setProperty('--a', toCss(up(a))); R.setProperty('--b', toCss(up(b)));
@@ -74,7 +98,7 @@ async function nueva(o = {}) {
 }
 const titulo = r => r.sc.nombres ? r.sc.nombres().join(' contra ') : MODE[r.id].n;
 function empezar(id, seed, speed, T, silent) {
-  if (!G) return; const cola = ended ? 1.2 : .25; run = makeRun(id, seed, cfg, speed, sink); total = T; ended = false; paused = false; acc = 1; lastBlob = null; t0sim = 0; ancla = null; hold = silent || !llena() || expo ? 0 : fsNew ? .75 : .4; fsNew = false; intro = !!silent && intro; if (ac) { ac.resume(); nuevoPlayer(cola); } G.reset(); ponFrase(); acento(run.look); $('#mask').classList.remove('on'); $('#hName').textContent = $('#mNom span').textContent = titulo(run); B.classList.toggle('intro', intro); if (!silent) hud(false); pintaPausa(); pintaModo(); $('#bFav').setAttribute('aria-pressed', 'false'); cta(); despierta();
+  if (!G) return; const cola = ended && !gymSuena(id, cfg) ? 1.2 : .25; run = makeRun(id, seed, cfg, speed, sink); total = T; ended = false; paused = false; acc = 1; lastBlob = null; t0sim = 0; mus = null; pista = []; quieto = 0; hold = silent || !llena() || expo ? 0 : fsNew ? .75 : .4; fsNew = false; intro = !!silent && intro; if (ac) { ac.resume(); nuevoPlayer(cola); } G.reset(); ponFrase(); acento(run.look); $('#mask').classList.remove('on'); $('#hName').textContent = $('#mNom span').textContent = titulo(run); B.classList.toggle('intro', intro); if (!silent) hud(false); pintaPausa(); pintaModo(); $('#bFav').setAttribute('aria-pressed', 'false'); cta(); despierta();
 }
 /* la frase del vídeo se ve también aquí, tal como saldrá */
 function ponFrase() { const r = run; if (!G || !r) return; r.texto = cfg.txt ? fraseDe(r.id, r.seed, r.sc, cfg.fr) : null; G.marco(r.texto ? MARCO[r.id] : undefined); G.text(null); const b = $('#otraFrase'); if (b) b.hidden = !cfg.txt; if (r.texto) letra.then(() => { if (run === r && r.texto) { G.text(lienzoFrase(r.texto)); if (ended || paused) repinta(); } }); else if (ended) repinta(); }
@@ -96,12 +120,12 @@ function cuadro(now) {
   requestAnimationFrame(cuadro); let d = now - last; last = now; if (!G || G.lost) return; if (d > 250 || d <= 0) d = hz; difs.push(d); if (difs.length > 40) difs.shift(); if (difs.length === 40 && (++seen % 20) === 0) { hz = difs.slice().sort((a, b) => a - b)[20]; if (!fixed && !expo && !document.hidden && run && !ended && !paused) { slow = hz > 22 && !tope ? slow + 1 : 0; if (slow >= 4) { slow = difs.length = 0; if (q < 1 && hz > hz0 * .88) { q = 1; tope = true; } else if (q > .5) { hz0 = hz; q *= .76; } medida(); } } } const k = Math.round(d / hz); if (k >= 1 && k < 6 && Math.abs(d - k * hz) < hz * .3) d = k * hz;
   if (expo && expo.live !== true) return; if (!run || ended) return;
   if (hold > 0) { hold -= d / 1000; G.begin(run.look, 1); G.end(); return; }
-  if (!paused) { t0sim = run.sc.t; acc += d / 1000 * run.speed * ff / DT; let g = 0; const lim = performance.now() + 28; while (acc >= 1 && !run.sc.done) { run.step(); acc -= 1; if (++g > 160 || (g > 6 && performance.now() > lim)) { acc = Math.min(acc, 1); break; } } }
+  if (!paused) { t0sim = run.sc.t; acc += pasos(d / 1000); let g = 0; const lim = performance.now() + 28; while (acc >= 1 && !run.sc.done) { run.step(); acc -= 1; if (++g > 160 || (g > 6 && performance.now() > lim)) { acc = Math.min(acc, 1); break; } } }
   G.begin(run.look, clamp(acc)); run.sc.draw(G); G.end(); if (shot) { const f = shot; shot = null; f(cv); } if ((seen & 3) === 0 || paused) reloj(); if (run.sc.done && !paused) fin();
 }
 function reloj() { const t = (run ? run.n * DT / run.speed : 0) + (serie ? serie.t : 0); $('#clock').innerHTML = num(t) + ' s' + (total ? '<small>de ' + num(total, 0) + ' s</small>' : ''); }
 function fin() {
-  ended = true; reloj();
+  ended = true; reloj(); if (mus && player) player.corta(ac.currentTime + .05); mus = null;
   if (serie) { serie.t += run.n * DT; if (serie.t < LARGO) { const n = serie.l[++serie.i] || (serie.l[serie.i] = otra()); empezar(n.id, n.seed, 1, 0, hoja() || !llena()); hold = 0; return; } }
   if (expo && expo.live) { expo.done(); return; }
   pintaPausa(); if (cfg.chain) { chainT = setTimeout(() => nueva(), 650); return; } $('#mask').classList.add('on'); if (llena()) { clearTimeout(hudT); hudT = setTimeout(() => ended && hud(true), 1500); } else hud(true);

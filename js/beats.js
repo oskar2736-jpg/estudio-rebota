@@ -188,6 +188,10 @@ class Ritmo extends Score {
   drama() { return /[DE]/.test(this.plan[Math.min(this.n - 1, Math.floor(this.t / this.bar))]); }
   /* se llama en cada paso: apunta lo que va a sonar un poco antes de que toque, para que caiga clavado */
   pad() { const lim = this.t + .15; while (this.s <= this.n * 16 && this.s * this.paso < lim) this.toca(this.s++); }
+  /* en directo la canción se apunta con más antelación, sin esperar a la imagen: así un tirón no la corta */
+  adelanta(lim) { while (this.s <= this.n * 16 && this.s * this.paso < lim) this.toca(this.s++); }
+  /* desde t no suena nada de lo que ya estaba apuntado */
+  corta(t) { this.kk = (this.kk || []).filter(x => x < t); this.sink({ t, k: 'b', b: 'corta' }); }
   toca(s) {
     const T = this.tema, t = s * this.paso, b = Math.floor(s / 16), q = s % 16, beat = q % 4 === 0, d = this.paso; this.gan = 1; if (b >= this.n) return this.remate(t);
     const c = this.plan[b], prev = this.plan[b - 1], sig = this.plan[b + 1], drop = c === 'D' || c === 'E', E = c === 'E', nuevo = q === 0 && c !== prev, fin = b === this.n - 1, golpe = s > 0 && q % (T.pu * 4) === 0, B = b - (drop ? this.plan.indexOf(c) : 0), callar = (c === 'b' && sig !== 'b') && q >= 12, fill = drop && !fin && B % 4 === 3 && q >= 12, on = (p, i = q) => p[i] === 'x';
@@ -243,7 +247,8 @@ class Fondo extends Score {
     if (this.fT !== undefined && m.s > 1e8 && this.sigue && this.t - this.fT > 1.2 * m.bar) { const b = Math.ceil(this.t / m.bar); m.plan = m.plan.slice(0, b).padEnd(b, 'E') + 'r'.repeat(40); m.n = m.plan.length; m.s = b * 16; }      // si la escena avisa de que sigue un buen rato tras el final, vuelve suave
     while (m.s <= m.n * 16 && m.s * m.paso < lim) m.toca(m.s++);
   }
-  finale() { if (this.fT !== undefined) return; this.fT = this.t; const m = this.mu; m.s = 1e9; m.gan = 1; m.remate(this.t); }
+  finale() { if (this.fT !== undefined) return; this.fT = this.t; const m = this.mu; m.s = 1e9; m.gan = 1; m.corta(this.t); m.remate(this.t); }
+  adelanta(lim) { this.mu.adelanta(lim); }
 }
 /* tema de una tirada: k = 0 al azar según la semilla, o el número k. viejas: semillas de favoritas guardadas cuando
    sólo había diez canciones, que siguen con la suya */
@@ -252,7 +257,7 @@ function temaDe(seed, k) { return TEMAS[k - 1] || new RNG(seed ^ 0x3c6ef372).pic
 
 /* cómo toca Player todo esto: batería directa; lo demás pasa por un filtro y se agacha con cada bombo */
 Player.prototype.beat = function (e, w) {
-  const c = this.ctx, G = v => { const g = c.createGain(); g.gain.value = v; return g; }; w = Math.max(w - .012, c.currentTime);      // el limitador retrasa un pelín: se adelanta lo mismo
+  if (e.b === 'corta') return this.corta(w); const w0 = w, c = this.ctx, G = v => { const g = c.createGain(); g.gain.value = v; return g; }; w = Math.max(w - .012, c.currentTime);      // el limitador retrasa un pelín: se adelanta lo mismo
  
   if (!this.mb) { this.mb = G(.5); this.mb.connect(this.k.out); this.du = G(1); this.mf = c.createBiquadFilter(); this.mf.type = 'lowpass'; this.mf.Q.value = .8; this.mf.frequency.value = 900; const s = G(.16), eq = c.createBiquadFilter(), sube = G(2.1); eq.type = 'highshelf'; eq.frequency.value = 2200; eq.gain.value = 4; this.mf.connect(eq); eq.connect(sube); sube.connect(this.du); this.du.connect(this.mb); this.du.connect(s); s.connect(this.k.send); }
   if (e.b === 'f') { this.mf.frequency.setTargetAtTime(e.v, w, e.w); return; }
@@ -260,5 +265,10 @@ Player.prototype.beat = function (e, w) {
   if (e.p && c.createStereoPanner) { o = c.createStereoPanner(); o.pan.value = e.p; g.connect(o); } o.connect(ton ? this.mf : this.mb); s.start(w); let f = w + b.duration / r;
   if (e.d && w + e.d < f) { const k = e.rl || .025; g.gain.setTargetAtTime(0, w + e.d, k); f = Math.min(f, w + e.d + k * 7); s.stop(f); }
   if (e.b === 'kick' || e.b === 'hard' || e.b === 'tek') { const d = this.du.gain; d.setTargetAtTime(lerp(1, .16, clamp(e.v)), w, .005); d.setTargetAtTime(1, w + .085, .075); }
-  this.live.add(s); s.onended = () => { this.live.delete(s); g.disconnect(); if (o !== g) o.disconnect(); };
+  s._w = w0; this.live.add(s); s.onended = () => { this.live.delete(s); g.disconnect(); if (o !== g) o.disconnect(); };
+};
+/* quita lo apuntado desde w en adelante; lo que ya está sonando se deja terminar */
+Player.prototype.corta = function (w) {
+  for (const s of this.live) if (s._w >= w - .001) { try { s.stop(0); } catch (e) { } s.disconnect(); this.live.delete(s); }
+  if (this.mb) { this.du.gain.cancelScheduledValues(w); this.du.gain.setTargetAtTime(1, w, .05); this.mf.frequency.cancelScheduledValues(w); }
 };
