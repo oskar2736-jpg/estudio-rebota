@@ -10,7 +10,8 @@ const espera = ms => new Promise(r => setTimeout(r, ms));
 /* da el primer formato que funciona de verdad: que el navegador diga que lo admite no basta. malos: los que ya han fallado */
 async function codecVideo(w, h, fps, malos = []) {
   if (typeof VideoEncoder === 'undefined' || typeof VideoFrame === 'undefined') return null;
-  const big = w * h > 1100 * 2000, bitrate = Math.round(w * h * fps * .115), nivel = big ? '33' : '2a';
+  const big = w * h > 1100 * 2000, movil = WK && navigator.maxTouchPoints > 1 || /Android/i.test(navigator.userAgent),
+    bitrate = Math.round(w * h * fps * (movil ? .115 : .068)), nivel = big ? '33' : '2a';
   const list = [...(WK ? [['avc1.4240' + nivel, 'avc'], ['avc1.42e0' + nivel, 'avc']] : []), [big ? 'avc1.640033' : 'avc1.64002a', 'avc'], [big ? 'avc1.640034' : 'avc1.640033', 'avc'], ['avc1.4d002a', 'avc'], ['avc1.42002a', 'avc'], ['avc1.42e02a', 'avc'], ['hvc1.1.6.L123.B0', 'hevc'], ['vp09.00.41.08', 'vp9'], ['av01.0.09M.08', 'av1']];
   for (const [codec, mux] of list) for (const hardwareAcceleration of ['prefer-hardware', 'no-preference']) {
     if (malos.includes(codec)) continue;

@@ -2,13 +2,19 @@
 document.documentElement.dataset.subidor = chrome.runtime.getManifest().version;
 const TROZO = 3 * 1024 * 1024;      // múltiplo de 3: los trozos en base64 se pueden volver a unir
 const b64 = b => new Promise((ok, mal) => { const r = new FileReader(); r.onload = () => ok(r.result.slice(r.result.indexOf(',') + 1)); r.onerror = mal; r.readAsDataURL(b); });
+/* una imagen del vídeo para la portada; sin ella todo sigue igual */
+const sacaPortada = v => new Promise(ok => {
+  const e = document.createElement('video'), u = URL.createObjectURL(v), fin = x => { clearTimeout(t); e.onseeked = e.onerror = null; e.removeAttribute('src'); URL.revokeObjectURL(u); ok(x); }, t = setTimeout(() => fin(null), 4000);
+  e.muted = true; e.preload = 'auto'; e.onerror = () => fin(null); e.onloadeddata = () => { e.currentTime = e.duration * .4; };
+  e.onseeked = () => { try { const c = document.createElement('canvas'); c.width = e.videoWidth; c.height = e.videoHeight; c.getContext('2d').drawImage(e, 0, 0); const d = c.toDataURL('image/jpeg', .9); fin(d.slice(d.indexOf(',') + 1)); } catch (x) { fin(null); } }; e.src = u;
+});
 addEventListener('message', async ev => {
   const m = ev.data; if (ev.source !== window || ev.origin !== location.origin || !m || m.rebota !== 'subir' || !(m.video instanceof Blob)) return;
   let ok = false;
   try {
-    await chrome.storage.local.clear(); let n = 0;
+    await chrome.storage.local.clear(); let n = 0; const port = m.red === 'Instagram' ? sacaPortada(m.video) : null;
     for (let i = 0; i < m.video.size; i += TROZO) await chrome.storage.local.set({ ['v' + n++]: await b64(m.video.slice(i, i + TROZO)) });
-    await chrome.storage.local.set({ envio: { n, red: m.red, nombre: String(m.nombre), tipo: 'video/mp4', texto: String(m.texto || ''), hora: Date.now() } });
+    await chrome.storage.local.set({ envio: { n, red: m.red, nombre: String(m.nombre), tipo: 'video/mp4', texto: String(m.texto || ''), portada: await port, hora: Date.now() } });
     const r = await chrome.runtime.sendMessage({ que: 'abre', red: m.red }); ok = !!(r && r.ok);
   } catch (e) { }
   postMessage({ rebota: 'subida', ok, id: m.id }, location.origin);

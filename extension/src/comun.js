@@ -7,6 +7,9 @@ const pulsable = e => e && (e.closest('button,a,[role=button],[role=link],[role=
 const conTexto = (re, raiz = document) => { for (const e of raiz.querySelectorAll('button,a,[role=button],[role=link],[role=menuitem],span,div')) { if (e.childElementCount > 3) continue; const t = e.textContent.trim(); if (t.length < 40 && re.test(t) && visible(e)) return pulsable(e); } return null; };
 const conIcono = (re, raiz = document) => { for (const e of raiz.querySelectorAll('svg[aria-label],[role=button][aria-label],button[aria-label],a[aria-label]')) if (re.test(e.getAttribute('aria-label').trim()) && visible(e)) return pulsable(e); return null; };
 
+/* pulsación completa, para los botones que no hacen caso a un clic simple */
+function toca(e) { const r = e.getBoundingClientRect(), o = { bubbles: true, cancelable: true, view: window, clientX: r.x + r.width / 2, clientY: r.y + r.height / 2, button: 0, pointerId: 1, isPrimary: true }; for (const t of ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click']) e.dispatchEvent(new (t.startsWith('p') ? PointerEvent : MouseEvent)(t, { ...o, buttons: /down/.test(t) ? 1 : 0 })); }
+
 async function recoge(red) {
   let e = null; for (let i = 0; i < 4 && !e; i++) { try { e = await chrome.runtime.sendMessage({ que: 'hay' }); } catch (x) { return null; } if (!e) await espera(400); }
   if (!e || e.red !== red) return null;
@@ -19,6 +22,7 @@ function mete(input, video) { const d = new DataTransfer(); d.items.add(video); 
 
 /* escribe en el editor de la web como si se pegara; si no hace caso, como si se tecleara */
 async function escribe(caja, texto) {
+  if (caja.tagName === 'TEXTAREA') { Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(caja, texto); caja.dispatchEvent(new Event('input', { bubbles: true })); await espera(300); return caja.value === texto; }
   const plano = s => s.replace(/[\s\u200b\ufeff]+/g, ''), quiero = plano(texto), esta = () => plano(caja.innerText || caja.textContent) === quiero;
   const elige = async () => { caja.focus(); const s = getSelection(), r = document.createRange(); r.selectNodeContents(caja); s.removeAllRanges(); s.addRange(r); await espera(150); };
   if (esta()) return true; await elige(); const d = new DataTransfer(); d.setData('text/plain', texto);
