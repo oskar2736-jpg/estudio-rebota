@@ -178,9 +178,9 @@ class Ritmo extends Score {
     this.plan = P; this.n = P.length; this.fin = this.n * this.bar; this.drops = [...P].flatMap((c, i) => /[DE]/.test(c) && c !== P[i - 1] ? [i * this.bar] : []); this.s = 0;
   }
   out() { return true; } fx() { } finale() { } suelta() { }
-  ac(t, b, v, o) { if (b === this.tema.kick) (this.kk || (this.kk = [])).push([t, v * this.gan]); this.sink({ t, k: 'b', b, v: b === 'f' ? v : v * this.gan, ...o }); }
-  /* fuerza del último bombo en el instante t: 1 al caer en un drop, y se apaga antes del siguiente */
-  latido(t) { const l = this.kk || []; for (let i = l.length - 1; i >= 0; i--) if (l[i][0] <= t) return l[i][1] ** 2 * Math.exp((l[i][0] - t) / this.spb * 4.2); return 0; }
+  ac(t, b, v, o) { if (b === this.tema.kick) (this.kk || (this.kk = [])).push(t); this.sink({ t, k: 'b', b, v: b === 'f' ? v : v * this.gan, ...o }); }
+  /* latido suave de la imagen en el instante t: igual con cada bombo, también en los drops, y se apaga antes del siguiente */
+  latido(t) { const l = this.kk || []; for (let i = l.length - 1; i >= 0; i--) if (l[i] <= t) return .25 * Math.exp((l[i] - t) / this.spb * 4.2); return 0; }
   /* nota del grado g de la escala menor */
   gr(g) { return this.tema.r + this.tono + (this.tema.sc || MENOR)[mod(g, 7)] + 12 * Math.floor(g / 7); }
   /* acorde del compás, recogido en una octava alrededor del centro */

@@ -49,7 +49,7 @@ const Gym = Base => class extends Base {
   }
   /* el toque suelto sólo rebota: aquí se duplica en el golpe y nada más */
   lleno() { return this.t >= this.fin - 1.15; }
-  start(g, z = 1) { super.start(g, z * (1 + (this.S.drama() ? .02 : .007) * this.bt * (this.mode === 2 ? 0 : 1))); if (!this.L.light && this.mode < 2) g.glow(0, 0, 900, this.L.ramp.cy(this.pc), (this.S.drama() ? .15 : .06) * this.bt); }
+  start(g, z = 1) { super.start(g, z * (1 + .007 * this.bt * (this.mode === 2 ? 0 : 1))); if (!this.L.light && this.mode < 2) g.glow(0, 0, 900, this.L.ramp.cy(this.pc), (this.S.drama() ? .15 : .06) * this.bt); }
   /* tubo del que cuelga una placa, desde su pared */
   brazo(g, p, w) { const x = lerp(p.px, p.x, g.a), y = lerp(p.py, p.y, g.a); if (p.nx) this.barra(g, -p.nx * this.hx, y, x, y, w); else this.barra(g, x, -p.ny * this.hy, x, y, w); }
   dibuja(g) { for (const p of this.P) if (p.cada) this.brazo(g, p, Math.min(p.nx ? p.hh : p.hw, 60)); }
