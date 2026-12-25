@@ -1,0 +1,14 @@
+{
+  "manifest_version": 3,
+  "name": "Rebota: subir a Instagram y TikTok",
+  "version": "1.0.0",
+  "description": "Lleva el vídeo y la descripción de Estudio Rebota a la ventana de subir de Instagram o TikTok. Publicar lo haces tú.",
+  "minimum_chrome_version": "111",
+  "permissions": ["storage", "unlimitedStorage"],
+  "background": { "service_worker": "fondo.js" },
+  "content_scripts": [
+    { "matches": ["https://oskar2736-jpg.github.io/estudio-rebota/*"], "js": ["rebota.js"], "run_at": "document_start" },
+    { "matches": ["https://www.instagram.com/*"], "js": ["comun.js", "instagram.js"], "run_at": "document_idle" },
+    { "matches": ["https://www.tiktok.com/*"], "js": ["comun.js", "tiktok.js"], "run_at": "document_idle" }
+  ]
+}

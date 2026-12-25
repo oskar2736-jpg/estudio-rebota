@@ -187,7 +187,7 @@ function bajar(name, blob, msg) {
   const video = blob.type.startsWith('video/'), file = new File([blob], name, { type: blob.type.split(';')[0] }); let puede = false; try { puede = video && !!navigator.canShare && navigator.canShare({ files: [file] }); } catch (e) { }
   if (listoUrl) URL.revokeObjectURL(listoUrl); listoUrl = URL.createObjectURL(blob); listo = file; const v = $('#lV'); v.hidden = !video; if (video) v.src = listoUrl;
   $('#lDesc').hidden = !video; if (video && run && descDe !== blob) { descDe = blob; otraD = 0; ponDesc(); }      // si ya la había retocado para este vídeo, se queda
-  if (PC) puede = false; $('#lAbre').hidden = PC ? !video : !puede; $('#lComp').hidden = !puede; $('#listoT').textContent = video ? 'Vídeo listo' : 'Vídeos listos'; $('#lNota').textContent = [msg, puede ? GUIA : video && PC ? '' : video ? 'Este navegador no puede compartir vídeos directamente. Guárdalo y súbelo desde la app.' : 'Se guardan juntos en un .zip.'].filter(Boolean).join(' ');
+  if (PC) puede = false; if (conExt()) $('#lAbreT').textContent = 'Abre la ventana de subir con el vídeo y la descripción puestos:'; $('#lAbre').hidden = PC ? !video : !puede; $('#lComp').hidden = !puede; $('#listoT').textContent = video ? 'Vídeo listo' : 'Vídeos listos'; $('#lNota').textContent = [msg, puede ? GUIA : video && PC ? '' : video ? 'Este navegador no puede compartir vídeos directamente. Guárdalo y súbelo desde la app.' : 'Se guardan juntos en un .zip.'].filter(Boolean).join(' ');
   if (run && !ended && !paused) pausar(true); if (!$('#listo').open) $('#listo').showModal(); cta();
 }
 $('#lComp').onclick = async () => {
@@ -197,7 +197,14 @@ $('#lComp').onclick = async () => {
   catch (e) { $('#lNota').textContent = e && e.name === 'AbortError' ? GUIA : 'El móvil no ha dejado compartir este vídeo. Guárdalo y súbelo desde la app.'; }
   finally { b.disabled = false; $('#lNota').scrollIntoView({ block: 'nearest' }); }
 };
-for (const a of document.querySelectorAll('#lAbre a')) a.addEventListener('click', async () => {
+/* con la extensión de Chrome instalada (carpeta extension/), ella abre la red y deja el vídeo y la descripción puestos */
+const conExt = () => PC && !!document.documentElement.dataset.subidor;
+const porExt = red => new Promise(res => { const id = Math.random(), fin = ok => { removeEventListener('message', f); clearTimeout(t); res(ok); }, f = e => { if (e.source === window && e.data && e.data.rebota === 'subida' && e.data.id === id) fin(e.data.ok); }, t = setTimeout(() => fin(false), 60000); addEventListener('message', f); postMessage({ rebota: 'subir', id, red, nombre: listo.name, video: listo, texto: $('#lTexto').value }, location.origin); });
+for (const a of document.querySelectorAll('#lAbre a')) a.addEventListener('click', async ev => {
+  if (conExt()) {
+    ev.preventDefault(); if (a.dataset.va) return; a.dataset.va = 1; $('#lV').pause(); copiaDesc(); const red = a.dataset.red; $('#lNota').textContent = 'Preparando el vídeo para ' + red + '…'; const ok = await porExt(red); delete a.dataset.va;
+    $('#lNota').textContent = ok ? red + ' se ha abierto en otra pestaña, y el vídeo y la descripción se ponen solos. Allí sólo te queda publicar.' : 'La extensión no ha respondido. Recarga esta página y vuelve a probar, o guarda el vídeo y súbelo a mano.'; return;
+  }
   if (TEL) return void copiaDesc(); $('#lV').pause();
   const t = $('#lTexto'); let ok = false; try { t.focus(); t.select(); ok = document.execCommand('copy'); } catch (e) { } const cop = ok || copiaDesc();      // copiar al momento: la pestaña nueva se lleva el foco
   if (bajado !== listo) descarga(); const tecla = /Mac/.test(navigator.userAgent) ? 'Cmd + V' : 'Ctrl + V';
