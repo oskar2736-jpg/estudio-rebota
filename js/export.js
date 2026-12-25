@@ -61,7 +61,9 @@ async function prueba(cfg, mux) {
 async function pistaSonido(tr, total, snd) {
   const ctx = new OfflineAudioContext(2, Math.ceil(total * 48000), 48000);
   for (const { ev, t0, dur, speed } of tr) { const p = new Player(ctx, null, snd); p.out.gain.value = Player.K * snd.vol; for (const e of ev) { const t = t0 + e.t / speed + .012; if (t < total - .01) p.ev(e, t); } p.pg.gain.setTargetAtTime(0, t0 + Math.max(0, dur - .5), .12); }
-  const b = await ctx.startRendering(), n = b.length, m = Math.min(n, 12000); for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); for (let i = 0; i < m; i++) d[n - 1 - i] *= i / m; } return b;
+  const b = await ctx.startRendering(), n = b.length, m = Math.min(n, 12000); for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); for (let i = 0; i < m; i++) d[n - 1 - i] *= i / m;
+    // un soplo inaudible al principio: con silencio absoluto el sonido empieza casi sin datos, y hay webs que dan el vídeo por mudo
+    let y = 0; for (let i = 0, q = Math.min(n, 96000); i < q; i++) { y += (Math.random() * 2 - 1 - y) * .35; d[i] += y * .0032 * (1 - i / q); } } return b;
 }
 
 /* pedir(i, t) da la tirada número i sabiendo que ya van t segundos (o null si el vídeo está completo): recibe un

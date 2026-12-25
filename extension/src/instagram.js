@@ -61,6 +61,23 @@
     for (const x of new Set(faltan)) if (!tocados.has(x)) { tocados.add(x); di('Activando el sonido…'); x.click(); await espera(300); }
     di.nota('sonido: ' + ([...l].slice(0, 8).join('; ') || 'nada que tocar'));
   };
+  /* Instagram mira por su cuenta si el vídeo tiene sonido: se espera a que Chrome lo haya empezado a leer */
+  const leidos = () => en(d => [...d.querySelectorAll('video')].filter(visible).pop()), NOAUDIO = /no tiene audio|sin audio|no audio/i;
+  const oye = async ms => {
+    const v = leidos(); if (!v) return di.nota('audio: no veo el vídeo'); const n0 = v.webkitAudioDecodedByteCount, parado = v.paused;
+    if (parado) { const m = v.muted; v.muted = true; try { await Promise.race([v.play(), espera(1500)]); } catch (x) { } await hasta(() => v.webkitAudioDecodedByteCount > 1500, ms, 80); v.pause(); v.muted = m; } else await hasta(() => v.webkitAudioDecodedByteCount > 1500, ms, 80);
+    di.nota('audio leído: ' + n0 + ' → ' + v.webkitAudioDecodedByteCount + (parado ? ' (estaba parado)' : ''));
+  };
+  const archivo = async () => {
+    try { const u = await e.video.arrayBuffer(), t = new TextDecoder('latin1').decode(u.slice(0, 200000)), k = ['avc1', 'hvc1', 'vp09', 'av01', 'mp4a', 'Opus'].filter(x => t.indexOf(x, 32) > 0).join('+'); let a = 'no se lee'; try { const d = await new OfflineAudioContext(1, 1, 48000).decodeAudioData(u), c = d.getChannelData(0); let m = 0; for (let i = 0; i < c.length; i += 7) m = Math.max(m, Math.abs(c[i])); a = d.duration.toFixed(1) + ' s, pico ' + m.toFixed(2); } catch (x) { } di.nota('archivo: ' + (e.video.size / 1048576).toFixed(1) + ' MB ' + k + ', sonido ' + a); } catch (x) { }
+  };
+  /* sólo para el informe: el trozo del programa público de Instagram que decide si hay sonido */
+  const comoMira = async () => {
+    const urls = [...new Set([...performance.getEntriesByType('resource').map(x => x.name), ...[...document.querySelectorAll('script[src],link[href]')].map(x => x.src || x.href)].filter(x => /^https:\/\/static\.cdninstagram\.com\/.*\.js/.test(x)))].reverse().slice(0, 150); let n = 0, leidas = 0;
+    const uno = async u => { try { const t = await (await fetch(u, { credentials: 'omit' })).text(); leidas++; for (const m of t.matchAll(/AudioDecodedByteCount|mozHasAudio|hasAudioTrack|videoHasAudio|hasAudio\s*[:=]/g)) { if (n >= 10) return; n++; di.nota('código: ' + t.slice(Math.max(0, m.index - 260), m.index + 260).replace(/\s+/g, ' ')); } } catch (x) { } };
+    for (let i = 0; i < urls.length && n < 10; i += 10) await Promise.all(urls.slice(i, i + 10).map(uno)); di.nota('código mirado: ' + leidas + ' de ' + urls.length);
+  };
+  let vuelta = false, mirado = false, oido = false, sinSon = false; archivo();
   let sonPaso = null, vertical = false, recorte = false, port = false, igual = 0, visto = ''; const fin = Date.now() + 10 * 60e3;
   while (!caja() && Date.now() < fin) {
     if (!dialogos().length && !await hasta(() => dialogos().length, 5e3)) return di('Se ha cerrado la ventana de subir. Vuelve a pulsar Instagram en Estudio Rebota.', true);
@@ -72,8 +89,15 @@
       const rec = await hasta(() => tituloPort() || en(d => conIcono(/recort|crop/i, d)), 2500, 150); if (aviso()) { await espera(300); continue; } recorte = true;
       if (rec && !tituloPort()) { const nueve = () => en(d => conTexto(/^9:16$/, d)); toca(rec); let f = await hasta(nueve, 1500, 100); if (!f) { rec.click(); f = await hasta(nueve, 1500, 100); } if (f) { toca(f); vertical = true; await espera(300); } di.nota('recorte ' + (vertical ? 'hecho' : 'no')); }
     }
+    if (tituloPort() && en(d => NOAUDIO.test(d.textContent))) {
+      if (!mirado) { mirado = true; comoMira(); }
+      const atras = !vuelta && en(d => conIcono(/^(atrás|back)$/i, d) || conTexto(/^(atrás|back)$/i, d));
+      if (atras) { vuelta = true; di('Instagram no ve el sonido. Lo intento otra vez…'); const a = paso(); atras.click(); await hasta(() => paso() !== a && sig(), 4e3, 100); if (!tituloPort()) { await oye(5e3); await espera(800); } sonPaso = null; continue; }
+    }
     if (!port && tituloPort()) { di('Eligiendo la portada…'); port = await portada(); }
+    if (!tituloPort() && !vuelta && !oido) { oido = true; await oye(3e3); }
     if (sonPaso !== paso()) { sonPaso = paso(); await espera(250); await sonido(); }
+    if (tituloPort()) sinSon = !!en(d => NOAUDIO.test(d.textContent));
     const b = sig(); if (!b || apagado(b)) { di.nota('Siguiente apagado'); await delante(); await espera(200); continue; }
     if (igual < 3) di('Pasando a la descripción…'); else { di('Instagram no responde. Pulsa tú Siguiente y yo pongo la descripción.', true); di.nota('botones ' + botones()); }
     const antes = paso(), ido = () => caja() || !b.isConnected || paso() !== antes || !sig();
@@ -85,5 +109,5 @@
   const forma = vertical ? '' : ' Comprueba que el recorte sea vertical (9:16).';
   if (!caja()) return di('No he podido llegar a la descripción. Pulsa Siguiente y pégala con Ctrl + V.' + forma + ' Paso: ' + paso().slice(0, 80) + '.', true);
   di('Escribiendo la descripción…'); await espera(300); const ok = await conTurno(async () => { let ok = false; for (let k = 0; k < 3 && !ok; k++) { const c = await hasta(caja, 3e3); if (c) ok = await escribe(c, e.texto); } return ok; });
-  di((ok ? 'Todo listo. Revísalo y pulsa Compartir.' : 'El vídeo está puesto. Pega la descripción con Ctrl + V y pulsa Compartir.') + forma, true);
+  const mudo = vuelta && sinSon; di((ok ? 'Todo listo. Revísalo y pulsa Compartir.' + (mudo ? ' Ojo: Instagram dice que el vídeo no tiene sonido. Pulsa Copiar informe y pásaselo a Claude.' : '') : 'El vídeo está puesto. Pega la descripción con Ctrl + V y pulsa Compartir.') + forma, true);
 })();
