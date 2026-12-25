@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Rebota: subir a Instagram, TikTok y YouTube",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Lleva el vídeo y la descripción de Estudio Rebota a la ventana de subir de Instagram, TikTok o YouTube. Publicar lo haces tú.",
   "minimum_chrome_version": "111",
   "permissions": ["storage", "unlimitedStorage"],

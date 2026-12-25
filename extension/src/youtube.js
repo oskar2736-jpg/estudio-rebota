@@ -1,4 +1,4 @@
-/* meter el vídeo → título y descripción → público infantil sí o no → Siguiente hasta Visibilidad → Público. El botón de publicar no se toca nunca.
+/* meter el vídeo → título y descripción → marcar que no es para niños → Siguiente hasta Visibilidad → Público. El botón de publicar no se toca nunca.
    YouTube convierte solo en Short los vídeos verticales de hasta 3 minutos */
 (async () => {
   const e = await recoge('YouTube'); if (!e) return;
@@ -39,14 +39,13 @@
   const pon = async (f, texto) => { for (let k = 0; k < 3; k++) { const c = await hasta(f, 5e3, 150); if (c && await teclea(c, texto)) { await espera(400); const d = f(); if (d && await teclea(d, texto)) { d.blur(); return true; } } } return false; };
   const okT = await conTurno(() => pon(cTit, titulo)), okD = await conTurno(() => pon(cDes, desc)); di.nota('título ' + (okT ? 'sí' : 'no') + ', descripción ' + (okD ? 'sí' : 'no'));
 
-  /* ¿es para niños? YouTube obliga a declararlo y es la persona quien responde: se le pregunta la primera vez y se recuerda en este navegador */
+  /* ¿es para niños? El dueño del canal lo tiene decidido: siempre «No» (si se marca que sí, YouTube quita los comentarios) */
   const N = ['VIDEO_MADE_FOR_KIDS_NOT_MFK', 'VIDEO_MADE_FOR_KIDS_MFK'], radio = n => uno('[name="' + n + '"]') || todos('[name="' + n + '"]')[0] || null, puesto = x => !!x && (x.getAttribute('aria-checked') === 'true' || x.checked === true);
-  const cual = () => N.find(n => puesto(radio(n))), leeN = () => { try { return localStorage.getItem('rebota-ninos'); } catch (x) { return null; } };
+  const cual = () => N.find(n => puesto(radio(n)));
   const marca = async (n) => { for (const f of [x => x.click(), toca, x => { const l = x.querySelector('#radioContainer,#radioLabel'); if (l) l.click(); }]) { const x = radio(n); if (!x) return false; if (puesto(x)) return true; x.scrollIntoView({ block: 'center' }); f(x); if (await hasta(() => puesto(radio(n)), 1500, 80)) return true; } return false; };
   let ninos = ''; await hasta(() => radio(N[0]), 6e3, 200);
   if (radio(N[0])) {
-    if (!cual() && N.includes(leeN())) await marca(leeN());
-    if (!cual()) { radio(N[0]).scrollIntoView({ block: 'center' }); di('Marca tú si el vídeo es para niños o no. YouTube lo exige. Lo recordaré para los próximos y sigo yo.'); await hasta(cual, 15 * 60e3, 300); if (cual()) try { localStorage.setItem('rebota-ninos', cual()); } catch (x) { } }
+    if (!await marca(N[0])) { radio(N[0]).scrollIntoView({ block: 'center' }); di('Marca tú «No, no es contenido para niños» y sigo yo.', true); await hasta(() => puesto(radio(N[0])), 15 * 60e3, 300); }
     ninos = cual() === N[0] ? 'No es para niños' : cual() ? 'Es para niños' : ''; di.nota('público: ' + (ninos || 'sin marcar'));
   }
 
