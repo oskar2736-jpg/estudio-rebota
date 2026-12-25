@@ -175,13 +175,13 @@ SCENES.melody = class extends Scene {
   }
   build(R, sc) {
     const S = this.S, sg = S.song, G = []; for (let i = 0; i <= 900; i++) { const [x, y] = this.guide(i / 900 * .985); G.push([x * sc, y * sc]); }
-    const bt = S.pulso ? S.pulso() : .5, V = 220 / bt, r = 17 * this.tb, lv = [[[4, 4, 4, 4], [6, 2, 4, 4], [4, 4, 2, 2, 4]], [[4, 2, 2, 4, 4], [3, 3, 2, 4, 4], [2, 2, 4, 2, 2, 4]], [[2, 2, 2, 2, 4, 2, 2], [3, 1, 2, 2, 3, 1, 2, 2], [2, 2, 2, 2, 2, 2, 2, 2]], [[2, 1, 1, 2, 2, 2, 1, 1, 2, 2], [1, 1, 2, 1, 1, 2, 1, 1, 2, 2, 2]], [[1, 1, 1, 1, 2, 1, 1, 1, 1, 1, 1, 2, 2], [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]]];
-    let x = G[0][0], y = G[0][1], gi = 0, dx = Math.sign(G[8][0] - x) || 1, dy = Math.sign(G[8][1] - y) || 1, t = 0; const p = [{ x, y, t: 0, dx, dy, k: 0 }], w = []; let bar = [], g = 0;
+    const bt = S.pulso ? S.pulso() : .5, V = this.V = 220 / bt, gym = S.pulso && S.notas(), r = 17 * this.tb, lv = [[[4, 4, 4, 4], [6, 2, 4, 4], [4, 4, 2, 2, 4]], [[4, 2, 2, 4, 4], [3, 3, 2, 4, 4], [2, 2, 4, 2, 2, 4]], [[2, 2, 2, 2, 4, 2, 2], [3, 1, 2, 2, 3, 1, 2, 2], [2, 2, 2, 2, 2, 2, 2, 2]], [[2, 1, 1, 2, 2, 2, 1, 1, 2, 2], [1, 1, 2, 1, 1, 2, 1, 1, 2, 2, 2]], [[1, 1, 1, 1, 2, 1, 1, 1, 1, 1, 1, 2, 2], [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]]];
+    let x = G[0][0], y = G[0][1], gi = 0, gk = 1, dx = Math.sign(G[8][0] - x) || 1, dy = Math.sign(G[8][1] - y) || 1, t = 0; const paso = k => gym[k] - gym[k - 1], p = [{ x, y, t: 0, dx, dy, k: 0 }], w = []; let bar = [], g = 0;
     const clear = (x0, y0, x1, y1, n0) => { const L = Math.hypot(x1 - x0, y1 - y0), m = Math.ceil(L / 9); for (let s = 1; s <= m; s++) { const qx = lerp(x0, x1, s / m), qy = lerp(y0, y1, s / m); for (let i = Math.max(0, w.length - 60); i < n0; i++) { const o = w[i]; if (Math.abs(qx - o.x) < o.w / 2 + r - 1 && Math.abs(qy - o.y) < o.h / 2 + r - 1) return false; } } return true; };
     while (gi < 892 && p.length < 900) {
-      if (!bar.length) { const u = gi / 900; bar = R.pick(lv[Math.min(4, Math.floor(u * 5.2))]).slice(); } const b0 = bar.shift(), nn = p.length, d = sg ? (nn < 2 ? .5 : S.dur(nn - 2)) : b0 * bt / 4, nx = x + dx * V * d, ny = y + dy * V * d;
+      if (!gym && !bar.length) { const u = gi / 900; bar = R.pick(lv[Math.min(4, Math.floor(u * 5.2))]).slice(); } const b0 = gym ? 0 : bar.shift(), nn = p.length, d = gym ? paso(gk++) : sg ? (nn < 2 ? .5 : S.dur(nn - 2)) : b0 * bt / 4, nx = x + dx * V * d, ny = y + dy * V * d;
       let bd = 1e9, bi = gi; for (let i = gi; i < Math.min(900, gi + 120); i++) { const q = Math.hypot(G[i][0] - nx, G[i][1] - ny); if (q < bd) { bd = q; bi = i; } } gi = Math.max(gi, bi); let ta = gi, acc = 0; while (ta < 900 && acc < 240) { acc += Math.hypot(G[ta + 1][0] - G[ta][0], G[ta + 1][1] - G[ta][1]); ta++; }
-      t += d; const nd = sg ? S.dur(nn - 1) : (bar[0] || 2) * bt / 4, tx = G[ta][0], ty = G[ta][1], o = [[-dx, dy], [dx, -dy]].map(([a, b]) => { const qx = nx + a * V * nd, qy = ny + b * V * nd; return { a, b, qx, qy, c: Math.hypot(tx - qx, ty - qy) + R.r(24) }; }).sort((m, n) => m.c - n.c); let pk = null; for (const c of o) if (clear(nx, ny, c.qx, c.qy, w.length)) { pk = c; break; } if (!pk) { pk = o[0]; g++; }
+      t += d; const nd = gym ? paso(gk) : sg ? S.dur(nn - 1) : (bar[0] || 2) * bt / 4, tx = G[ta][0], ty = G[ta][1], o = [[-dx, dy], [dx, -dy]].map(([a, b]) => { const qx = nx + a * V * nd, qy = ny + b * V * nd; return { a, b, qx, qy, c: Math.hypot(tx - qx, ty - qy) + R.r(24) }; }).sort((m, n) => m.c - n.c); let pk = null; for (const c of o) if (clear(nx, ny, c.qx, c.qy, w.length)) { pk = c; break; } if (!pk) { pk = o[0]; g++; }
       const hz = pk.b !== dy; w.push(hz ? { x: nx, y: ny + dy * (r + 6), w: 62, h: 12, hz, nx: 0, ny: dy } : { x: nx + dx * (r + 6), y: ny, w: 12, h: 62, hz, nx: dx, ny: 0 }); dx = pk.a; dy = pk.b; x = nx; y = ny; p.push({ x, y, t, dx, dy });
     }
     return { p, w, T: t, ok: g < 4 };
@@ -192,7 +192,7 @@ SCENES.melody = class extends Scene {
       this.i++; const q = this.w[this.i - 1], a = p[this.i], c = this.L.ramp.cy(this.h0 + this.i / L); this.hitT[this.i - 1] = this.t; const dn = p[this.i].t - p[this.i - 1].t; S.next(dn > .2 ? .95 : .7, q.nx * .5); if (dn > .3) S.hit(.05, .5, -q.nx * .4); this.fx.wave(a.x + q.nx * 20, a.y + q.ny * 20, 6, 74, 7, c, .4); this.fx.burst(a.x + q.nx * 18, a.y + q.ny * 18, 5, 230, 4.5, c, .45);
       if (this.i >= L) { this.mode = 1; this.q = this.t; S.finale(); this.shake(30); this.fl = .4; this.finish(4.2); }
     }
-    if (!this.mode) { const a = p[this.i], k = this.t - a.t; this.x = a.x + a.dx * 440 * k; this.y = a.y + a.dy * 440 * k; }
+    if (!this.mode) { const a = p[this.i], k = this.t - a.t; this.x = a.x + a.dx * this.V * k; this.y = a.y + a.dy * this.V * k; }
     const f = this.mode ? easeIO((this.t - this.q - .15) / 1.7) : 0, tx = this.x + (this.mode ? 0 : p[this.i].dx * 40), ty = this.y + (this.mode ? 0 : p[this.i].dy * 60); this.vxm += ((tx - this.cxm) * 16 - this.vxm * 8) * dt; this.vym += ((ty - this.cym) * 16 - this.vym * 8) * dt; this.cxm += this.vxm * dt; this.cym += this.vym * dt; this.f = f; this.z += (lerp(1.12, .86, this.heat) - this.z) * dt * .8;
   }
   render(g) {

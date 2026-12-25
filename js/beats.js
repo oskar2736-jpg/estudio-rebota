@@ -307,6 +307,11 @@ class Fondo extends Score {
   paso(v) { const m = this.mu, k = v / this.vel; this.vel = v; m.spb *= k; m.paso *= k; m.bar *= k; m.pu *= k; }
   /* duración de un pulso para la escena que quiera ir a compás; la canción pasa a seguir el reloj de la animación */
   pulso() { this.paso(1); planLargo(this.mu); return this.mu.spb; }
+  /* en qué segundos suena cada nota de la melodía; donde calla un pulso entero cuenta el bombo, y antes de cada drop hay un silencio */
+  notas() {
+    const { plan, tema: T, paso } = this.mu, l = [0]; for (let b = 0; b < plan.length; b++) { const c = plan[b], M = T.m[b % 4], on = q => q >= 0 && q < 16 && M[q] !== '.' && M[q] !== '-'; for (let q = b ? 0 : 1; q < 16; q++) if (!(c === 'b' && plan[b + 1] !== 'b' && q >= 12) && (on(q) || (q % 4 === 0 && !on(q - 1) && !on(q + 1)))) l.push((b * 16 + q) * paso); }
+    return l;
+  }
   pad() {
     const m = this.mu, lim = this.t + .04; m.t = this.t;
     if (this.fT !== undefined && m.s > 1e8 && this.sigue && this.t - this.fT > 1.2 * m.bar) { const b = Math.ceil(this.t / m.bar); m.plan = m.plan.slice(0, b).padEnd(b, 'E') + 'r'.repeat(40); m.n = m.plan.length; m.s = b * 16; }      // si la escena avisa de que sigue un buen rato tras el final, vuelve suave
