@@ -11,6 +11,12 @@
   const quita = () => { const d = dialogo(); if (d && !d.querySelector('input[type=file]')) { const n = conTexto(/^(ahora no|not now)$/i, d); if (n) n.click(); } };
   const veo = () => { const l = new Set([...document.querySelectorAll('a svg[aria-label],[role=button] svg[aria-label],[role=link] svg[aria-label]')].map(e => e.getAttribute('aria-label').trim())); return l.size ? ' Botones que veo: ' + [...l].slice(0, 14).join(', ') + '.' : ''; };
 
+  /* ¿suena el archivo de verdad? Sólo entonces se le confirma a Instagram (sonido.js) */
+  const archivo = async () => {
+    try { const u = await e.video.arrayBuffer(), t = new TextDecoder('latin1').decode(u.slice(0, 200000)), k = ['avc1', 'hvc1', 'vp09', 'av01', 'mp4a', 'Opus'].filter(x => t.indexOf(x, 32) > 0).join('+'); let a = 'no se lee', suena = false; try { const d = await new OfflineAudioContext(1, 1, 48000).decodeAudioData(u), c = d.getChannelData(0); let m = 0; for (let i = 0; i < c.length; i += 7) m = Math.max(m, Math.abs(c[i])); suena = m > .001; a = d.duration.toFixed(1) + ' s, pico ' + m.toFixed(2); } catch (x) { } di.nota('archivo: ' + (e.video.size / 1048576).toFixed(1) + ' MB ' + k + ', sonido ' + a); return suena; } catch (x) { }
+  };
+  const suena = archivo(); document.addEventListener('rebota-pregunta', x => di.nota(String(x.detail)));
+
   di('Abriendo la ventana de subir…'); let b = await hasta(() => { quita(); return abrir() || entrar(); }, 25e3);
   if (b && b.matches('input')) { di('Inicia sesión en Instagram y sigo yo.'); b = await hasta(() => { quita(); return abrir(); }, 15 * 60e3, 700); }
   if (!b) return di('No encuentro el botón Publicación.' + AMANO + veo(), true);
@@ -20,6 +26,7 @@
     input = await hasta(() => { const s = sitio(); if (s && dialogo()) return s; if (menu && !elegido && !dialogo()) { const o = publi(); if (o && o !== b) { o.click(); elegido = true; } } return null; }, 6e3, 200) || sitio();
   }
   if (!input) return di('No se ha abierto la ventana de subir.' + AMANO + veo(), true);
+  if (await Promise.race([suena, espera(8e3)])) document.dispatchEvent(new Event('rebota-suena')); else di.nota('no he podido comprobar que el archivo suene');
   di('Poniendo el vídeo…'); mete(input, e.video); hecho();
 
   const dialogos = () => [...document.querySelectorAll('[role=dialog]')].filter(visible).reverse();
@@ -68,16 +75,13 @@
     if (parado) { const m = v.muted; v.muted = true; try { await Promise.race([v.play(), espera(1500)]); } catch (x) { } await hasta(() => v.webkitAudioDecodedByteCount > 1500, ms, 80); v.pause(); v.muted = m; } else await hasta(() => v.webkitAudioDecodedByteCount > 1500, ms, 80);
     di.nota('audio leído: ' + n0 + ' → ' + v.webkitAudioDecodedByteCount + (parado ? ' (estaba parado)' : ''));
   };
-  const archivo = async () => {
-    try { const u = await e.video.arrayBuffer(), t = new TextDecoder('latin1').decode(u.slice(0, 200000)), k = ['avc1', 'hvc1', 'vp09', 'av01', 'mp4a', 'Opus'].filter(x => t.indexOf(x, 32) > 0).join('+'); let a = 'no se lee'; try { const d = await new OfflineAudioContext(1, 1, 48000).decodeAudioData(u), c = d.getChannelData(0); let m = 0; for (let i = 0; i < c.length; i += 7) m = Math.max(m, Math.abs(c[i])); a = d.duration.toFixed(1) + ' s, pico ' + m.toFixed(2); } catch (x) { } di.nota('archivo: ' + (e.video.size / 1048576).toFixed(1) + ' MB ' + k + ', sonido ' + a); } catch (x) { }
-  };
   /* sólo para el informe: el trozo del programa público de Instagram que decide si hay sonido */
   const comoMira = async () => {
     const urls = [...new Set([...performance.getEntriesByType('resource').map(x => x.name), ...[...document.querySelectorAll('script[src],link[href]')].map(x => x.src || x.href)].filter(x => /^https:\/\/static\.cdninstagram\.com\/.*\.js/.test(x)))].reverse().slice(0, 150); let n = 0, leidas = 0;
-    const uno = async u => { try { const t = await (await fetch(u, { credentials: 'omit' })).text(); leidas++; for (const m of t.matchAll(/AudioDecodedByteCount|mozHasAudio|hasAudioTrack|videoHasAudio|hasAudio\s*[:=]/g)) { if (n >= 10) return; n++; di.nota('código: ' + t.slice(Math.max(0, m.index - 260), m.index + 260).replace(/\s+/g, ' ')); } } catch (x) { } };
+    const uno = async u => { try { const t = await (await fetch(u, { credentials: 'omit' })).text(); leidas++; const p = t.indexOf('mozHasAudio'); if (p > 0 && /PolarisCreation/.test(t.slice(Math.max(0, p - 4000), p + 4000))) { n = 10; di.nota('código: ' + t.slice(Math.max(0, p - 3500), p + 2500).replace(/\s+/g, ' ')); } } catch (x) { } };
     for (let i = 0; i < urls.length && n < 10; i += 10) await Promise.all(urls.slice(i, i + 10).map(uno)); di.nota('código mirado: ' + leidas + ' de ' + urls.length);
   };
-  let vuelta = false, mirado = false, oido = false, sinSon = false; archivo();
+  let vuelta = false, mirado = false, oido = false, sinSon = false;
   let sonPaso = null, vertical = false, recorte = false, port = false, igual = 0, visto = ''; const fin = Date.now() + 10 * 60e3;
   while (!caja() && Date.now() < fin) {
     if (!dialogos().length && !await hasta(() => dialogos().length, 5e3)) return di('Se ha cerrado la ventana de subir. Vuelve a pulsar Instagram en Estudio Rebota.', true);
