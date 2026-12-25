@@ -57,6 +57,6 @@
   }
   const forma = vertical ? '' : ' Comprueba que el recorte sea vertical (9:16).';
   if (!caja()) return di('No he podido llegar a la descripción. Pulsa Siguiente y pégala con Ctrl + V.' + forma + ' Paso: ' + paso().slice(0, 80) + '.', true);
-  di('Escribiendo la descripción…'); await espera(300); let ok = false; for (let k = 0; k < 3 && !ok; k++) { const c = await hasta(caja, 3e3); if (c) ok = await escribe(c, e.texto); }
+  di('Escribiendo la descripción…'); await espera(300); const ok = await escribeConTurno(async () => { let ok = false; for (let k = 0; k < 3 && !ok; k++) { const c = await hasta(caja, 3e3); if (c) ok = await escribe(c, e.texto); } return ok; });
   di((ok ? 'Todo listo. Revísalo y pulsa Compartir.' : 'El vídeo está puesto. Pega la descripción con Ctrl + V y pulsa Compartir.') + forma, true);
 })();

@@ -12,10 +12,10 @@ addEventListener('message', async ev => {
   const m = ev.data; if (ev.source !== window || ev.origin !== location.origin || !m || m.rebota !== 'subir' || !(m.video instanceof Blob)) return;
   let ok = false;
   try {
-    await chrome.storage.local.clear(); let n = 0; const port = m.red === 'Instagram' ? sacaPortada(m.video) : null;
+    await chrome.storage.local.clear(); let n = 0; const port = m.red !== 'TikTok' ? sacaPortada(m.video) : null;
     for (let i = 0; i < m.video.size; i += TROZO) await chrome.storage.local.set({ ['v' + n++]: await b64(m.video.slice(i, i + TROZO)) });
     await chrome.storage.local.set({ envio: { n, red: m.red, nombre: String(m.nombre), tipo: 'video/mp4', texto: String(m.texto || ''), portada: await port, hora: Date.now() } });
-    const r = await chrome.runtime.sendMessage({ que: 'abre', red: m.red }); ok = !!(r && r.ok);
+    const r = await chrome.runtime.sendMessage({ que: 'abre', red: m.red, pan: [screen.availLeft || 0, screen.availTop || 0, screen.availWidth, screen.availHeight] }); ok = !!(r && r.ok);
   } catch (e) { }
   postMessage({ rebota: 'subida', ok, id: m.id }, location.origin);
 });

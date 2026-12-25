@@ -20,6 +20,13 @@ const hecho = () => chrome.runtime.sendMessage({ que: 'hecho' }).catch(() => { }
 
 function mete(input, video) { const d = new DataTransfer(); d.items.add(video); input.files = d.files; input.dispatchEvent(new Event('input', { bubbles: true })); input.dispatchEvent(new Event('change', { bubbles: true })); }
 
+/* con las dos redes a la vez sólo una ventana tiene el teclado: se pide turno, se escribe y se suelta */
+async function escribeConTurno(f) {
+  const pide = que => chrome.runtime.sendMessage({ que }).catch(() => null);
+  const t = await hasta(() => pide('turno'), 25e3, 300); await hasta(() => document.hasFocus(), 1500, 50);
+  try { return await f(); } finally { if (t) await pide('suelta'); }
+}
+
 /* escribe en el editor de la web como si se pegara; si no hace caso, como si se tecleara */
 async function escribe(caja, texto) {
   if (caja.tagName === 'TEXTAREA') { Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(caja, texto); caja.dispatchEvent(new Event('input', { bubbles: true })); await espera(300); return caja.value === texto; }

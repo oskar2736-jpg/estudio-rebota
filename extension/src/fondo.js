@@ -1,21 +1,33 @@
-/* abre la pestaña de la red y recuerda cuál es: sólo esa pestaña recibe el vídeo */
+/* abre la red (o las dos) y recuerda en qué pestañas: sólo esas pestañas reciben el vídeo */
 const WEB = { Instagram: 'https://www.instagram.com/', TikTok: 'https://www.tiktok.com/tiktokstudio/upload' }, CADUCA = 20 * 60e3;
 const lee = async () => (await chrome.storage.local.get('envio')).envio;
 const borra = () => chrome.storage.local.clear();
+/* los cambios van de uno en uno, para que dos pestañas no se pisen */
+let cola = Promise.resolve(); const enCola = f => { const p = cola.then(f); cola = p.catch(() => { }); return p; };
+const quita = id => enCola(async () => { const e = await lee(); if (!e || !e.tabs || !e.tabs[id]) return; delete e.tabs[id]; if (Object.keys(e.tabs).length) await chrome.storage.local.set({ envio: e }); else await borra(); });
+let turno = null;
+/* dos ventanas, una a cada lado. Si no caben enteras se montan un poco: Chrome frena las que quedan tapadas del todo, e Instagram cambia de forma por debajo de unos 800 puntos */
+async function ventanas(pan) {
+  const [x, y, w, h] = pan.map(Math.round), an = Math.min(Math.max(Math.floor(w / 2), 1000), Math.max(w - 120, 500)), abre = left => chrome.windows.create({ url: 'about:blank', left, top: y, width: an, height: h, focused: true });
+  const a = await abre(x), b = await abre(x + w - an); return { Instagram: a.tabs[0].id, TikTok: b.tabs[0].id };
+}
 chrome.runtime.onMessage.addListener((m, de, resp) => {
   (async () => {
     const pid = de.tab && de.tab.id;
-    if (m.que === 'abre' && WEB[m.red] && /^https:\/\/oskar2736-jpg\.github\.io\/estudio-rebota\//.test(de.url || '')) {
-      const e = await lee(); if (!e) return { ok: false };
-      const t = await chrome.tabs.create({ url: 'about:blank', openerTabId: pid, index: de.tab.index + 1 });
-      await chrome.storage.local.set({ envio: { ...e, tab: t.id } }); await chrome.tabs.update(t.id, { url: WEB[m.red] }); return { ok: true };
+    if (m.que === 'abre' && (WEB[m.red] || m.red === 'Ambos') && /^https:\/\/oskar2736-jpg\.github\.io\/estudio-rebota\//.test(de.url || '')) {
+      const e = await lee(); if (!e) return { ok: false }; let van;
+      if (m.red === 'Ambos') van = await ventanas(m.pan); else van = { [m.red]: (await chrome.tabs.create({ url: 'about:blank', openerTabId: pid, index: de.tab.index + 1 })).id };
+      const tabs = {}; for (const r in van) tabs[van[r]] = r;
+      await enCola(() => chrome.storage.local.set({ envio: { ...e, tabs } })); await Promise.all(Object.keys(van).map(r => chrome.tabs.update(van[r], { url: WEB[r] }))); return { ok: true };
     }
-    if (m.que === 'hay') { const e = await lee(); if (!e || !e.tab) return null; if (Date.now() - e.hora > CADUCA) { await borra(); return null; } return e.tab === pid ? e : null; }
-    if (m.que === 'hecho') { const e = await lee(); if (e && e.tab === pid) await borra(); return { ok: true }; }
+    if (m.que === 'hay') { const e = await lee(); if (!e || !e.tabs) return null; if (Date.now() - e.hora > CADUCA) { await borra(); return null; } return e.tabs[pid] ? { ...e, red: e.tabs[pid] } : null; }
+    if (m.que === 'hecho') { await quita(pid); return { ok: true }; }
+    if (m.que === 'turno') { if (turno && turno.pid !== pid && Date.now() - turno.hora < 15e3) return null; turno = { pid, hora: Date.now() }; if (de.tab.active) await chrome.windows.update(de.tab.windowId, { focused: true }); return { ok: true }; }
+    if (m.que === 'suelta') { if (turno && turno.pid === pid) turno = null; return { ok: true }; }
     return null;
   })().then(resp, () => resp(null));
   return true;
 });
 /* si se cierra la pestaña o el navegador, no queda ningún vídeo guardado */
-chrome.tabs.onRemoved.addListener(async id => { const e = await lee(); if (e && e.tab === id) borra(); });
+chrome.tabs.onRemoved.addListener(quita);
 chrome.runtime.onStartup.addListener(borra);

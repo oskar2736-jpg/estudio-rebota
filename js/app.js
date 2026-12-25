@@ -173,7 +173,7 @@ const GUIA = 'Elige Instagram o TikTok en el menú que se abre. Si no aparecen, 
 /* en el ordenador el menú de compartir del sistema no conoce Instagram ni TikTok: en su lugar, un botón por red que descarga el vídeo, copia la descripción y abre su página de subida */
 const TEL = /iPhone|iPad|iPod|Android/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1), PC = !TEL;
 const RED = { Instagram: ['https://www.instagram.com/', 'En Instagram, pulsa Publicación, arrastra ahí el vídeo desde Descargas y pega la descripción'], TikTok: ['https://www.tiktok.com/tiktokstudio/upload', 'En TikTok, arrastra el vídeo desde Descargas y pega la descripción'] }; let bajado = null;
-if (PC) { $('#listo').classList.add('pc'); $('#lAbreT').textContent = 'Descarga el vídeo, copia la descripción y abre la web para subirlo:'; $('#lDescT').textContent = 'se copia sola al elegir la red'; for (const a of document.querySelectorAll('#lAbre a')) { a.href = RED[a.dataset.red][0]; a.target = '_blank'; a.rel = 'noopener'; } }
+if (PC) { $('#lAmbos').hidden = false; $('#listo').classList.add('pc'); $('#lAbreT').textContent = 'Descarga el vídeo, copia la descripción y abre la web para subirlo:'; $('#lDescT').textContent = 'se copia sola al elegir la red'; for (const a of document.querySelectorAll('#lAbre a')) { a.href = RED[a.dataset.red][0]; a.target = '_blank'; a.rel = 'noopener'; } }
 const descarga = () => { const a = el('a', { href: listoUrl, download: listo.name }); $('#listo').append(a); a.click(); a.remove(); bajado = listo; };
 /* ninguna de las dos apps deja que una web rellene su descripción: se copia sola en el mismo toque de compartir y allí sólo hay que pegarla */
 let otraD = 0, descDe = null; const PEGA = PC ? 'Descripción copiada. Pégala donde quieras.' : 'Descripción copiada: en la app, mantén pulsado el hueco del texto y elige Pegar.';
@@ -199,11 +199,15 @@ $('#lComp').onclick = async () => {
 };
 /* con la extensión de Chrome instalada (carpeta extension/), ella abre la red y deja el vídeo y la descripción puestos */
 const conExt = () => PC && !!document.documentElement.dataset.subidor;
+/* las dos redes a la vez: hace falta la extensión 1.1 o posterior */
+const conAmbos = () => { const [a, b] = (document.documentElement.dataset.subidor || '0.0').split('.').map(Number); return a > 1 || a === 1 && b >= 1; };
 const porExt = red => new Promise(res => { const id = Math.random(), fin = ok => { removeEventListener('message', f); clearTimeout(t); res(ok); }, f = e => { if (e.source === window && e.data && e.data.rebota === 'subida' && e.data.id === id) fin(e.data.ok); }, t = setTimeout(() => fin(false), 60000); addEventListener('message', f); postMessage({ rebota: 'subir', id, red, nombre: listo.name, video: listo, texto: $('#lTexto').value }, location.origin); });
-for (const a of document.querySelectorAll('#lAbre a')) a.addEventListener('click', async ev => {
+for (const a of document.querySelectorAll('#lAbre .btn')) a.addEventListener('click', async ev => {
+  const dos = a.dataset.red === 'Ambos';
+  if (dos && !conAmbos()) { const n = $('#lNota'), d = document.createElement('a'); d.href = 'extension/rebota-1.1.0.zip'; d.textContent = 'Descárgala aquí'; n.textContent = 'Para subirlo a las dos a la vez necesitas la extensión de Chrome 1.1.0. '; n.append(d, ', instálala y recarga esta página.'); n.scrollIntoView({ block: 'nearest' }); return; }
   if (conExt()) {
-    ev.preventDefault(); if (a.dataset.va) return; a.dataset.va = 1; $('#lV').pause(); copiaDesc(); const red = a.dataset.red; $('#lNota').textContent = 'Preparando el vídeo para ' + red + '…'; const ok = await porExt(red); delete a.dataset.va;
-    $('#lNota').textContent = ok ? red + ' se ha abierto en otra pestaña, y el vídeo y la descripción se ponen solos. Allí sólo te queda publicar.' : 'La extensión no ha respondido. Recarga esta página y vuelve a probar, o guarda el vídeo y súbelo a mano.'; return;
+    ev.preventDefault(); if (a.dataset.va) return; a.dataset.va = 1; $('#lV').pause(); copiaDesc(); const red = a.dataset.red; $('#lNota').textContent = 'Preparando el vídeo para ' + (dos ? 'Instagram y TikTok' : red) + '…'; const ok = await porExt(red); delete a.dataset.va;
+    $('#lNota').textContent = ok ? dos ? 'Instagram y TikTok se han abierto en dos ventanas, y el vídeo y la descripción se ponen solos. No las toques hasta que los dos carteles digan «Todo listo». Allí sólo te queda publicar.' : red + ' se ha abierto en otra pestaña, y el vídeo y la descripción se ponen solos. Allí sólo te queda publicar.' : 'La extensión no ha respondido. Recarga esta página y vuelve a probar, o guarda el vídeo y súbelo a mano.'; return;
   }
   if (TEL) return void copiaDesc(); $('#lV').pause();
   const t = $('#lTexto'); let ok = false; try { t.focus(); t.select(); ok = document.execCommand('copy'); } catch (e) { } const cop = ok || copiaDesc();      // copiar al momento: la pestaña nueva se lleva el foco
