@@ -1,13 +1,13 @@
 # relax.mp3
 
-Sonidos del apartado Relax, hechos recortando, filtrando y superponiendo grabaciones de dominio público (CC0 1.0):
-pisadas en nieve y golpes de Kenney (Impact Sounds), piedras, barro, slime, agua y aire de rubberduck (packs CC0 de OpenGameArt)
-y tela, papel y cerámica de Ben Burnes, reunidas en https://github.com/Robj1925/free-sfx-library (carpeta lavender-cc0-sounds).
-La arena (corte, roce, caída y golpes de los cubos) son tomas reales enteras, todas CC0, llegadas de OpenGameArt:
+Sonidos del apartado Relax (arena, nieve y tiza), hechos recortando, filtrando y superponiendo grabaciones reales de dominio público (CC0 1.0).
+Casi todas vienen de OpenGameArt:
 - pisadas en arena: Fantozzi's Footsteps (Fantozzi, subidas por qubodup) y Water splash and sand footsteps (Peludo)
-- pisadas en nieve y gravilla: 41 Snow Shoe Steps y 42 Snow and Gravel Footsteps (Corsica_S, subidas por qubodup) y pisadas en nieve mojada (subidas por qubodup)
+- pisadas en nieve y gravilla: 41 Snow Shoe Steps y 42 Snow and Gravel Footsteps (Corsica_S, subidas por qubodup), pisadas en nieve mojada (subidas por qubodup) y Walking on snow sound
 - pisadas en tierra: Fantasy Sound Effects Tinysized SFX (Vehicle)
 - granos que caen: Adding Salt (TinyWorlds) y Sow Seeds (themightyglider)
 - tierra que se hunde: Digging Underground (Almitory)
+- crujidos secos de la tiza y el yeso: Crunch sounds (burnt toast), Crunch sounds (cucumber), 5 break / crunch impacts (Independent.nu) y las piedras que se rompen y caen de 75 CC0 breaking / falling / hit SFX (rubberduck)
+- roce de la tiza y del raspador: Drawing with chalk y 68 workshop sounds (raspados suaves)
 
 Las posiciones de cada sonido están en la constante RELAX de js/sound.js.

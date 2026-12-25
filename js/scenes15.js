@@ -16,7 +16,7 @@ const repartoC = (R, C, nx, nz) => { const f = R.pick([(i, j) => i + j, (i, j) =
 /* ===== Mil cortes: quince bloques, una cuchilla que los parte una y otra vez por la mitad y una bola de acero que lo cruza todo ===== */
 SCENES.milcortes = class extends Calma {
   init() {
-    const { R } = this, C = this.C = R.pick(ARENAS.filter(a => a.length > 3)).map(hex); if (R.chance(.5)) C.reverse(); const b = mixL(R.pick(C), [1, 1, 1], .5); this.fondo({ a: b, b: mixL(b, [1, 1, 1], .4) }); this.ac = R.pick(C); const v = this.v = this.o('v', () => 1);
+    this.textura(); const { R } = this, C = this.C = this.tinta(3); if (R.chance(.5)) C.reverse(); this.fondoDe(C); this.ac = R.pick(C); const v = this.v = this.o('v', () => 1);
     const NX = this.NX = 3, NZ = this.NZ = 5, A = this.A = .9, P = this.P = 1; this.H = .45; this.cb = repartoC(R, C, NX, NZ); this.oo = this.cb.map(() => [R.r(60), R.r(60), R.r(60)]); this.cx = [...Array(NX)].map((_, i) => (i - (NX - 1) / 2) * P); this.cz = [...Array(NZ)].map((_, i) => (i - (NZ - 1) / 2) * P);
     /* cortes de cada columna, fila y capa: [parte del bloque, instante] */
     const X = this.X = this.cx.map(() => []), Z = this.Z = this.cz.map(() => []), Y = this.Y = this.cz.map(() => []); this.E = []; let t = 1.0, q = 1; const TT = [.40, .33, .25, .20, 0, .155, .125, 0];
@@ -55,7 +55,7 @@ SCENES.milcortes = class extends Calma {
     }
     G.paso(dt);
   }
-  suena1(n, v, p, r, d) { if (this.S.asmr) this.S.fx(n, v, p, r, d); else this.S.next(v, p); }
+  suena1(n, v, p, r, d) { if (this.S.asmr) this.so(n, v, p, r, d); else this.S.next(v, p); }
   /* todo lo cortado pasa a ser cubos sueltos; duermen hasta que llega la bola */
   suelta(t) {
     const { A, H, NX, NZ, X, Z, Y, cx, cz, R } = this, M = this.M = new Monton(NX * NZ * 256), s = A / 8, r = s * .5 * .97, h = s / 2 * .985; M.roz = .08; for (let i = 0; i < NX; i++) for (let j = 0; j < NZ; j++) { const [x, gx] = this.trozos(X[i], A, t, .011), [z, gz] = this.trozos(Z[j], A, t, .011), [y] = this.trozos(Y[j], H, t, .004), k = i * NZ + j, o = this.oo[k]; for (const a of x) for (const b of z) for (const c of y) { const q = M.mete(cx[i] - A / 2 + a[0] - gx / 2, c[0], cz[j] - A / 2 + b[0] - gz / 2, r, 0, 0, 0, [h, h, h], [o[0] + a[2], o[1] + c[2], o[2] + b[2]], this.cb[k]); M.du[q] = 1; } }
@@ -65,10 +65,10 @@ SCENES.milcortes = class extends Calma {
   render(g) {
     const t3 = Tres.de(g), t = this.td(g), { A, H, NX, NZ, X, Z, Y, cx, cz, S1 } = this, z1 = smooth(-.6, 2.2, t - this.tf), an = .25 + .06 * Math.sin(t * .23), el = .88 - .10 * z1, D = 15.9 + z1 * .5; this.cam(g); const [cj, c1] = mallas(t3);
     t3.empieza({ ...this.F0, ojo: [-.12 + Math.sin(an) * Math.cos(el) * D, Math.sin(el) * D, Math.cos(an) * Math.cos(el) * D], centro: [-.12, .1, -.08 + z1 * .30], campo: 27, R: 4.6, C: [0, .3, 0], luz: [.55, .80, .30], ao: 1.0, blando: 1.0 }); mesaFondo(t3, this.F0, -.27); t3.pon(cj, [{ y: -.135, s: [1.85, .135, 2.85], c: hex('#d9ad78'), o: [this.oo[0][0], 0, 0] }], { B: .07, mat: 'madera', r: .5, rel: .5 });
-    if (this.M) t3.lote(c1, this.M, 0, this.M.n, g.a, { ...ARENA1, B: .011 }); else {
+    if (this.M) t3.lote(c1, this.M, 0, this.M.n, g.a, { ...this.mate(ARENA1), B: .011 }); else {
       S1.n = 0; let mi = 1, nu = 0; const tx = X.map(l => this.trozos(l, A, t, .011)), tz = Z.map(l => this.trozos(l, A, t, .011)), ty = Y.map(l => this.trozos(l, H, t, .004)), en = clamp((t - .05) / .8);
       for (let i = 0; i < NX; i++) for (let j = 0; j < NZ; j++) { const [x, gx] = tx[i], [z, gz] = tz[j], [y] = ty[j], k = i * NZ + j, o = this.oo[k], c = this.cb[k], nx = x.length, nz = z.length, ny = y.length, u = clamp(en * 1.9 - (i + j) * .13), ca = 5.5 * (1 - u * u); nu += nx * nz * ny; for (let a = 0; a < nx; a++) for (let b = 0; b < nz; b++) for (let w = 0; w < ny; w++) { if (w < ny - 1 && a > 0 && a < nx - 1 && b > 0 && b < nz - 1) continue; mi = Math.min(mi, x[a][1], z[b][1]); S1.mete(cx[i] - A / 2 + x[a][0] - gx / 2, y[w][0] + ca, cz[j] - A / 2 + z[b][0] - gz / 2, x[a][1] * .99, y[w][1] * .985, z[b][1] * .99, c, o[0] + x[a][2], o[1] + y[w][2], o[2] + z[b][2]); } }
-      this.nu = nu; t3.lote(c1, S1, 0, S1.n, 1, { ...ARENA1, B: clamp(mi * .2, .011, .032) });
+      this.nu = nu; t3.lote(c1, S1, 0, S1.n, 1, { ...this.mate(ARENA1), B: clamp(mi * .2, .011, .032) });
     } this.G.pinta(t3);
     /* las dos cuchillas: una corta a lo largo y otra a lo ancho; y la lira que saca las capas */
     for (const p of this.E) {
@@ -83,7 +83,7 @@ SCENES.milcortes = class extends Calma {
 /* ===== Rodillo de discos: bandejas con cada vez más bloques; dos rodillos los hacen dados y todo cae a una caja de cristal ===== */
 SCENES.rodillo = class extends Calma {
   init() {
-    const { R } = this, C = this.C = R.pick(ARENAS.filter(a => a.length > 3)).map(hex); if (R.chance(.5)) C.reverse(); const b = mixL(R.pick(C), [1, 1, 1], .5); this.fondo({ a: b, b: mixL(b, [1, 1, 1], .4) }); this.ac = R.pick(C); const v = this.v = this.o('v', () => 1), W = this.W = 3.3, D = this.D = 4.95; this.Ez = 2.62; this.Rd = .46; let t = .15;
+    this.textura(); const { R } = this, C = this.C = this.tinta(3); if (R.chance(.5)) C.reverse(); this.fondoDe(C); this.ac = R.pick(C); const v = this.v = this.o('v', () => 1), W = this.W = 3.3, D = this.D = 4.95; this.Ez = 2.62; this.Rd = .46; let t = .15;
     this.N = [[2, 3, 6, .14, 1.6, 1.3, 2.0], [4, 6, 5, .085, 1.7, 1.4, 2.2], [6, 9, 5, .07, 2.0, 1.6, 2.7]].map(([nx, nz, n, h, a, b, e], k) => {
       const p = W / nx, A = p - h, s = A / n, q = { nx, nz, n, A, s, p, cb: repartoC(R, C, nx, nz), cx: [...Array(nx)].map((_, i) => (i - (nx - 1) / 2) * p), cz: [...Array(nz)].map((_, i) => (i - (nz - 1) / 2) * D / nz), t0: t }; q.oo = q.cb.map(() => [R.r(60), R.r(60), R.r(60)]); q.e = Math.min(.012, h * .55 / (n - 1)); t += .75 / v; q.a = [t, t + a / v]; t = q.a[1] + .30 / v; q.b = [t, t + b / v]; t = q.b[1] + .30 / v; q.c = [t, t + e / v]; t = q.c[1] + .05; const m = nz * n; q.sal = new Int16Array(nx * n).fill(m); q.th = Array.from({ length: nx * n * m }, () => R.r(s * .9)); q.ji = Array.from({ length: nx * n * m }, () => R.r(-1, 1)); return q; });
     this.fi = t; const M = this.M = new Monton(this.N.reduce((s, q) => s + q.nx * q.nz * q.n * q.n, 0)), E = this.Ez, X1 = this.X1 = 1.84, Z0 = this.Z0 = E + .10, Z1 = this.Z1 = E + 1.86, Yb = this.Yb = -2.75; M.roz = .06;
@@ -107,7 +107,7 @@ SCENES.rodillo = class extends Calma {
     this.en *= Math.exp(-dt * 7); M.paso(dt); G.paso(dt); if (this.en > .02) this.cama('reguero', Math.min(.85, this.en * .7), 2, 0, 1 + .06 * this.k); if (M.golpes > 1.2 && t > (this.ug || 0) + .07 + .07 * (this.fz || 0)) { this.ug = t; this.fz = R.n(); this.suena('pof', clamp(M.golpes / 8, .16, .8) * (1.02 - .2 * this.k), clamp(M.gx / 2, -.5, .5), .84 + .12 * this.k + R.r(.2)); }
     if (t > q.c[1] + .04) { if (this.k < this.N.length - 1) { this.k++; this.N[this.k].i0 = M.n; } else if (t > this.fi + 1.3) this.acaba(2.6); }
   }
-  suena1(n, v, p, r, d) { if (this.S.asmr) this.S.fx(n, v, p, r, d); else this.S.next(v, p); }
+  suena1(n, v, p, r, d) { if (this.S.asmr) this.so(n, v, p, r, d); else this.S.next(v, p); }
   /* cubito k (de atrás adelante) de la columna a, con la pala en z: sitio y giro */
   sitio(q, a, k, z) { const { n, s, A, e, nz } = q, i = Math.floor(a / n), j = Math.floor(k / n), x = q.cx[i] + (a % n - (n - 1) / 2) * (s + e), z0 = q.cz[j] + (k % n - (n - 1) / 2) * (s + e), z1 = Math.max(z0, z + (k + .5) * s * 1.012), d = clamp((z1 - z0) / (s * 3)), w = q.ji[a * nz * n + k]; return [x + w * d * s * .06, s / 2, z1, w * d * .13]; }
   render(g) {
@@ -121,7 +121,7 @@ SCENES.rodillo = class extends Calma {
       const b = i * nz + j, c = q.cb[b], o = q.oo[b], x = q.cx[i], z = q.cz[j] + en, z0 = z - A / 2, zf = z + A / 2, w = clamp(ra, z0, zf); if (w > z0 + .004) S1.mete(x, h, (z0 + w) / 2, A / 2, hs, (w - z0) / 2, c, o[0] + A / 2, o[1] + h, o[2] + (w - z0) / 2);
       if (w < zf - .004) for (let p = 0; p < n; p++) { const X = x + (p - (n - 1) / 2) * (s + e), ox = o[0] + (p + .5) * s; if (X < rb) for (let k = 0; k < n; k++) S1.mete(X, h, z + (k - (n - 1) / 2) * (s + e), hs, hs, hs, c, ox, o[1] + h, o[2] + (k + .5) * s); else S1.mete(X, h, (w + zf) / 2, hs, hs, (zf - w) / 2, c, ox, o[1] + h, o[2] + (w - z0) + (zf - w) / 2); }
     } else { const Z = this.zp(q, t), m = nz * n; for (let a = 0; a < nx * n; a++) for (let k = 0; k < q.sal[a]; k++) { const p = this.sitio(q, a, k, Z), b = Math.floor(a / n) * nz + Math.floor(k / n), o = q.oo[b]; S1.mete(p[0], h, p[2], hs, hs, hs, q.cb[b], o[0] + (a % n + .5) * s, o[1] + h, o[2] + (k % n + .5) * s, p[3]); } }
-    t3.lote(c1, S1, 0, S1.n, 1, { ...ARENA1, B: clamp(s * .1, .010, .026) }); this.N.forEach((b, i) => { if (i > this.k) return; const i0 = b.i0 || 0, f = i < this.k ? this.N[i + 1].i0 : M.n; t3.lote(c1, M, i0, f - i0, g.a, { ...ARENA1, B: clamp(b.s * .1, .010, .026) }); }); this.G.pinta(t3);
+    t3.lote(c1, S1, 0, S1.n, 1, { ...this.mate(ARENA1), B: clamp(s * .1, .010, .026) }); this.N.forEach((b, i) => { if (i > this.k) return; const i0 = b.i0 || 0, f = i < this.k ? this.N[i + 1].i0 : M.n; t3.lote(c1, M, i0, f - i0, g.a, { ...this.mate(ARENA1), B: clamp(b.s * .1, .010, .026) }); }); this.G.pinta(t3);
     /* rodillos */
     const sube = (a, b) => t < a ? 1 - easeOut(1 - (a - t) * v / .34) : t > b ? easeIn((t - b) * v / .32) : 0, disco = t3.malla('disco', () => Malla.torno([[0, 1], [.90, 1], [1, 0], [.90, -1], [0, -1]], 56));
     const rodillo = (f, x, z, c, L) => { const fu = sube(...f); if (fu >= 1) return; const y = Rd + fu * 6.6, X = c === q.cx, ej = X ? qEje(0, 0, 1, PI / 2) : qEje(1, 0, 0, PI / 2), I = []; for (const a of c) for (let p = 1; p < n; p++) { const w = a + (p - n / 2) * (s + e); I.push({ x: X ? w : x, y, z: X ? z : w, q: ej, s: [Rd, .008, Rd], c: ac }); } t3.pon(disco, I, { me: 1, r: .20 }); t3.pon(vastago(t3), [{ x, y, z, q: ej, s: [1.1, L + .1, 1.1], c: PLATA }], { me: 1, r: .16 });
