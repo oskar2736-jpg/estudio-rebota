@@ -3,8 +3,13 @@ const espera = ms => new Promise(r => setTimeout(r, ms));
 const visible = e => { if (!e || !e.isConnected) return false; const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden'; };
 const hasta = async (f, ms, cada = 300) => { const t = Date.now(); for (; ;) { const r = await f(); if (r) return r; if (Date.now() - t > ms) return null; await espera(cada); } };
 const pulsable = e => e && (e.closest('button,a,[role=button],[role=link],[role=menuitem]') || e);
-/* lo que se puede pulsar cuyo texto es exactamente ese */
-const conTexto = (re, raiz = document) => { for (const e of raiz.querySelectorAll('button,a,[role=button],[role=link],[role=menuitem],span,div')) { if (e.childElementCount > 3) continue; const t = e.textContent.trim(); if (t.length < 40 && re.test(t) && visible(e)) return pulsable(e); } return null; };
+/* lo que se puede pulsar cuyo texto es exactamente ese. Primero los botones de verdad: Instagram los mete dentro de recuadros con el mismo texto, y pulsar el recuadro no hace nada */
+const PULSA = 'button,a,[role=button],[role=link],[role=menuitem]';
+const conTexto = (re, raiz = document) => {
+  const vale = e => { const t = e.textContent.trim(); return t.length < 40 && re.test(t) && visible(e); };
+  const b = [...raiz.querySelectorAll(PULSA)].filter(vale); if (b.length) return b.find(e => !e.querySelector(PULSA)) || b[0];
+  const l = [...raiz.querySelectorAll('span,div')].filter(vale); return l.length ? pulsable(l.find(e => !e.childElementCount) || l[l.length - 1]) : null;
+};
 const conIcono = (re, raiz = document) => { for (const e of raiz.querySelectorAll('svg[aria-label],[role=button][aria-label],button[aria-label],a[aria-label]')) if (re.test(e.getAttribute('aria-label').trim()) && visible(e)) return pulsable(e); return null; };
 
 /* pulsación completa, para los botones que no hacen caso a un clic simple */

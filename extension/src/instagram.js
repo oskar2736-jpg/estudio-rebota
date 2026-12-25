@@ -79,6 +79,7 @@
     const antes = paso(), ido = () => caja() || !b.isConnected || paso() !== antes || !sig();
     const ok = await conTurno(async () => { if (aviso()) return true; const c = sig(); if (!c) return true; pulsa[igual % 3](c); return hasta(ido, 2500, 80); }, 6e3)
       || await hasta(() => aviso() || ido(), igual < 3 ? 8e3 : 12e3, 100);      // sin prisa: volver a pulsar puede hacer que Instagram empiece de nuevo
+    if (!ok) di.nota('pulsado: ' + b.outerHTML.replace(/class="[^"]*"/g, '').slice(0, 160) + ' · en ' + (b.parentElement ? b.parentElement.tagName + ' ' + (b.parentElement.getAttribute('role') || '') : ''));
     di.nota(ok ? 'Siguiente responde' : 'Siguiente no responde (' + igual + ')'); igual = ok ? 0 : igual + 1; if (ok) sonPaso = null; await espera(200);
   }
   const forma = vertical ? '' : ' Comprueba que el recorte sea vertical (9:16).';
