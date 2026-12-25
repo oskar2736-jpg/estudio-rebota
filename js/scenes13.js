@@ -175,7 +175,7 @@ SCENES.rejilla = class extends Calma {
   filo(t) { const H = this.A + .72; let h = 1; for (const L of this.lv) for (const c of L.c) { const u = (t - c) * this.v; if (u > 0 && u < .60) h = Math.min(h, u < .15 ? 1 - Math.pow(u / .15, 1.7) : u < .20 ? 0 : easeIO((u - .20) / .40)); } return h * H - .05; }
   update(dt) {
     const { M, G, A, R, X0 } = this, t = this.t, L = this.q, { n, s } = L; this.heat = this.k / 4; const x = this.x = this.pos(t), v = (x - this.pos(t - dt)) / dt, y = this.filo(t), rz = A / 2;
-    if (v > .02 && x > .01) { this.cama('roce', .34 + .62 * Math.min(1, v / 1.1), .62, -.1, .97 + .02 * this.k); this.mg = (this.mg || 0) + dt * v * (16 + 9 * n); while (this.mg > 1) { this.mg--; const h = R.r(0, A); G.echa(R.r(.05, .16), h, R.r(-rz, rz), R.r(0, .35), R.r(-.2, .2), R.r(-.15, .15), R.r(.009, .021), this.color(h)); } }
+    if (v > .02 && x > .01) { this.cama('roce', .34 + .62 * Math.min(1, v / 1.1), 2, -.1, .97 + .02 * this.k); this.mg = (this.mg || 0) + dt * v * (16 + 9 * n); while (this.mg > 1) { this.mg--; const h = R.r(0, A); G.echa(R.r(.05, .16), h, R.r(-rz, rz), R.r(0, .35), R.r(-.2, .2), R.r(-.15, .15), R.r(.009, .021), this.color(h)); } }
     /* cada fila se suelta cuando el filo la ha pasado */
     const c = L.c[this.j]; if (c != null && t >= c) {
       if (!L['s' + this.j] && y < A) { L['s' + this.j] = 1; this.suena('rebana', .85, .1, .94 + .12 * R.n()); } for (let b = n - 1; b >= 0; b--) if (this.co[b] === this.j && y < b * s) {
@@ -183,7 +183,7 @@ SCENES.rejilla = class extends Calma {
         for (let a = 0; a < 5; a++) { const h = b * s + R.r(s); G.echa(X0 + R.r(0, .05), h, R.r(-rz, rz), R.r(.1, .9), R.r(-1.4, 0), R.r(-.3, .3), R.r(.010, .024), this.color(h)); }
       } if (this.co[0] > this.j) { this.j++; this.tc = t; }
     }
-    this.en *= Math.exp(-dt * 7); M.paso(dt); G.paso(dt); if (this.en > .02) this.cama('reguero', Math.min(.8, this.en * .8), .62, .15, 1 + .05 * this.k); if (M.golpes > 1.2 && t > this.ug + .07 + .07 * this.fz) { this.ug = t; this.fz = R.n(); this.suena('pof', clamp(M.golpes / 8, .16, .85) * (1.1 - .18 * this.k), clamp((M.gx - 2) / 3, -.5, .5), .80 + .10 * this.k + R.r(.18)); }
+    this.en *= Math.exp(-dt * 7); M.paso(dt); G.paso(dt); if (this.en > .02) this.cama('reguero', Math.min(.8, this.en * .8), 2, .15, 1 + .05 * this.k); if (M.golpes > 1.2 && t > this.ug + .07 + .07 * this.fz) { this.ug = t; this.fz = R.n(); this.suena('pof', clamp(M.golpes / 8, .16, .85) * (1.1 - .18 * this.k), clamp((M.gx - 2) / 3, -.5, .5), .80 + .10 * this.k + R.r(.18)); }
     if (t > L.fin) { if (this.k < this.lv.length - 1) this.sig(); else if (t > L.fin + 1.0) this.acaba(2.8); }
   }
   render(g) {

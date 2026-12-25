@@ -10,6 +10,8 @@ const TEXTS = {
   vivo: ['Every slice moves the drawing 🤯', 'Watch the drawing come alive 👀', 'Wait for the last slice 😌', 'How is this made of sand? 😳'],
   galletas: ['Sand cookies 🍪🤤', 'Which shape is your favorite? 👇', 'Do not eat them 😅', 'Listen to every cut 🎧'],
   lluvia: ['Will it fill the box? 👀', 'It is raining cubes 🤤', 'Wait until the box is full 😌', 'Listen to those cubes 🎧'],
+  milcortes: ['15 blocks → 3,840 cubes 🤯', 'Wait for the steel ball 👀', 'So. Many. Cuts. 🤤', 'Listen to every chop 🎧'],
+  rodillo: ['684 cuts in 20 seconds 🤯', 'The last tray is the best one 👀', 'Watch them all fall 🤤', 'Sound on for this one 🎧'],
   suave: ['Which softness is your favorite? 👇', '0% to 100% soft 🤤', 'Wait for 100% soft 😳', '100% is so satisfying 😌'],
   seda: ['What will be under the silk? 👀', 'How does it change shape? 🤯', 'Wait for the last shape 😌', 'So smooth 🤤'],
   nuncatoca: ['It never touches 😳', 'Perfect timing, every time 😌', 'Will it ever touch? 👇', 'So close every time 👀'],

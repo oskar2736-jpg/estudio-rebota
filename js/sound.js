@@ -72,19 +72,19 @@ const ASMR = (() => {
   const tono = (o, f, P, at, t = 0) => { const s = t * SR | 0; P.forEach(([k, a, d], j) => o.forEach((x, c) => { const w = TAU * f * k * (1 + (c ? .0007 : -.0007) * (j + 1)) / SR; for (let i = s; i < x.length; i++) { const q = (i - s) / SR; x[i] += Math.sin(w * (i - s)) * a * Math.exp(-q / d) * (1 - Math.exp(-q / at)); } })); };
   const fin = (o, pico, sal = .05) => { let m = 1e-6; for (const x of o) { const n = x.length, k = sal * SR; for (let i = 0; i < n; i++) { x[i] *= Math.min(1, (n - i) / k, i / 24); m = Math.max(m, Math.abs(x[i])); } } for (const x of o) for (let i = 0; i < x.length; i++) x[i] = Math.tanh(x[i] / m * 1.25) / .848 * pico; return o; };
   const nivel = (o, rms) => { let s = 0; for (const x of o) for (const v of x) s += v * v; const k = rms / Math.sqrt(s / o[0].length / 2 + 1e-12); for (const x of o) for (let i = 0; i < x.length; i++) x[i] = Math.tanh(x[i] * k); return o; };
-  const bom = u => Math.sin(PI * clamp(u)), cama = u => Math.sqrt(Math.max(0, .5 - .5 * Math.cos(TAU * u)));
+  const bom = u => Math.sin(PI * clamp(u)), cama = u => Math.sqrt(Math.max(0, .5 - .5 * Math.cos(TAU * u))), tramo = u => Math.sin(PI / 2 * clamp(Math.min(u, 1 - u) * 6));
   return {
     /* el cuchillo entra en la arena: crujido fino y continuo, y se posa en la tabla */
     arena(v) { const r = new RNG(300 + v), o = st(1.05), e = u => Math.pow(bom(Math.pow(clamp(u / .86), .75)), .8); aire(o, r, .55, e, [['h', 260], ['l', u => 1300 + 900 * bom(u), .6], ['l', 3200]]); granos(o, r, 1500, e, 650, 3600, .0012, .0045, .50); granos(o, r, 160, e, 280, 700, .004, .010, .5); tono(o, 118, [[1, .30, .05], [1.9, .10, .03]], .006, .80); return fin(o, .80, .08); },
     /* la arena se desmorona: golpecitos blandos y un siseo que se va */
     derrumbe(v) { const r = new RNG(310 + v), o = st(2.3), e = u => Math.min(1, u * 9) * Math.pow(1 - clamp(u), 1.5); aire(o, r, .5, e, [['h', 200], ['l', u => 2000 - 1100 * u]]); granos(o, r, 1900, e, 500, 3000, .0014, .005, .45); granos(o, r, 110, e, 130, 330, .012, .028, .75); return fin(o, .80, .3); },
-    /* bloque que pasa despacio por la reja (cama: se encadena sin costuras) */
-    roce(v) { const r = new RNG(320 + v), o = st(1.4); aire(o, r, .8, u => cama(u) * (.8 + .2 * Math.sin(u * 40 + v)), [['h', 220], ['l', 1500], ['l', 2600]]); granos(o, r, 700, cama, 500, 2300, .002, .006, .5); return nivel(o, .085); },
+    /* bloque que pasa despacio por la reja (cama: se encadena sin costuras, casi siempre una sola toma sonando) */
+    roce(v) { const r = new RNG(320 + v), o = st(2.4); aire(o, r, .8, u => tramo(u) * (.8 + .2 * Math.sin(u * 40 + v)), [['h', 220], ['l', 1500], ['l', 2600]]); granos(o, r, 1200, tramo, 500, 2300, .002, .006, .5); return nivel(o, .085); },
     /* guillotina: «shhk» blandito */
     rebana(v) { const r = new RNG(330 + v), o = st(.42), e = u => clamp(u / .16) * Math.pow(1 - u, 2.4); aire(o, r, .9, e, [['h', 420], ['l', u => 3400 - 2300 * u, .8], ['l', 4200]]); granos(o, r, 160, e, 900, 3000, .0015, .004, .5); tono(o, 176 + v * 9, [[1, .34, .045], [2.4, .12, .025]], .004, .07); return fin(o, .72); },
     /* cubito de arena que cae sobre arena, blando; y muchos a la vez, como un reguero (cama) */
     pof(v) { const r = new RNG(340 + v), o = st(.26), e = u => Math.min(1, u * 14) * Math.exp(-u * 8); aire(o, r, .7, e, [['h', 160], ['l', 1500], ['l', 2200]]); granos(o, r, 70, e, 380, 1500, .003, .008, .4); tono(o, 92 + v * 4, [[1, .22, .03]], .006); return fin(o, .5, .1); },
-    reguero(v) { const r = new RNG(350 + v), o = st(1.5); aire(o, r, .35, cama, [['h', 200], ['l', 1500], ['l', 2600]]); granos(o, r, 240, cama, 320, 1500, .004, .012, .8); granos(o, r, 300, cama, 1200, 3200, .001, .003, .25); return nivel(o, .075); },
+    reguero(v) { const r = new RNG(350 + v), o = st(2.4); aire(o, r, .35, tramo, [['h', 200], ['l', 1500], ['l', 2600]]); granos(o, r, 390, tramo, 320, 1500, .004, .012, .8); granos(o, r, 480, tramo, 1200, 3200, .001, .003, .25); return nivel(o, .075); },
     /* aro de metal: cuenco golpeado con un mazo de fieltro */
     metal(v) { const r = new RNG(350 + v), o = st(3.2), f = 392; tono(o, f, [[1, .62, 1.05], [2.003, .20, .75], [2.76, .24, .55], [5.4, .05, .16]], .005); tono(o, 98, [[1, .30, .10]], .006); aire(o, r, .05, u => Math.exp(-u * 60), [['l', 1800]]); return fin(o, .78, .6); },
     /* metal ya blando: golpe acolchado con un resto de brillo */
@@ -110,11 +110,11 @@ const ASMR = (() => {
 })();
 Object.assign(FXS, ASMR);
 /* igualan el volumen entre materiales: la arena es continua y suena más llena que un golpe suelto */
-const FXV = { metal: 1.6, goma: 1.6, gel: 1.6, seda: 1.7, posa: 1.6, perla: 1.7, aire: 1.6, bola: 1.5, chorro: 1.35 };
-const FXN = { punch: 3, clang: 3, zap: 2, blast: 2, shatter: 3, pop: 4, bloop: 3, tick: 3, arena: 5, tabla: 5, derrumbe: 2, roce: 3, rebana: 5, pof: 8, reguero: 3, metal: 1, goma: 2, gel: 3, remueve: 3, glop: 4, chorro: 3, seda: 4, posa: 2, perla: 1, aire: 3, bola: 1 };
+const FXV = { arena: 1.5, roce: 1.45, reguero: 1.4, rebana: 1.35, pof: 1.35, derrumbe: 1.2, tabla: 1.2, metal: 1.6, goma: 1.6, gel: 1.6, seda: 1.7, posa: 1.6, perla: 1.7, aire: 1.6, bola: 1.5, chorro: 1.35 };
+const FXN = { punch: 3, clang: 3, zap: 2, blast: 2, shatter: 3, pop: 4, bloop: 3, tick: 3, arena: 5, tabla: 5, derrumbe: 2, roce: 5, rebana: 12, pof: 14, reguero: 4, metal: 1, goma: 2, gel: 3, remueve: 3, glop: 4, chorro: 3, seda: 4, posa: 2, perla: 1, aire: 3, bola: 1 };
 /* Relax suena con grabaciones de verdad (dominio público, ver snd/LEEME.md) en un solo archivo: [segundo en que empieza, duración], contado desde
    el chasquido que lleva delante. Lo calculado en ASMR sólo hace de repuesto si el archivo no llega. */
-const RELAX = { arena: [[0.2,1.3],[1.62,1.3],[3.04,1.3],[4.46,1.3],[5.88,1.3]], tabla: [[7.3,0.34],[7.76,0.34],[8.22,0.34],[8.68,0.34],[9.14,0.34]], derrumbe: [[9.6,2.6],[12.32,2.6]], roce: [[15.04,1.6],[16.76,1.6],[18.48,1.6]], rebana: [[20.2,0.55],[20.87,0.55],[21.54,0.55],[22.21,0.55],[22.88,0.55]], pof: [[23.55,0.3],[23.97,0.3],[24.39,0.3],[24.81,0.3],[25.23,0.3],[25.65,0.3],[26.07,0.3],[26.49,0.3]], reguero: [[26.91,1.6],[28.63,1.6],[30.35,1.6]], metal: [[32.07,2.2]], goma: [[34.39,0.75],[35.26,0.75]], gel: [[36.13,1.1],[37.35,1.1],[38.57,1.1]], remueve: [[39.79,1.8],[41.71,1.8],[43.63,1.8]], glop: [[45.55,0.6],[46.27,0.6],[46.99,0.6],[47.71,0.6]], chorro: [[48.43,1.8],[50.35,1.8],[52.27,1.8]], seda: [[54.19,1.6],[55.91,1.6],[57.63,1.6],[59.35,1.6]], posa: [[61.07,0.95],[62.14,0.95]], perla: [[63.21,2.6]], aire: [[65.93,0.6],[66.65,0.6],[67.37,0.6]], bola: [[68.09,1.2]] };
+const RELAX = { arena: [[0.2,1.3],[1.62,1.3],[3.04,1.3],[4.46,1.3],[5.88,1.3]], tabla: [[7.3,0.36],[7.78,0.36],[8.26,0.36],[8.74,0.36],[9.22,0.36]], derrumbe: [[9.7,2.6],[12.42,2.6]], roce: [[15.14,2.4],[17.66,2.4],[20.18,2.4],[22.7,2.4],[25.22,2.4]], rebana: [[27.74,0.62],[28.48,0.62],[29.22,0.62],[29.96,0.62],[30.7,0.62],[31.44,0.62],[32.18,0.62],[32.92,0.62],[33.66,0.62],[34.4,0.62],[35.14,0.62],[35.88,0.62]], pof: [[36.62,0.3],[37.04,0.3],[37.46,0.3],[37.88,0.3],[38.3,0.3],[38.72,0.3],[39.14,0.3],[39.56,0.3],[39.98,0.3],[40.4,0.3],[40.82,0.3],[41.24,0.3],[41.66,0.3],[42.08,0.3]], reguero: [[42.5,2.4],[45.02,2.4],[47.54,2.4],[50.06,2.4]], metal: [[52.58,2.2]], goma: [[54.9,0.75],[55.77,0.75]], gel: [[56.64,1.1],[57.86,1.1],[59.08,1.1]], remueve: [[60.3,1.8],[62.22,1.8],[64.14,1.8]], glop: [[66.06,0.6],[66.78,0.6],[67.5,0.6],[68.22,0.6]], chorro: [[68.94,1.8],[70.86,1.8],[72.78,1.8]], seda: [[74.7,1.6],[76.42,1.6],[78.14,1.6],[79.86,1.6]], posa: [[81.58,0.95],[82.65,0.95]], perla: [[83.72,2.6]], aire: [[86.44,0.6],[87.16,0.6],[87.88,0.6]], bola: [[88.6,1.2]] };
 
 /* ---------- partitura ---------- */
 const HARM = {
@@ -170,7 +170,7 @@ class Score {
   cama(n, v, cada, pan = 0, r = 1) {
     if (!this.asmr) return; const c = this.cm || (this.cm = {}), q = c[n] || (c[n] = { l: 0, e: -9, p: 0 }), t = this.t, a = q.l === 0; q.s = t; v = Math.max(.001, v);
     if (a || (t - q.e > .025 && Math.abs(v - q.l) > .02)) { q.l = v; q.e = t; this.sink({ t, k: 'f', n, q: v }); }
-    if (a || t >= q.p) { q.p = t + cada; this.sink({ t, k: 'f', n, c: 1, a, v: 1, p: clamp(pan, -1, 1) * .6, r, i: mod(Math.floor(t * 977), FXN[n] || 1) }); }
+    if (a || t >= q.p) { const d = !a ? 0 : cada > 1.5 ? .2 + mod(t * 613.7, 1) * 1.3 : .2; q.p = t + (cada > 1.5 ? (cada - d) / r : cada); this.sink({ t, k: 'f', n, c: 1, a: d, v: 1, p: clamp(pan, -1, 1) * .6, r, i: mod(Math.floor(t * 977), FXN[n] || 1) }); }
   }
   cierra() { for (const n in this.cm) { const q = this.cm[n]; if (q.l && q.s < this.t - 1e-6) { q.l = 0; this.sink({ t: this.t, k: 'f', n, q: 0 }); } } }
   pad(l) { if (this.asmr) return this.cierra(); this.suelta(); if (this.noPad || this.song) return; const i = Math.floor(this.t / this.bar); if (i !== this.ci || Math.abs(l - this.lvl) > .06 || this.t - this.padT > 1) { this.ci = i; this.lvl = l; this.padT = this.t; this.sink({ t: this.t, k: 'p', l, c: this.chord().map(x => x + this.root + 12) }); } }
@@ -203,11 +203,11 @@ class Player {
   static buf(key, make) { const m = Player._b || (Player._b = new Map()); let b = m.get(key); if (!b) { const q = make(), d = Array.isArray(q) ? q : [q]; b = new AudioBuffer({ length: d[0].length, sampleRate: SR, numberOfChannels: d.length }); d.forEach((x, i) => b.copyToChannel(x, i)); m.set(key, b); } return b; }
   static note(ins, m) { let i = 0; for (let k = 0; k < BASES.length; k++) if (Math.abs(BASES[k] - m) < Math.abs(BASES[i] - m)) i = k; return [Player.buf('n' + ins + '_' + i, () => synth(INSTR[ins], BASES[i])), Math.pow(2, (m - BASES[i]) / 12)]; }
   /* prepara todos los sonidos en otro hilo (js/warm.js); si no se puede, se calculan al usarlos */
-  static warm(order) { try { const w = new Worker('js/warm.js?v=15'); w.onmessage = ({ data: [k, a, b, r] }) => { if (k === 'fin') w.terminate(); else if (k === 'ir') Player.ir(r, [a, b]); else Player.buf(k, () => b ? [a, b] : a); }; w.onerror = () => w.terminate(); w.postMessage(order); } catch (e) { } }
+  static warm(order) { try { const w = new Worker('js/warm.js?v=16'); w.onmessage = ({ data: [k, a, b, r] }) => { if (k === 'fin') w.terminate(); else if (k === 'ir') Player.ir(r, [a, b]); else Player.buf(k, () => b ? [a, b] : a); }; w.onerror = () => w.terminate(); w.postMessage(order); } catch (e) { } }
   /* grabaciones de Relax: se piden una vez y sustituyen a lo calculado */
   static graba() {
     return Player._g || (Player._g = (async () => {
-      const a = await (await fetch('snd/relax.mp3?v=2')).arrayBuffer(), c = new OfflineAudioContext(2, 1, 48000), b = await new Promise((s, n) => { const p = c.decodeAudioData(a, s, n); if (p) p.catch(n); }), R = b.sampleRate, x = b.getChannelData(0); let m = 0, k = 0; for (let i = 0; i < .27 * R; i++) if (Math.abs(x[i]) > m) { m = Math.abs(x[i]); k = i; }
+      const a = await (await fetch('snd/relax.mp3?v=3')).arrayBuffer(), c = new OfflineAudioContext(2, 1, 48000), b = await new Promise((s, n) => { const p = c.decodeAudioData(a, s, n); if (p) p.catch(n); }), R = b.sampleRate, x = b.getChannelData(0); let m = 0, k = 0; for (let i = 0; i < .27 * R; i++) if (Math.abs(x[i]) > m) { m = Math.abs(x[i]); k = i; }
       const M = Player._b || (Player._b = new Map()); for (const n in RELAX) RELAX[n].forEach(([t, d], i) => { const s = k + t * R | 0, l = d * R | 0, o = new AudioBuffer({ length: l, sampleRate: R, numberOfChannels: 2 }); for (let c = 0; c < 2; c++) o.copyToChannel(b.getChannelData(Math.min(c, b.numberOfChannels - 1)).subarray(s, s + l), c); M.set('f' + n + i, o); });
       return true;
     })().catch(e => { console.warn('grabaciones', e); Player._g = null; return false; }));
@@ -215,7 +215,7 @@ class Player {
   play(b, when, rate, vol, pan, bus = this.bus, desde = 0) {
     const c = this.ctx, s = c.createBufferSource(), g = c.createGain(); s.buffer = b; s.playbackRate.value = rate; g.gain.value = vol; s.connect(g);
     if (pan && c.createStereoPanner) { const p = c.createStereoPanner(); p.pan.value = pan; g.connect(p); p.connect(bus); } else g.connect(bus);
-    s.start(when, desde); this.live.add(s); s.onended = () => { this.live.delete(s); g.disconnect(); }; return g;
+    s.start(when, desde); this.live.add(s); s.onended = () => { this.live.delete(s); g.disconnect(); }; g._s = s; return g;
   }
   /* como el pedal del piano: al sonar una nota, la anterior se va y las de antes se apagan. Las de un acorde (c) se dejan */
   apaga(g, when, c) { const l = this.nn || (this.nn = []); if (!c) { l.forEach((x, i) => x.gain.setTargetAtTime(0, when + .01, i === l.length - 1 ? .22 : .09)); this.nn = l.slice(-1); } this.nn.push(g); }
@@ -225,7 +225,7 @@ class Player {
     else if (e.k === 'f' && ASMR[e.n]) {      // de cerca: sin sala ni compresor; suave, para que el limitador no llegue a tocarlo
       const M = this.cm || (this.cm = {}); if ((e.c || e.q != null) && !M[e.n]) { M[e.n] = this.ctx.createGain(); M[e.n].gain.value = 0; M[e.n].connect(this.seco); }
       if (e.q != null) return M[e.n].gain.setTargetAtTime(e.q, when, e.q ? .03 : .05);
-      const v = e.v * .8 * (FXV[e.n] || 1), g = this.play(Player.buf('f' + e.n + e.i, () => FXS[e.n](e.i)), when, e.r, v, e.p, e.c ? M[e.n] : this.seco, e.a ? .2 : 0);
+      const v = e.v * .8 * (FXV[e.n] || 1), g = this.play(Player.buf('f' + e.n + e.i, () => FXS[e.n](e.i)), when, e.r, v, e.p, e.c ? M[e.n] : this.seco, e.a || 0); if (e.c) { const m = M[e.n]; if (e.a && m._u) for (const q of m._u) { q.gain.setTargetAtTime(0, when, .02); try { q._s.stop(when + .16); } catch (x) { } } m._u = e.a ? [g] : [...(m._u || []).slice(-1), g]; }
       if (e.d) { g.gain.setValueAtTime(v * .5, when); g.gain.linearRampToValueAtTime(v, when + e.d * .4); g.gain.linearRampToValueAtTime(v * .6, when + e.d); g.gain.linearRampToValueAtTime(0, when + e.d + .07); }      // empieza y acaba con el gesto
     }
     else if (e.k === 'f') { this.play(Player.buf('f' + e.n + e.i, () => FXS[e.n](e.i)), when, e.r, e.v * .62, e.p); }
