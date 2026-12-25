@@ -55,15 +55,57 @@ const FXS = {
   zap(v) { const n = .38 * SR | 0, z = noise(n, 85 + v), o = new Float32Array(n); let ph = 0; for (let i = 0; i < n; i++) { const t = i / SR; ph += TAU * (150 + 1700 * Math.exp(-t * 13)) / SR; o[i] = Math.tanh((Math.sin(ph + 2.4 * Math.sin(ph * .5)) + z[i] * .4 * (Math.sin(t * 420) > 0 ? 1 : .2)) * 1.4) * .5 * Math.exp(-t * 9) * Math.min(1, i / 20) * Math.min(1, (n - i) / 500); } return o; },
   blast(v) { const n = .85 * SR | 0, z = noise(n, 90 + v), o = new Float32Array(n); let l = 0, ph = 0; for (let i = 0; i < n; i++) { const t = i / SR; l += (z[i] - l) * (.04 + .5 * Math.exp(-t * 13)); ph += TAU * (44 + 90 * Math.exp(-t * 17)) / SR; o[i] = Math.tanh((l * 2.6 + Math.sin(ph) * 1.1) * Math.exp(-t * 5.2)) * .85 * Math.min(1, i / 16) * Math.min(1, (n - i) / 900); } return o; },
   shot() { const n = .34 * SR | 0, z = noise(n, 95), o = new Float32Array(n); let l = 0, ph = 0; for (let i = 0; i < n; i++) { const t = i / SR; l += (z[i] - l) * (.12 + .7 * Math.exp(-t * 40)); ph += TAU * (70 + 160 * Math.exp(-t * 45)) / SR; o[i] = Math.tanh(l * 2.8 * Math.exp(-t * 17) + Math.sin(ph) * Math.exp(-t * 20)) * .8 * Math.min(1, i / 8) * Math.min(1, (n - i) / 400); } return o; },
-  /* relax: arena cortada, chorro de agua, pieza que encaja, pintura removida y tela que cae */
-  corte(v) { const n = .34 * SR | 0, z = noise(n, 110 + v), r = new RNG(120 + v), o = new Float32Array(n); let l = 0, b = 0, k = 0, a = 0; for (let i = 0; i < n; i++) { const t = i / n; if (k-- <= 0) { k = r.i(30, 260); a = r.r(.15, 1); } a *= .994; const f = .16 + .1 * v / 3; l += f * b; const h = z[i] - l - .9 * b; b += f * h; o[i] = (b * .8 + (z[i] - l) * .3) * (a * 1.1 + .12) * Math.sin(PI * Math.pow(t, .6)) * .8; } return o; },
-  agua(v) { const n = .3 * SR | 0, z = noise(n, 130 + v), o = new Float32Array(n); let l = 0, m = 0; for (let i = 0; i < n; i++) { const t = i / n; l += (z[i] - l) * .55; m += (l - m) * .09; o[i] = (l - m) * Math.sin(PI * t) ** 2 * .34; } return o; },
-  clic(v) { const n = .16 * SR | 0, z = noise(n, 140 + v), o = new Float32Array(n); for (let i = 0; i < n; i++) { const t = i / SR; o[i] = (Math.sin(TAU * (620 + v * 70) * t) * .6 * Math.exp(-t * 55) + Math.sin(TAU * (1730 + v * 90) * t) * .3 * Math.exp(-t * 95) + z[i] * .4 * Math.exp(-t * 420)) * Math.min(1, i / 10); } return o; },
-  plas(v) { const n = .3 * SR | 0, z = noise(n, 150 + v), o = new Float32Array(n); let l = 0, b = 0, ph = 0; for (let i = 0; i < n; i++) { const t = i / n, f = .03 + .07 * Math.sin(PI * t); l += f * b; const h = z[i] - l - .35 * b; b += f * h; ph += TAU * (150 + v * 25 + 190 * t * t) / SR; o[i] = (b * .30 + Math.sin(ph) * .32) * Math.sin(PI * t) ** 1.5; } return o; },
-  tela() { const n = .8 * SR | 0, z = noise(n, 160), o = new Float32Array(n); let l = 0, m = 0; for (let i = 0; i < n; i++) { const t = i / n; l += (z[i] - l) * .22; m += (l - m) * .03; o[i] = (l - m) * Math.sin(PI * Math.sqrt(t)) ** 2 * .8; } return o; },
   carga() { const n = .62 * SR | 0, o = new Float32Array(n); let ph = 0; for (let i = 0; i < n; i++) { const t = i / n; ph += TAU * (180 + 620 * t * t) / SR; o[i] = (Math.sin(ph) + .3 * Math.sin(ph * 3)) * .4 * Math.sin(PI * Math.min(1, t * 1.04)) * (.6 + .4 * Math.sin(t * 90)); } return o; },
 };
-const FXN = { punch: 3, clang: 3, zap: 2, blast: 2, shatter: 3, pop: 4, bloop: 3, tick: 3, corte: 3, agua: 3, clic: 3, plas: 3 };
+/* ---------- sonidos del apartado Relax: grabados «de cerca», en estéreo, sin golpes secos ni agudos que pinchen ---------- */
+const ASMR = (() => {
+  const st = d => [new Float32Array(d * SR | 0), new Float32Array(d * SR | 0)];
+  /* filtro de segundo orden: 'l' deja los graves, 'h' los agudos, 'b' una banda; f puede cambiar con el tiempo */
+  const fil = (x, k, f, q = .7) => { let a = 0, b = 0, c = 0, d = 0, B0, B1, B2, A1, A2; const n = x.length, fn = typeof f === 'function'; for (let i = 0; i < n; i++) { if (!(i & 31) && (fn || !i)) { const w = TAU * Math.min(18000, fn ? f(i / n) : f) / SR, s = Math.sin(w) / (2 * q), o = Math.cos(w), z = 1 + s; if (k === 'l') { B0 = B2 = (1 - o) / 2 / z; B1 = (1 - o) / z; } else if (k === 'h') { B0 = B2 = (1 + o) / 2 / z; B1 = -(1 + o) / z; } else { B0 = s / z; B1 = 0; B2 = -s / z; } A1 = -2 * o / z; A2 = (1 - s) / z; } const v = x[i], y = B0 * v + B1 * a + B2 * b - A1 * c - A2 * d; b = a; a = v; d = c; c = y; x[i] = y; } return x; };
+  /* fondo de ruido suave en cada oído; e(u): forma en el tiempo */
+  const aire = (o, r, a, e, fs) => { for (const x of o) { const z = noise(x.length, r.i(1, 1e6)); for (const f of fs) fil(z, ...f); for (let i = 0; i < x.length; i++) x[i] += z[i] * a * e(i / x.length); } };
+  /* granitos: cada uno es una vibración muy corta en un sitio distinto entre los dos oídos */
+  const granos = (o, r, n, e, f0, f1, d0, d1, a) => { const N = o[0].length; for (let k = 0; k < n; k++) { let u, g = 0; do { u = r.n(); } while (r.n() > e(u) && g++ < 40); const s = u * N * .97 | 0, f = f0 * Math.pow(f1 / f0, r.n()), d = r.r(d0, d1) * SR, w = TAU * f / SR, m = a * Math.pow(r.n(), 2.6) * (.3 + .7 * e(u)), p = r.n(), L = Math.sqrt(1 - p) * m, R = Math.sqrt(p) * m, M = Math.min(N - s, d * 6 | 0), at = Math.max(6, d * .25), ph = r.r(TAU); for (let i = 0; i < M; i++) { const v = Math.sin(w * i + ph) * Math.exp(-i / d) * Math.min(1, i / at); o[0][s + i] += v * L; o[1][s + i] += v * R; } } };
+  /* burbuja: un tono que sube mientras se apaga */
+  const burb = (o, r, t, f, d, a, up = .9) => { const s = t * SR | 0, p = r.n(), N = o[0].length, M = Math.min(N - s, d * 5 * SR | 0); let ph = 0; for (let i = 0; i < M; i++) { const q = i / SR; ph += TAU * f * (1 + up * q / d * .5) / SR; const v = Math.sin(ph) * Math.exp(-q / d) * Math.min(1, q / .004) * a; o[0][s + i] += v * Math.sqrt(1 - p); o[1][s + i] += v * Math.sqrt(p); } };
+  /* cuerpo que vibra: parciales [relación, fuerza, segundos] con un leve batido entre los dos oídos */
+  const tono = (o, f, P, at, t = 0) => { const s = t * SR | 0; P.forEach(([k, a, d], j) => o.forEach((x, c) => { const w = TAU * f * k * (1 + (c ? .0007 : -.0007) * (j + 1)) / SR; for (let i = s; i < x.length; i++) { const q = (i - s) / SR; x[i] += Math.sin(w * (i - s)) * a * Math.exp(-q / d) * (1 - Math.exp(-q / at)); } })); };
+  const fin = (o, pico, sal = .05) => { let m = 1e-6; for (const x of o) { const n = x.length, k = sal * SR; for (let i = 0; i < n; i++) { x[i] *= Math.min(1, (n - i) / k, i / 24); m = Math.max(m, Math.abs(x[i])); } } for (const x of o) for (let i = 0; i < x.length; i++) x[i] = Math.tanh(x[i] / m * 1.25) / .848 * pico; return o; };
+  const nivel = (o, rms) => { let s = 0; for (const x of o) for (const v of x) s += v * v; const k = rms / Math.sqrt(s / o[0].length / 2 + 1e-12); for (const x of o) for (let i = 0; i < x.length; i++) x[i] = Math.tanh(x[i] * k); return o; };
+  const bom = u => Math.sin(PI * clamp(u)), cama = u => Math.sqrt(Math.max(0, .5 - .5 * Math.cos(TAU * u)));
+  return {
+    /* el cuchillo entra en la arena: crujido fino y continuo, y se posa en la tabla */
+    arena(v) { const r = new RNG(300 + v), o = st(1.05), e = u => Math.pow(bom(Math.pow(clamp(u / .86), .75)), .8); aire(o, r, .55, e, [['h', 260], ['l', u => 1300 + 900 * bom(u), .6], ['l', 3200]]); granos(o, r, 1500, e, 650, 3600, .0012, .0045, .50); granos(o, r, 160, e, 280, 700, .004, .010, .5); tono(o, 118, [[1, .30, .05], [1.9, .10, .03]], .006, .80); return fin(o, .80, .08); },
+    /* la arena se desmorona: golpecitos blandos y un siseo que se va */
+    derrumbe(v) { const r = new RNG(310 + v), o = st(2.3), e = u => Math.min(1, u * 9) * Math.pow(1 - clamp(u), 1.5); aire(o, r, .5, e, [['h', 200], ['l', u => 2000 - 1100 * u]]); granos(o, r, 1900, e, 500, 3000, .0014, .005, .45); granos(o, r, 110, e, 130, 330, .012, .028, .75); return fin(o, .80, .3); },
+    /* bloque que pasa despacio por la reja (cama: se encadena sin costuras) */
+    roce(v) { const r = new RNG(320 + v), o = st(1.4); aire(o, r, .8, u => cama(u) * (.8 + .2 * Math.sin(u * 40 + v)), [['h', 220], ['l', 1500], ['l', 2600]]); granos(o, r, 700, cama, 500, 2300, .002, .006, .5); return nivel(o, .085); },
+    /* guillotina: «shhk» blandito */
+    rebana(v) { const r = new RNG(330 + v), o = st(.42), e = u => clamp(u / .16) * Math.pow(1 - u, 2.4); aire(o, r, .9, e, [['h', 420], ['l', u => 3400 - 2300 * u, .8], ['l', 4200]]); granos(o, r, 160, e, 900, 3000, .0015, .004, .5); tono(o, 176 + v * 9, [[1, .34, .045], [2.4, .12, .025]], .004, .07); return fin(o, .72); },
+    /* cubitos de piedra que se tocan: canica sobre madera */
+    piedra(v) { const r = new RNG(340 + v), o = st(.26), f = [420, 505, 468, 610, 560, 385][v % 6]; tono(o, f, [[1, .62, .034], [2.32, .30, .020], [3.9, .10, .010]], .0016); aire(o, r, .10, u => Math.exp(-u * 40), [['l', 2600]]); return fin(o, .70); },
+    /* aro de metal: cuenco golpeado con un mazo de fieltro */
+    metal(v) { const r = new RNG(350 + v), o = st(3.2), f = 392; tono(o, f, [[1, .62, 1.05], [2.003, .20, .75], [2.76, .24, .55], [5.4, .05, .16]], .005); tono(o, 98, [[1, .30, .10]], .006); aire(o, r, .05, u => Math.exp(-u * 60), [['l', 1800]]); return fin(o, .78, .6); },
+    /* metal ya blando: golpe acolchado con un resto de brillo */
+    goma(v) { const r = new RNG(360 + v), o = st(1.1); tono(o, 104, [[1, .8, .12], [2.1, .24, .07]], .007); tono(o, 392, [[1, .13, .30], [2.76, .04, .14]], .012); aire(o, r, .14, u => Math.exp(-u * 26), [['l', 900]]); return fin(o, .78, .2); },
+    /* cae algo espeso: masa húmeda y burbujas lentas */
+    gel(v) { const r = new RNG(370 + v), o = st(1.3); let t = .01; tono(o, 86, [[1, .75, .11], [1.9, .2, .06]], .010); aire(o, r, .55, u => clamp(u / .04) * Math.exp(-u * 9), [['l', u => 1500 * Math.exp(-u * 4) + 260, 1.1]]); for (let i = 0; i < 9; i++) { t += r.r(.02, .13); burb(o, r, t, r.r(170, 430), r.r(.018, .045), .34 * (1 - i / 12), 1.4); } return fin(o, .78, .2); },
+    /* pintura que gira (cama) */
+    remueve(v) { const r = new RNG(380 + v), o = st(1.6); aire(o, r, 1, u => cama(u) * (.75 + .25 * Math.sin(u * TAU * 2 + v * 2)), [['h', 90], ['l', u => 620 + 260 * Math.sin(u * TAU + v), 1.2], ['l', 1500]]); for (let i = 0; i < 9; i++) { const t = r.r(.15, 1.3); burb(o, r, t, r.r(190, 520), r.r(.014, .035), .16 * cama(t / 1.6), 1.2); } return nivel(o, .095); },
+    glop(v) { const r = new RNG(390 + v), o = st(.5); burb(o, r, .01, 150 + v * 34, .060, .6, 1.8); burb(o, r, .06 + .02 * v, 260 + v * 40, .032, .30, 1.6); aire(o, r, .22, u => bom(u) * (1 - u), [['l', 700]]); return fin(o, .66, .15); },
+    /* agua a presión oída desde dentro de unos cascos: caudal parejo, sin chillido (cama) */
+    chorro(v) { const r = new RNG(400 + v), o = st(1.6); aire(o, r, 1, cama, [['h', 240], ['l', 2300, .6], ['l', 4600]]); aire(o, r, .8, cama, [['b', 520, .8]]); for (let i = 0; i < 46; i++) { const t = r.r(.05, 1.5); burb(o, r, t, r.r(480, 1500), r.r(.004, .013), .13 * cama(t / 1.6), .8); } return nivel(o, .115); },
+    /* seda: roce ligerísimo en oleadas */
+    seda(v) { const r = new RNG(410 + v), o = st(1.5), a = r.r(6), e = u => Math.pow(bom(Math.pow(u, .7)), 1.4) * (.55 + .45 * Math.sin(u * 17 + a) * Math.sin(u * 7 + a * 2)); aire(o, r, .8, e, [['h', 700], ['l', u => 2100 + 1500 * bom(u), .6], ['l', 4600]]); aire(o, r, .7, u => bom(u) ** 2, [['l', 340]]); granos(o, r, 260, e, 1200, 3600, .001, .003, .22); return fin(o, .62, .3); },
+    posa(v) { const r = new RNG(420 + v), o = st(.9); aire(o, r, 1, u => clamp(u / .10) * Math.exp(-u * 7), [['l', u => 900 * Math.exp(-u * 3) + 180]]); return fin(o, .60, .2); },
+    /* gota de cristal afinada: la nota de las cuentas */
+    perla() { const r = new RNG(430), o = st(2.6); tono(o, 392, [[1, .75, .62], [2.0, .13, .34], [3.01, .10, .16], [5.2, .03, .05]], .0028); aire(o, r, .03, u => Math.exp(-u * 90), [['l', 2400]]); return fin(o, .72, .5); },
+    aire(v) { const r = new RNG(440 + v), o = st(.5); aire(o, r, 1, u => bom(Math.pow(u, .8)) ** 2, [['b', u => 380 + 620 * bom(u), .9], ['l', 2200]]); return fin(o, .55, .12); },
+    cuenco() { const o = st(4.6); tono(o, 196, [[1, .7, 1.7], [2.72, .26, 1.0], [5.1, .07, .4]], .012); tono(o, 98, [[1, .32, .5]], .014); return fin(o, .80, 1.2); },
+  };
+})();
+Object.assign(FXS, ASMR);
+const FXN = { punch: 3, clang: 3, zap: 2, blast: 2, shatter: 3, pop: 4, bloop: 3, tick: 3, arena: 5, derrumbe: 2, roce: 3, rebana: 4, piedra: 6, metal: 1, goma: 2, gel: 3, remueve: 3, glop: 4, chorro: 3, seda: 4, posa: 2, aire: 3 };
 
 /* ---------- partitura ---------- */
 const HARM = {
@@ -107,6 +149,7 @@ class Score {
   /* grado i de la escala, subiendo */
   step(i, v = .7, pan = 0) { return this.out(this.deg(i) + 12, v, pan); }
   fx(n, v = .6, pan = 0, r = 1) {
+    if (ASMR[n]) { const u = this.ra || (this.ra = {}); if (this.t - (u[n] ?? -9) < (n === 'piedra' ? .035 : .06)) return; u[n] = this.t; return this.sink({ t: this.t, k: 'f', n, v, p: clamp(pan, -1, 1) * .6, r, i: mod(Math.floor(this.t * 977), FXN[n] || 1) }); }
     const f = { n, v, p: pan, r }; if (n === 'boom' || n === 'snap') return this.emite(f, .8);
     if (n === 'riser' || n === 'whoosh') { if (this.t - this.lgT > 1) { this.lgT = this.t; this.emite(f, .6); } return; }
     if (!this.qf || (n === 'shatter') > (this.qf.n === 'shatter') || (n === this.qf.n && v > this.qf.v)) this.qf = f;
@@ -115,8 +158,8 @@ class Score {
   pad(l) { this.suelta(); if (this.noPad || this.song) return; const i = Math.floor(this.t / this.bar); if (i !== this.ci || Math.abs(l - this.lvl) > .06 || this.t - this.padT > 1) { this.ci = i; this.lvl = l; this.padT = this.t; this.sink({ t: this.t, k: 'p', l, c: this.chord().map(x => x + this.root + 12) }); } }
   finale(v = 1) {
     if (this.fT === this.t) return; this.fT = this.t; this.q = this.qf = null; this.finT = this.t + .5;    // un solo acorde aunque se pida dos veces a la vez
-    const s = this.song, mn = s ? (s.r === undefined ? 0 : s.m) : this.sc[1] === 3, c = s ? [0, mn ? 3 : 4, 7, 12] : this.ch[0], r = s ? 36 + mod((s.r ?? s[s.length - 1]) + this.pitch0, 12) : this.root; this.fx('boom', v, 0, 1); if (!this.noPad) this.sink({ t: this.t, k: 'p', l: 0, c: c.map(x => x + r + 12) });
-    [0, 7, 12, 16 - (mn ? 1 : 0), 24].forEach((x, i) => this.sink({ t: this.t + i * .06, c: i, k: 'n', m: r + 12 + x, v: .62 * v, p: (i % 2 ? .4 : -.4), ins: this.ins }));
+    const s = this.song, mn = s ? (s.r === undefined ? 0 : s.m) : this.sc[1] === 3, c = s ? [0, mn ? 3 : 4, 7, 12] : this.ch[0], r = s ? 36 + mod((s.r ?? s[s.length - 1]) + this.pitch0, 12) : this.root; this.fx(this.suave ? 'cuenco' : 'boom', v, 0, 1); if (!this.noPad) this.sink({ t: this.t, k: 'p', l: 0, c: c.map(x => x + r + 12) });
+    [0, 7, 12, 16 - (mn ? 1 : 0), 24].forEach((x, i) => this.sink({ t: this.t + i * .06, c: i, k: 'n', m: r + 12 + x, v: (this.suave ? .34 : .62) * v, p: (i % 2 ? .4 : -.4), ins: this.ins }));
   }
 }
 
@@ -141,7 +184,7 @@ class Player {
   static buf(key, make) { const m = Player._b || (Player._b = new Map()); let b = m.get(key); if (!b) { const q = make(), d = Array.isArray(q) ? q : [q]; b = new AudioBuffer({ length: d[0].length, sampleRate: SR, numberOfChannels: d.length }); d.forEach((x, i) => b.copyToChannel(x, i)); m.set(key, b); } return b; }
   static note(ins, m) { let i = 0; for (let k = 0; k < BASES.length; k++) if (Math.abs(BASES[k] - m) < Math.abs(BASES[i] - m)) i = k; return [Player.buf('n' + ins + '_' + i, () => synth(INSTR[ins], BASES[i])), Math.pow(2, (m - BASES[i]) / 12)]; }
   /* prepara todos los sonidos en otro hilo (js/warm.js); si no se puede, se calculan al usarlos */
-  static warm(order) { try { const w = new Worker('js/warm.js?v=12'); w.onmessage = ({ data: [k, a, b, r] }) => { if (k === 'fin') w.terminate(); else if (k === 'ir') Player.ir(r, [a, b]); else Player.buf(k, () => b ? [a, b] : a); }; w.onerror = () => w.terminate(); w.postMessage(order); } catch (e) { } }
+  static warm(order) { try { const w = new Worker('js/warm.js?v=13'); w.onmessage = ({ data: [k, a, b, r] }) => { if (k === 'fin') w.terminate(); else if (k === 'ir') Player.ir(r, [a, b]); else Player.buf(k, () => b ? [a, b] : a); }; w.onerror = () => w.terminate(); w.postMessage(order); } catch (e) { } }
   play(b, when, rate, vol, pan) {
     const c = this.ctx, s = c.createBufferSource(), g = c.createGain(); s.buffer = b; s.playbackRate.value = rate; g.gain.value = vol; s.connect(g);
     if (pan && c.createStereoPanner) { const p = c.createStereoPanner(); p.pan.value = pan; g.connect(p); p.connect(this.bus); } else g.connect(this.bus);

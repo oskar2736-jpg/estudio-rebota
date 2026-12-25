@@ -2,14 +2,14 @@
    La frase sale de la semilla, así una misma animación lleva siempre la misma; cfg.fr la cambia por la siguiente. */
 'use strict';
 const TEXTS = {
-  mezcla: ['Guess the final color 🎨', 'What color will it be? 👇', 'Wait for the final color 👀', 'Mixing colors until it is perfect 😌'],
-  corte: ['1 cut. Then 3. Then… 🔪', 'The last cut is the best 😌', 'Wait until it falls apart 🤤', 'So satisfying to slice 🔪'],
+  mezcla: ['Guess the final color 🎨', 'What color will it make? 👇', 'Wait for the final color 👀', 'Mixing paint until it is perfect 😌'],
+  corte: ['The sound of this sand 🤤', 'Wait until it falls apart 😌', 'How many cuts can it take? 🔪', 'Kinetic sand ASMR 🎧'],
   limpia: ['Wait for the last spot 😌', 'What is under all that dirt? 👀', 'Watch it get 100% clean 🧼', 'That one stubborn spot… 😳'],
-  cuentas: ['Wait until they all line up 🤯', '1000 beads. One perfect moment ✨', 'Out of sync… until the end 👀', 'Do not blink at the end 😌'],
-  rejilla: ['It always comes back together 😌', 'Thinner every time 🔪', 'How thin can it get? 👀', 'Wait for the perfect fit 🤤'],
-  encaja: ['Wait for the last piece 😌', 'Every piece fits perfectly 🧩', 'That last piece though 🤤', 'Your brain needs this 🧠'],
-  seda: ['Guess the shape under the silk 👇', 'What is hiding here? 👀', 'Wait for the last shape 😌', 'So smooth 🤤'],
-  nuncatoca: ['It never touches the rings 😳', 'Perfect timing, every time 😌', 'One more ring each round 👀', 'Will it ever touch? 👇'],
+  cuentas: ['Wait until they all land together 🤯', 'One perfect moment at the end ✨', 'Out of sync… until the end 👀', 'Do not blink at the end 😌'],
+  rejilla: ['Smaller every time 🤤', 'How small can it get? 👀', 'Wait for the last block 😌', 'Listen to those cubes 🎧'],
+  suave: ['Which softness is your favorite? 👇', '0% to 100% soft 🤤', 'Wait for 100% soft 😳', '100% is so satisfying 😌'],
+  seda: ['What will be under the silk? 👀', 'How does it change shape? 🤯', 'Wait for the last shape 😌', 'So smooth 🤤'],
+  nuncatoca: ['It never touches 😳', 'Perfect timing, every time 😌', 'Will it ever touch? 👇', 'So close every time 👀'],
   gympress: ['Wait for the drop 🔥', 'Every kick makes more 💥', 'One more rep 💪', 'Sound on for this one 🔊'],
   gymside: ['Perfectly on beat 😮‍💨', 'Left. Right. DROP. 🔥', 'It never misses the beat 🔊', 'Keep moving 🏃'],
   gymclap: ['Every clap doubles them 👏', 'Wait for the drop 🔥', 'Clap. Clap. Chaos 🤯', 'Sound on 🔊'],

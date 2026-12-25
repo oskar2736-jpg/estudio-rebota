@@ -82,7 +82,7 @@ const FS_TEXT = GL_HEAD + `in vec2 u; uniform sampler2D T; out vec4 o; void main
 const VS_LET = GL_HEAD + `layout(location=0) in vec2 q; layout(location=1) in vec2 e; uniform vec4 V; uniform vec2 R; out vec2 u;
 void main(){ vec2 w=q-V.xy; w=vec2(w.x*R.x-w.y*R.y,w.x*R.y+w.y*R.x); gl_Position=vec4(w*V.zw,0.,1.); u=e; }`;
 const FS_LET = GL_HEAD + `in vec2 u; uniform sampler2D T; uniform vec4 C; out vec4 o; void main(){ vec4 c=texture(T,u); if(c.a<.01) discard; o=vec4(C.rgb*c.r*C.a,c.a*C.a); }`;
-const LETRAS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.-+!?xs' ", LC = 144, LF = 88, LK = 8, LFONT = '700 ' + LF + 'px Unbounded,Figtree,sans-serif';
+const LETRAS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.-+!?xs' %=/", LC = 144, LF = 88, LK = 8, LFONT = '700 ' + LF + 'px Unbounded,Figtree,sans-serif';
 let ABC = null;                                            // se rehace una vez si la fuente llega más tarde
 function abecedario() {
   const ok = !!window.letrasOk; if (ABC && ABC.ok === ok) return ABC; const c = document.createElement('canvas'), x = c.getContext('2d'), f = Math.ceil(LETRAS.length / LK), an = {}; c.width = LC * LK; c.height = LC * f; x.font = LFONT; x.textAlign = 'center'; x.textBaseline = 'alphabetic'; x.lineJoin = 'round'; x.lineWidth = 17; x.strokeStyle = '#000'; x.fillStyle = '#fff'; const m = x.measureText('H'), alto = m.actualBoundingBoxAscent || LF * .7;
@@ -170,7 +170,7 @@ class Gfx {
 
   /* ---- fotograma ---- */
   begin(look, alpha = 1) {
-    const gl = this.gl; this.look = look; this.a = alpha; this.ni = this.nv = this.nx = 0; this.mode = 0; this.flashA = 0; this.out = 0; this.lat = 0; this.vig = look.dark ? .24 : .08; this.bloom = look.bloom;
+    const gl = this.gl; this.look = look; this.lleno = false; this.a = alpha; this.ni = this.nv = this.nx = 0; this.mode = 0; this.flashA = 0; this.out = 0; this.lat = 0; this.vig = look.dark ? .24 : .08; this.bloom = look.bloom;
     this.cam(0, 0, 1, 0, true); gl.disable(gl.DEPTH_TEST); this.bind('main'); gl.disable(gl.BLEND);
     const p = this.P.bg; gl.useProgram(p.p); gl.uniform3fv(p.A, look.bg0); gl.uniform3fv(p.B, look.bg1); gl.uniform1f(p.asp, this.h / this.w); this.full(); gl.enable(gl.BLEND);
   }
@@ -289,7 +289,7 @@ class Gfx {
     }
     const p = this.P.end; gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, this.w, this.h); gl.useProgram(p.p);
     gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, this.bl[0].t); gl.uniform1i(p.B, 1); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, src.t); gl.uniform1i(p.T, 0);
-    gl.uniform4f(p.P, on ? this.bloom * .5 : 0, this.vig, this.flashA, this.out); gl.uniform3fv(p.A, this.look.bg0); gl.uniform3fv(p.C, this.look.bg1); gl.uniform1f(p.asp, this.h / this.w); gl.uniform1f(p.lat, this.lat); gl.uniform3fv(p.F, this.flashC || [1, 1, 1]); if (this.tc) gl.uniform3f(p.Z, this.tc.bajo - H / 2, this.ft || 46, this.vh); else gl.uniform3f(p.Z, 0, 0, 0); gl.uniform1f(p.seed, (this.frame++ % 64) / 64); this.full(); if (this.tc) this.frase(); this.cur = null;
+    gl.uniform4f(p.P, on ? this.bloom * .5 : 0, this.vig, this.flashA, this.out); gl.uniform3fv(p.A, this.look.bg0); gl.uniform3fv(p.C, this.look.bg1); gl.uniform1f(p.asp, this.h / this.w); gl.uniform1f(p.lat, this.lat); gl.uniform3fv(p.F, this.flashC || [1, 1, 1]); if (this.tc && !this.lleno) gl.uniform3f(p.Z, this.tc.bajo - H / 2, this.ft || 46, this.vh); else gl.uniform3f(p.Z, 0, 0, 0); gl.uniform1f(p.seed, (this.frame++ % 64) / 64); this.full(); if (this.tc) this.frase(); this.cur = null;
   }
   /* frase fija sobre la imagen final: c es el lienzo de lienzoFrase() o null */
   text(c) { this.tc = c; if (this.tt) { this.gl.deleteTexture(this.tt); this.tt = null; } }
