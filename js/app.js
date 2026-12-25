@@ -170,8 +170,13 @@ let toT = 0; function toast(t, b, f) { const o = $('#toast'), [s, k] = o.childre
 /* con el vídeo hecho se abre una ventana: compartir exige un toque reciente, y crear el vídeo tarda más de lo que el navegador lo recuerda */
 let listo = null, listoUrl = '';
 const GUIA = 'Elige Instagram o TikTok en el menú que se abre. Si no aparecen, elige Guardar vídeo.';      // qué apps salen lo decide el móvil
+/* en el ordenador el menú de compartir del sistema no conoce Instagram ni TikTok: en su lugar, un botón por red que descarga el vídeo, copia la descripción y abre su página de subida */
+const TEL = /iPhone|iPad|iPod|Android/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1), PC = !TEL;
+const RED = { Instagram: ['https://www.instagram.com/', 'En Instagram, pulsa Crear (+), arrastra ahí el vídeo desde Descargas y pega la descripción'], TikTok: ['https://www.tiktok.com/tiktokstudio/upload', 'En TikTok, arrastra el vídeo desde Descargas y pega la descripción'] }; let bajado = null;
+if (PC) { $('#listo').classList.add('pc'); $('#lAbreT').textContent = 'Descarga el vídeo, copia la descripción y abre la web para subirlo:'; $('#lDescT').textContent = 'se copia sola al elegir la red'; for (const a of document.querySelectorAll('#lAbre a')) { a.href = RED[a.dataset.red][0]; a.target = '_blank'; a.rel = 'noopener'; } }
+const descarga = () => { const a = el('a', { href: listoUrl, download: listo.name }); $('#listo').append(a); a.click(); a.remove(); bajado = listo; };
 /* ninguna de las dos apps deja que una web rellene su descripción: se copia sola en el mismo toque de compartir y allí sólo hay que pegarla */
-let otraD = 0, descDe = null; const PEGA = 'Descripción copiada: en la app, mantén pulsado el hueco del texto y elige Pegar.';
+let otraD = 0, descDe = null; const PEGA = PC ? 'Descripción copiada. Pégala donde quieras.' : 'Descripción copiada: en la app, mantén pulsado el hueco del texto y elige Pegar.';
 const ponDesc = () => { $('#lTexto').value = descripcion(serie ? { ...run, id: serie.l[0].id, sc: null } : run, otraD, cfg.fr); };
 async function copiaDesc() {
   const t = $('#lTexto'); if ($('#lDesc').hidden || !t.value.trim()) return false; try { await navigator.clipboard.writeText(t.value); return true; } catch (e) { }
@@ -182,7 +187,7 @@ function bajar(name, blob, msg) {
   const video = blob.type.startsWith('video/'), file = new File([blob], name, { type: blob.type.split(';')[0] }); let puede = false; try { puede = video && !!navigator.canShare && navigator.canShare({ files: [file] }); } catch (e) { }
   if (listoUrl) URL.revokeObjectURL(listoUrl); listoUrl = URL.createObjectURL(blob); listo = file; const v = $('#lV'); v.hidden = !video; if (video) v.src = listoUrl;
   $('#lDesc').hidden = !video; if (video && run && descDe !== blob) { descDe = blob; otraD = 0; ponDesc(); }      // si ya la había retocado para este vídeo, se queda
-  $('#lAbre').hidden = !(puede && /iPhone|iPad|iPod|Android/.test(navigator.userAgent)); $('#lComp').hidden = !puede; $('#listoT').textContent = video ? 'Vídeo listo' : 'Vídeos listos'; $('#lNota').textContent = [msg, puede ? GUIA : video ? 'Este navegador no puede compartir vídeos directamente. Guárdalo y súbelo desde la app.' : 'Se guardan juntos en un .zip.'].filter(Boolean).join(' ');
+  if (PC) puede = false; $('#lAbre').hidden = PC ? !video : !puede; $('#lComp').hidden = !puede; $('#listoT').textContent = video ? 'Vídeo listo' : 'Vídeos listos'; $('#lNota').textContent = [msg, puede ? GUIA : video && PC ? '' : video ? 'Este navegador no puede compartir vídeos directamente. Guárdalo y súbelo desde la app.' : 'Se guardan juntos en un .zip.'].filter(Boolean).join(' ');
   if (run && !ended && !paused) pausar(true); if (!$('#listo').open) $('#listo').showModal(); cta();
 }
 $('#lComp').onclick = async () => {
@@ -192,8 +197,13 @@ $('#lComp').onclick = async () => {
   catch (e) { $('#lNota').textContent = e && e.name === 'AbortError' ? GUIA : 'El móvil no ha dejado compartir este vídeo. Guárdalo y súbelo desde la app.'; }
   finally { b.disabled = false; $('#lNota').scrollIntoView({ block: 'nearest' }); }
 };
-for (const a of document.querySelectorAll('#lAbre a')) a.addEventListener('click', () => { copiaDesc(); });
-$('#lBaja').onclick = async () => { const cop = copiaDesc(), a = el('a', { href: listoUrl, download: listo.name }); $('#listo').append(a); a.click(); a.remove(); $('#lNota').textContent = 'Descarga iniciada. Búscalo en Descargas o en Archivos.' + (await cop ? ' La descripción ya está copiada, lista para pegar.' : ''); };
+for (const a of document.querySelectorAll('#lAbre a')) a.addEventListener('click', async () => {
+  if (TEL) return void copiaDesc(); $('#lV').pause();
+  const t = $('#lTexto'); let ok = false; try { t.focus(); t.select(); ok = document.execCommand('copy'); } catch (e) { } const cop = ok || copiaDesc();      // copiar al momento: la pestaña nueva se lleva el foco
+  if (bajado !== listo) descarga(); const tecla = /Mac/.test(navigator.userAgent) ? 'Cmd + V' : 'Ctrl + V';
+  $('#lNota').textContent = RED[a.dataset.red][1] + (await cop ? ' con ' + tecla + '.' : '. El navegador no ha dejado copiarla: usa el botón Copiar.'); $('#lNota').scrollIntoView({ block: 'nearest' });
+});
+$('#lBaja').onclick = async () => { const cop = copiaDesc(); descarga(); $('#lNota').textContent = 'Descarga iniciada. Búscalo en Descargas o en Archivos.' + (await cop ? ' La descripción ya está copiada, lista para pegar.' : ''); };
 $('#lX').onclick = () => $('#listo').close(); $('#listo').addEventListener('close', () => $('#lV').pause());
 function cta() { const s = $('#bSave span'); s.textContent = lastBlob ? 'Compartir vídeo' : cfg.many > 1 ? 'Crear ' + cfg.many + ' vídeos' : 'Crear vídeo'; $('#saveHint').textContent = (cfg.many > 1 ? cfg.many + ' animaciones distintas en un .zip, cada una en ' : '') + 'MP4 vertical de ' + cfg.res + ' × ' + cfg.res * 16 / 9 + ' a ' + cfg.fps + ' fps, con sonido.'; }
 function progreso(p, t) { $('#prog').hidden = p === null; if (p === null) return; $('#dial').style.setProperty('--p', p * 100); $('#dial').textContent = Math.round(p * 100) + '%'; if (t) $('#progT').textContent = t; }
