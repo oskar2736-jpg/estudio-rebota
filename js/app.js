@@ -202,7 +202,7 @@ const conExt = () => PC && !!document.documentElement.dataset.subidor;
 /* varias redes a la vez: hace falta la extensión 1.1 o posterior; con YouTube, la 1.2 */
 const extDesde = n => { const [a, b] = (document.documentElement.dataset.subidor || '0.0').split('.').map(Number); return a > 1 || a === 1 && b >= n; };
 const porExt = (red, mas) => new Promise(res => { const id = Math.random(), fin = ok => { removeEventListener('message', f); clearTimeout(t); res(ok); }, f = e => { if (e.source === window && e.data && e.data.rebota === 'subida' && e.data.id === id) fin(e.data.ok); }, t = setTimeout(() => fin(false), 60000); addEventListener('message', f); postMessage({ rebota: 'subir', id, red, nombre: listo.name, video: listo, texto: $('#lTexto').value, ...mas }, location.origin); });
-const pideExt = (son, v) => { const n = $('#lNota'), d = document.createElement('a'); d.href = 'extension/rebota-1.3.0.zip'; d.textContent = 'Descárgala aquí'; n.textContent = 'Para ' + son + ' necesitas la extensión de Chrome ' + v + ' o posterior. '; n.append(d, ', instálala y recarga esta página.'); n.scrollIntoView({ block: 'nearest' }); };
+const pideExt = (son, v) => { const n = $('#lNota'), d = document.createElement('a'); d.href = 'extension/rebota-1.3.1.zip'; d.textContent = 'Descárgala aquí'; n.textContent = 'Para ' + son + ' necesitas la extensión de Chrome ' + v + ' o posterior. '; n.append(d, ', instálala y recarga esta página.'); n.scrollIntoView({ block: 'nearest' }); };
 let yaTres = false;
 for (const a of document.querySelectorAll('#lAbre .btn')) a.addEventListener('click', async ev => {
   const cual = a.dataset.red, dos = cual === 'Ambos' || cual === 'Tres', son = { Ambos: 'Instagram y TikTok', Tres: 'Instagram, TikTok y YouTube' }[cual] || cual;

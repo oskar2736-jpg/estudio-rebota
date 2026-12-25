@@ -45,8 +45,8 @@ async function escribe(caja, texto) {
 /* cartel pequeño que cuenta lo que pasa y da una salida si algo falla */
 function cartel(video, texto) {
   const c = document.createElement('div'); c.style.cssText = 'position:fixed;left:16px;bottom:16px;z-index:2147483647'; const s = c.attachShadow({ mode: 'closed' });
-  s.innerHTML = '<style>div{width:290px;box-sizing:border-box;padding:16px;border-radius:18px;background:#17161b;color:#f5f3f7;font:15px/1.4 system-ui,sans-serif;box-shadow:0 10px 40px rgb(0 0 0/.45)}b{display:block;margin-bottom:4px}p{margin:0}nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}button{font:600 14px system-ui,sans-serif;padding:9px 13px;border:0;border-radius:11px;background:#2c2a33;color:#f5f3f7;cursor:pointer}</style><div role="status"><b>Rebota</b><p></p><nav id="q" hidden><button style="background:#ffbf4d;color:#120d0a"></button></nav><nav id="n"><button>Guardar vídeo</button><button>Copiar texto</button><button>Copiar informe</button><button>Cerrar</button></nav></div>';
-  const [g, t, inf, x] = s.querySelectorAll('#n button'), p = s.querySelector('p'), nav = s.querySelector('#n'), preg = s.querySelector('#q'); preg.style.display = 'none';
+  s.innerHTML = '<style>div{width:290px;box-sizing:border-box;padding:16px;border-radius:18px;background:#17161b;color:#f5f3f7;font:15px/1.4 system-ui,sans-serif;box-shadow:0 10px 40px rgb(0 0 0/.45)}b{display:block;margin-bottom:4px}p{margin:0}nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}button{font:600 14px system-ui,sans-serif;padding:9px 13px;border:0;border-radius:11px;background:#2c2a33;color:#f5f3f7;cursor:pointer}</style><div role="status"><b>Rebota</b><p></p><nav><button>Guardar vídeo</button><button>Copiar texto</button><button>Copiar informe</button><button>Cerrar</button></nav></div>';
+  const [g, t, inf, x] = s.querySelectorAll('button'), p = s.querySelector('p'), nav = s.querySelector('nav');
   g.onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(video); a.download = video.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60e3); };
   t.onclick = async () => { try { await navigator.clipboard.writeText(texto); t.textContent = 'Copiado'; } catch (e) { t.textContent = 'No se ha podido'; } };
   const t0 = Date.now(), log = []; let ult = '';
@@ -55,8 +55,6 @@ function cartel(video, texto) {
   x.onclick = () => c.remove(); document.documentElement.append(c); nav.hidden = true; nav.style.display = 'none';
   const di = (m, fin) => { nota(m); p.textContent = m; nav.style.display = fin ? 'flex' : 'none'; c.dataset.paso = m; };
   di.nota = nota;
-  /* pregunta con un solo botón: espera a que la persona lo pulse */
-  di.pide = (m, b) => new Promise(ok => { di(m); const k = preg.querySelector('button'); k.textContent = b; preg.style.display = 'flex'; k.onclick = () => { preg.style.display = 'none'; ok(true); }; });
   return di;
 }
 

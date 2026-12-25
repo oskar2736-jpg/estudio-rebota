@@ -20,11 +20,8 @@
   if (!b) { if (!enSitio() && /\/latest\//.test(location.pathname)) await vuelve(); di('Para programar en Instagram hace falta Meta Business Suite. Inicia sesión y conecta tu Instagram (cuenta de creador o empresa), y sigo yo.', true); di.nota(veo()); b = await hasta(async () => { quita(); if (!enSitio() && /\/latest\/(home|content_calendar|posts)/.test(location.pathname)) await vuelve(); return anade(); }, 15 * 60e3, 1000); }
   if (!b) { await apunta('no'); return di('No encuentro el botón Añadir vídeo.' + veo(), true); }
 
-  /* dónde se publica: la primera vez lo confirma la persona, y mientras Meta enseñe lo mismo no se vuelve a preguntar */
-  const destino = () => { const t = [...document.querySelectorAll('span,div,label,h2,h3,[role=heading]')].find(x => !x.childElementCount && /^(publicar en|post to)\s*\*?$/i.test(x.textContent.trim()) && visible(x)); let z = t; for (let k = 0; k < 6 && z; k++) { const s = z.textContent.replace(t.textContent, '').replace(/\s+/g, ' ').trim(); if (s) return s.slice(0, 160); z = z.parentElement; } return ''; };
-  await espera(1200); const memo = (await chrome.storage.local.get('destino')).destino || null; let donde = destino(), sabido = !!donde && !!memo && memo.donde === donde; di.nota('publicar en: ' + donde);
-  const pregunta = async () => { await di.pide('En «Publicar en», deja marcado sólo tu Instagram y pulsa Seguir. Si dejas también Facebook, saldrá en los dos.' + (sabido ? '' : ' Sólo te lo pregunto esta vez.'), 'Seguir'); donde = destino(); };
-  if (!sabido) await pregunta();
+  /* se publica donde Meta tenga marcado en «Publicar en»: el dueño no quiere que se le pregunte. Queda apuntado en el informe */
+  await espera(1200); { const t = [...document.querySelectorAll('span,div,label,h2,h3,[role=heading]')].find(x => !x.childElementCount && /^(publicar en|post to)\s*\*?$/i.test(x.textContent.trim()) && visible(x)); let z = t, l = ''; for (let k = 0; k < 6 && z && !l; k++) { l = z.textContent.replace(t.textContent, '').replace(/\s+/g, ' ').trim(); z = z.parentElement; } di.nota('publicar en: ' + l.slice(0, 160)); }
 
   /* el vídeo */
   di('Poniendo el vídeo…'); let input = null; document.dispatchEvent(new Event('rebota-elige'));
@@ -36,8 +33,10 @@
 
   /* la descripción */
   const caja = () => { const l = [...document.querySelectorAll('[contenteditable=true],textarea')].filter(visible); return l.find(x => /descri|texto|caption|write|escrib/i.test((x.getAttribute('aria-label') || '') + (x.getAttribute('aria-placeholder') || '') + (x.placeholder || ''))) || l[0]; };
-  di('Escribiendo la descripción…'); await hasta(caja, 20e3); const okD = await conTurno(async () => { for (let k = 0; k < 3; k++) { const x = caja(); if (x && await escribe(x, e.texto)) return true; await espera(400); } return false; });
-  if (!okD) { await di.pide('No he podido poner la descripción. Pégala con Ctrl + V y pulsa Seguir.', 'Seguir'); }
+  /* Meta puede retocar el texto al ponerlo (hashtags, espacios): vale si está el principio una sola vez y mide casi lo mismo */
+  const junto = t => t.replace(/[\s\u200b\ufeff]+/g, ''), quiero = junto(e.texto), puesta = () => { const x = caja(); if (!x) return false; const t = junto(x.value || x.innerText || ''), ini = quiero.slice(0, 15); return t.split(ini).length === 2 && t.length > quiero.length * .8 && t.length < quiero.length * 1.2; };
+  di('Escribiendo la descripción…'); await hasta(caja, 20e3); let okD = await conTurno(async () => { for (let k = 0; k < 3; k++) { const x = caja(); if (x && await escribe(x, e.texto) || puesta()) return true; await espera(400); } return false; });
+  if (!okD) { const x = caja(); di.nota('descripción: hay ' + (x ? junto(x.value || x.innerText || '').length : 'sin caja') + ' de ' + quiero.length); di('No he podido poner la descripción. Pégala con Ctrl + V y sigo yo.', true); okD = await hasta(puesta, 15 * 60e3, 500); if (!okD) { await apunta('no'); return; } }
 
   /* Siguiente hasta el paso de compartir. Siguiente se enciende cuando el vídeo ha terminado de subir */
   const sig = () => botones(SIG).pop(), prog = () => botones(PROG)[0]; di('Subiendo el vídeo a Meta…'); const tope = Date.now() + 12 * 60e3; let falla = 0;
@@ -74,8 +73,6 @@
   }, 8e3);
   if (temprano(c)) return mano('Falta muy poco para esa hora.');
   if (!bien()) return mano('No he podido poner el día y la hora.');
-  if (sabido && memo.filas !== dias().length) return mano('Ha cambiado dónde se publica: comprueba «Publicar en».');
-  if (donde) await chrome.storage.local.set({ destino: { donde, filas: dias().length } });
 
   /* el botón de abajo, que no es la opción de arriba */
   const final = await hasta(() => { const x = botones(PROG).filter(x => x !== opcion && !x.contains(opcion) && !opcion.contains(x) && x.getAttribute('role') !== 'radio').pop(); return x && !apagado(x) && x; }, 60e3, 300);

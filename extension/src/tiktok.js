@@ -1,4 +1,4 @@
-/* meter el vídeo → descripción. Publicar no se pulsa nunca; Programar, sólo si se ha pedido día y hora y la página enseña justo esos */
+/* meter el vídeo → descripción. Publicar no se pulsa nunca sin día y hora puestos; Programar, sólo si se ha pedido día y hora y la página enseña justo esos */
 (async () => {
   /* al programar, TikTok salta a la lista de vídeos: si esa página carga de nuevo, aquí se apunta que ha salido bien */
   const enLista = () => /\/tiktokstudio\/content/.test(location.pathname);
@@ -68,7 +68,19 @@ async function programa(di, c, okDesc, enLista) {
   if (!listo) return mano('TikTok no termina de preparar el vídeo.');
   await espera(800); if (!bien()) return mano('TikTok ha cambiado el día o la hora.');
   di('Programando para el ' + dia + '…'); await apuntaPulsado(); const b = boton(); b.scrollIntoView({ block: 'center' }); await espera(200); b.click();
-  /* si pregunta algo más, sólo se acepta si el botón dice programar: nunca «publicar ahora» */
-  const r = await hasta(() => { if (enLista() || fuera()) return true; for (const d of [...document.querySelectorAll('[role=dialog],[class*=odal]')].filter(visible)) { const s = conTexto(/^(programar|schedule)( de todos modos| de todas formas| igualmente| anyway)?$/i, d); if (s && s !== boton()) { s.click(); break; } } return false; }, 25e3, 500);
+  /* si TikTok aún está revisando el vídeo pregunta «¿Seguir?» con «Publicar ahora». Se cancela y se espera a que acabe, dos veces;
+     si sigue preguntando se acepta, porque el dueño lo ha pedido, pero sólo ese aviso y sólo si el día y la hora siguen puestos */
+  let veces = 0, otra = 0, limite = Date.now() + 25e3;
+  let r = await hasta(() => {
+    if (enLista() || fuera()) return true; if (Date.now() > limite) return 'nada';
+    if (otra) { if (Date.now() < otra) return false; otra = 0; const p = boton(); if (!bien() || !p || !PROG.test(p.textContent.trim())) return true; di('Programando para el ' + dia + '…'); p.click(); return false; }
+    for (const d of [...document.querySelectorAll('[role=dialog],[class*=odal]')].filter(visible)) {
+      const s = conTexto(/^(programar|schedule)( de todos modos| de todas formas| igualmente| anyway)?$/i, d); if (s && s !== boton()) { s.click(); return false; }
+      const a = conTexto(/^(publicar ahora|post now)$/i, d); if (!a || !/compro|revis|verific|analiz|check/i.test(d.textContent)) continue;
+      const no = conTexto(/^(cancelar|cancel)$/i, d); if (veces < 2 && no) { veces++; di('TikTok está revisando el vídeo. Espero y sigo yo…'); no.click(); otra = Date.now() + 30e3; limite = otra + 25e3; return false; }
+      if (!bien()) return false; if (veces < 5) { veces += 3; di.nota('acepto el aviso «' + d.textContent.trim().slice(0, 120) + '» con ' + lee(hDia()) + ' ' + lee(hHora())); limite = Date.now() + 25e3; a.click(); } return false;
+    }
+    return false;
+  }, 150e3, 500); if (r === 'nada') r = null;
   if (!r) di('Si TikTok te pregunta algo, contéstalo y pulsa Programar.', true); return vigila(r ? 5e3 : 15 * 60e3);
 }
