@@ -6,12 +6,12 @@ const FXB = { k: 'fxb', n: 'Al romper', c: [['Confeti', 0], ['Trozos', 1], ['Ond
 const VEL = { k: 'v', n: 'Velocidad de la bola', r: [600, 2200, 50] }, SIZ = { k: 'size', n: 'Tamaño de la bola', r: [12, 48, 1] };
 const GROUPS = ['Bola y muro', 'Se multiplican', 'Llenan y revientan', 'Ritmo y dibujo', 'Espacio y naturaleza', 'Nuevos anillos', 'Prensas', 'Mazas y rarezas', 'Gym: a ritmo y con drop'];
 const KID = { k: 'kids', n: 'Bolas que salen de cada una', r: [2, 6, 1] }, VPR = { k: 'vel', n: 'Rapidez de la prensa', r: [.4, 2.5, .1, '×'] }, VGO = { ...VPR, n: 'Rapidez de los golpes' }, CAP = { k: 'N', n: 'Bolas hasta reventar', r: [150, 700, 10] }, ALT = { k: 'alto', n: 'Tamaño de la prensa', r: [.2, .95, .05] };
-const CAP2 = { ...CAP, r: [200, 900, 10] }, GRA = { k: 'gr', n: 'Gravedad', c: [['No', 0], ['Sí', 1]] }, EST = { k: 'es', n: 'Estelas', c: [['Sí', 1], ['No', 0]] };
+const CAP2 = { ...CAP, r: [200, 900, 10] }, GRA = { k: 'gr', n: 'Gravedad', c: [['No', 0], ['Sí', 1]] };
 const MODES = [
   /* duro: golpes sueltos y a contratiempo de las canciones de hardcore. Miniaturas en modos6.webp */
-  { id: 'duroconos', gym: 1, duro: 1, g: 8, p: 36, T: 25, n: 'Mazas de acero', d: 'Dos mazas dan vueltas al anillo y chocan en cada golpe.', o: [CAP2, EST, GRA, VEL] },
-  { id: 'duroiris', gym: 1, duro: 1, g: 8, p: 37, T: 25, n: 'Diafragma', d: 'Seis cuchillas se cierran como el ojo de una cámara.', o: [CAP2, EST, GRA, VEL] },
-  { id: 'durotriple', gym: 1, duro: 1, g: 8, p: 38, T: 25, n: 'Triple prensa', d: 'Los lados, el techo y, en el último golpe, las tres a la vez.', o: [CAP2, EST, GRA, VEL] },
+  { id: 'duroconos', gym: 1, duro: 1, g: 8, p: 36, T: 25, n: 'Mazas de acero', d: 'Dos mazas dan vueltas al anillo y chocan en cada golpe.', o: [CAP2, GRA, VEL] },
+  { id: 'duroiris', gym: 1, duro: 1, g: 8, p: 37, T: 25, n: 'Diafragma', d: 'Seis cuchillas se cierran como el ojo de una cámara.', o: [CAP2, GRA, VEL] },
+  { id: 'durotriple', gym: 1, duro: 1, g: 8, p: 38, T: 25, n: 'Triple prensa', d: 'Los lados, el techo y, en el último golpe, las tres a la vez.', o: [CAP2, GRA, VEL] },
   /* gym: van al ritmo de una canción de beats.js. p del 24 al 35: miniatura en modos5.webp */
   { id: 'gympress', gym: 1, g: 8, p: 24, T: 17, n: 'A compás', d: 'Cae del techo clavada al ritmo. Bola que aplasta, bola que se multiplica.', o: [CAP, ALT, VEL] },
   { id: 'gymside', gym: 1, g: 8, p: 25, T: 24, n: 'De pared a pared', d: 'Ida y vuelta a paso constante. Cada pared, un golpe de bombo.', o: [CAP, ALT, VEL] },

@@ -4,11 +4,11 @@
 
 const RE = 1.8;                                            // hueco, en radios de bola, que dejan las piezas de acero al cerrarse
 class Acero extends Prensa {
-  static looks = 'd';                                      // al azar, siempre fondo oscuro: el acero y las estelas lucen más
+  static looks = 'd';                                      // al azar, siempre fondo oscuro: el acero luce más
   arranca(o) {
     const { R, S } = this; this.caja({ v: 880, r: 32, ...o }); {      // las bolas no cambian de tamaño en todo el vídeo: su radio dice cuántas caben, o al revés si se elige cuántas
       const s = o.llena * o.area0 / PI, q = R.r(19.5, 22.5) * this.tb; this.rb = this.r0 = this.O.N ? Math.min(34, Math.sqrt(s / this.O.N)) : q; this.N = Math.round(s / this.rb ** 2);
-    } this.rfijo = true; if (this.o('es', () => 1)) this.L.trail = Math.max(1, this.L.trail ?? 1); this.H = S.golpes; this.hi = 0; this.nh = this.H.length - 1; this.gr = this.o('gr', () => 0) * 1900; this.golpe = -1; this.blanca = new Uint8Array(1300).map(() => R.chance(.24) ? 2 : R.chance(.22) ? 1 : 0); this.tono = this.h0; this.st = mixL([.5, .53, .58], this.L.ramp.cy(this.pc), .1);
+    } this.rfijo = true; this.H = S.golpes; this.hi = 0; this.nh = this.H.length - 1; this.gr = this.o('gr', () => 0) * 1900; this.golpe = -1; this.blanca = new Uint8Array(1300).map(() => R.chance(.24) ? 2 : R.chance(.22) ? 1 : 0); this.tono = this.h0; this.st = mixL([.5, .53, .58], this.L.ramp.cy(this.pc), .1);
   }
   lleno() { return false; }
   suena() { this.nue = this.sx = 0; }
