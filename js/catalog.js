@@ -6,6 +6,7 @@ const FXB = { k: 'fxb', n: 'Al romper', c: [['Confeti', 0], ['Trozos', 1], ['Ond
 const VEL = { k: 'v', n: 'Velocidad de la bola', r: [600, 2200, 50] }, SIZ = { k: 'size', n: 'Tamaño de la bola', r: [12, 48, 1] };
 const GROUPS = ['Bola y muro', 'Se multiplican', 'Llenan y revientan', 'Ritmo y dibujo', 'Espacio y naturaleza', 'Nuevos anillos', 'Prensas', 'Mazas y rarezas', 'Gym: a ritmo y con drop'];
 const KID = { k: 'kids', n: 'Bolas que salen de cada una', r: [2, 6, 1] }, VPR = { k: 'vel', n: 'Rapidez de la prensa', r: [.4, 2.5, .1, '×'] }, VGO = { ...VPR, n: 'Rapidez de los golpes' }, CAP = { k: 'N', n: 'Bolas hasta reventar', r: [150, 700, 10] }, ALT = { k: 'alto', n: 'Tamaño de la prensa', r: [.2, .95, .05] };
+const CAP2 = { ...CAP, r: [200, 900, 10] }, GRA = { k: 'gr', n: 'Gravedad', c: [['No', 0], ['Sí', 1]] };
 const MODES = [
   /* gym: van al ritmo de una canción de beats.js. p del 24 al 35: miniatura en modos5.webp */
   { id: 'gympress', gym: 1, g: 8, p: 24, T: 17, n: 'A compás', d: 'Cae del techo clavada al ritmo. Bola que aplasta, bola que se multiplica.', o: [CAP, ALT, VEL] },
@@ -18,6 +19,10 @@ const MODES = [
   { id: 'gymwoof', gym: 1, g: 8, p: 31, T: 34, n: 'Altavoz', d: 'El altavoz se hincha con cada bombo y aprieta contra el aro.', o: [CAP, { k: 'rd', n: 'Tamaño del altavoz', r: [90, 220, 5] }, VEL] },
   { id: 'gymeq', gym: 1, g: 8, p: 32, T: 29, n: 'Ecualizador', d: 'Las barras de sonido suben por turnos y golpean el techo.', o: [CAP, { k: 'n', n: 'Barras', r: [4, 8, 1] }, VEL] },
   { id: 'gymbar', gym: 1, g: 8, p: 33, T: 34, n: 'Barra de pesas', d: 'Arriba y abajo, repetición tras repetición, sin perder el ritmo.', o: [CAP, { k: 'rd', n: 'Tamaño de los discos', r: [70, 150, 2] }, VEL] },
+  /* duro: golpes sueltos y a contratiempo de las canciones de hardcore. Miniaturas en modos6.webp */
+  { id: 'duroconos', gym: 1, duro: 1, g: 8, p: 36, T: 25, n: 'Conos', d: 'Dos conos de acero recorren el anillo y chocan en cada golpe.', o: [CAP2, GRA, VEL] },
+  { id: 'duroiris', gym: 1, duro: 1, g: 8, p: 37, T: 25, n: 'Diafragma', d: 'Seis cuchillas se cierran como el ojo de una cámara.', o: [CAP2, GRA, VEL] },
+  { id: 'durotriple', gym: 1, duro: 1, g: 8, p: 38, T: 25, n: 'Triple prensa', d: 'Los lados, el techo y, en el último golpe, las tres a la vez.', o: [CAP2, GRA, VEL] },
   /* p: sitio de su miniatura en modos3.webp (del 0 al 11) o en modos4.webp (del 12 al 23) */
   { id: 'press', g: 6, p: 0, T: 26, n: 'Prensa', d: 'Una prensa va de lado a lado. Bola que aplasta, bola que se duplica.', o: [KID, VPR, CAP, ALT, VEL] },
   { id: 'pressbig', g: 6, p: 1, T: 18, n: 'Prensa gigante', d: 'Lenta, enorme y sin escapatoria. De cada bola salen tres.', o: [KID, VPR, CAP, ALT, VEL] },

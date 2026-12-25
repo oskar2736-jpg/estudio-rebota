@@ -42,12 +42,16 @@ const TON = {
   bell: m => { const o = seg(1.3), f = hz(m); for (let i = 0; i < o.length; i++) { const t = i / SR, w = TAU * f * t; o[i] = (Math.sin(w + 2.2 * Math.exp(-t * 7) * Math.sin(w * 3.5)) * .6 + Math.sin(w * 2.003) * .22 * Math.exp(-t * 5)) * .9; } return env(o, t => Math.exp(-t * 3.2), .001, .1); },
   /* bajo de dos sierras que se pelean */
   reese: m => { const o = seg(.8), f = hz(m); sierra(o, f * .991, .5, 0); sierra(o, f * 1.009, .5, .4); filtro(o, t => 420 + 900 * Math.exp(-t * 6), .35); for (let i = 0; i < o.length; i++) o[i] = Math.tanh(o[i] * 1.9 + Math.sin(TAU * f * i / SR) * .7) * .75; return env(o, t => Math.exp(-t * .9), .003, .04); },
+  /* bajo rabioso: modulación de frecuencia muy saturada y con una boca que se abre y se cierra */
+  furia: m => { const o = seg(1.1), f = hz(m), w0 = TAU * f / SR; sierra(o, f * 1.006, .45, .2); let a = 0, b = 0, a2 = 0, b2 = 0; for (let i = 0; i < o.length; i++) { const t = i / SR, w = w0 * i, x = Math.tanh((Math.sin(w + (3.4 + 1.6 * Math.sin(TAU * 5 * t)) * Math.sin(w * 1.5 + .4)) + o[i]) * 2.4), y = .5 - .5 * Math.cos(TAU * t * 5), f1 = 2 * Math.sin(PI * (260 + 620 * y) / SR), f2 = 2 * Math.sin(PI * (1100 + 1500 * y) / SR); a += f1 * b; b += f1 * (x - a - .34 * b); a2 += f2 * b2; b2 += f2 * (x - a2 - .3 * b2); o[i] = Math.tanh((b * .8 + b2 * .5 + Math.sin(w) * .95) * 1.7) * .8; } return env(o, t => 1 - t * .35, .003, .06); },
+  /* lead que grita: sierras que resbalan hasta la nota, recortadas a lo bruto */
+  grito: m => { const o = seg(1), f = hz(m); [[1, .5, 0], [1.013, .4, .35], [.5, .45, .6]].forEach(([r, a, ph]) => { let p = ph; for (let i = 0; i < o.length; i++) { const t = i / SR; p += f * r * (1 + .5 * Math.exp(-t * 34)) * (1 + .006 * Math.sin(TAU * 6 * t)) / SR; o[i] += Math.asin(Math.sin(TAU * p)) * a; } }); for (let i = 0; i < o.length; i++) o[i] = Math.tanh(Math.sin(o[i] * 2.6) * 2.8); filtro(o, t => 1500 + 2600 * Math.exp(-t * 5), .6); for (let i = 0; i < o.length; i++) o[i] = Math.tanh(o[i] * 1.3) * .6; return env(o, t => .7 + .3 * Math.exp(-t * 7), .003, .05); },
   /* bajo cortito y seco que galopa */
   psy: m => { const o = seg(.2), f = hz(m); sierra(o, f, .7, 0); filtro(o, t => 240 + 3000 * Math.exp(-t * 34), .5); for (let i = 0; i < o.length; i++) o[i] = Math.tanh(o[i] * 1.5 + Math.sin(TAU * f * i / SR) * .8) * .8; return env(o, t => Math.exp(-t * 9), .0015, .03); },
   /* 808 largo */
   sub: m => { const o = seg(1.3), f = hz(m); let p = 0; for (let i = 0; i < o.length; i++) { const t = i / SR; p += TAU * f * (1 + 1.6 * Math.exp(-t * 38)) / SR; o[i] = Math.tanh(Math.sin(p) * 2.1) * .8; } return env(o, t => Math.exp(-t * 1.7), .002, .1); },
 };
-const TONB = { bass: [28, 58], growl: [28, 58], sub: [28, 53], slap: [28, 58], acid: [33, 73], lead: [38, 93], stab: [38, 88], rave: [38, 83], rumble: [28, 43], pluck: [48, 93], cow: [48, 93], hoover: [38, 88], screech: [43, 88], bell: [48, 93], reese: [28, 58], psy: [28, 58] };
+const TONB = { bass: [28, 58], growl: [28, 58], sub: [28, 53], slap: [28, 58], acid: [33, 73], lead: [38, 93], stab: [38, 88], rave: [38, 83], rumble: [28, 43], pluck: [48, 93], cow: [48, 93], hoover: [38, 88], screech: [43, 88], bell: [48, 93], reese: [28, 58], psy: [28, 58], furia: [28, 53], grito: [43, 83] };
 const PER = {
   /* bombo seco y con pegada */
   kick() { const o = seg(.42); let p = 0; for (let i = 0; i < o.length; i++) { const t = i / SR; p += TAU * (47 + 95 * Math.exp(-t * 24) + 420 * Math.exp(-t * 130)) / SR; o[i] = Math.tanh(Math.sin(p) * 2.1 * Math.exp(-t * 6.2)); } return env(o, () => .98, .0006, .05); },
@@ -57,6 +61,10 @@ const PER = {
   bomba() { return [61, 62].map(s => { const o = seg(2.6), z = noise(o.length, s); let p = 0, l = 0; for (let i = 0; i < o.length; i++) { const t = i / SR; p += TAU * (33 + 90 * Math.exp(-t * 5)) / SR; l += (z[i] - l) * (.02 + .3 * Math.exp(-t * 5)); o[i] = Math.tanh(Math.sin(p) * 2.4 * Math.exp(-t * 1.7) + l * 2.2 * Math.exp(-t * 2.4)) * .85; } return env(o, () => 1, .001, .3); }); },
   /* bombo de hardstyle: golpe y cola saturada */
   hard() { const o = seg(.36); let p = 0, l = 0; for (let i = 0; i < o.length; i++) { const t = i / SR; p += TAU * (49 + 130 * Math.exp(-t * 19) + 500 * Math.exp(-t * 110)) / SR; const v = Math.tanh(Math.sin(p) * (3 + 9 * Math.min(1, t * 9)) * Math.exp(-t * 2.4)); l += (v - l) * .5; o[i] = l; } return env(o, t => .9 * Math.exp(-t * 1.6), .0006, .06); },
+  /* bombo de hardcore: pegada seca y una cola que aúlla de tan saturada */
+  gaba() { const o = seg(.56), z = noise(o.length, 71); let p = 0, l = 0, h = 0; for (let i = 0; i < o.length; i++) { const t = i / SR; p += TAU * (50 + 150 * Math.exp(-t * 20) + 760 * Math.exp(-t * 125)) / SR; const x = Math.sin(p), v = Math.tanh((x + .28 * Math.sin(p * 2 + 1)) * (2.2 + 15 * Math.min(1, t * 11)) * Math.exp(-t * 1.3)), y = v + .3 * Math.sin(v * 5.5) * Math.min(1, t * 16) + z[i] * .5 * Math.exp(-t * 260); l += (y - l) * .44; h += (l - h) * .0022; o[i] = Math.tanh((l - h) * 1.25) * .95; } return env(o, t => Math.exp(-t * 2.1), .0005, .12); },
+  /* misil: un desgarro que cae en picado hasta el grave */
+  misil() { return [72, 73].map((s, c) => { const o = seg(.72), z = noise(o.length, s); let p = c * .3, q = 0, l = 0; for (let i = 0; i < o.length; i++) { const t = i / SR, f = 42 + 1500 * Math.exp(-t * 8.5); p += f / SR; q += f * (1.02 + c * .01) / SR; l += (z[i] - l) * (.05 + .5 * Math.exp(-t * 7)); const x = (2 * (p % 1) - 1) + (2 * (q % 1) - 1); o[i] = Math.tanh((x * .8 + l * 1.5) * (1 + .6 * Math.sin(TAU * 83 * t)) * 2.4) * .7; } filtro(o, t => 500 + 7500 * Math.exp(-t * 6), .3); return env(o, t => Math.exp(-t * 4.6), .001, .1); }); },
   clap() { const n = seg(.32).length, z = noise(n, 31), o = new Float32Array(n); let l = 0, b = 0; for (let i = 0; i < n; i++) { const t = i / SR, e = [0, .011, .022].reduce((a, x) => a + (t >= x ? Math.exp(-(t - x) * 190) : 0), 0) * .7 + (t > .03 ? Math.exp(-(t - .03) * 17) : 0); l += .24 * b; b += .24 * (z[i] - l - .6 * b); o[i] = b * e * .95; } return o; },
   snare() { const n = seg(.26).length, z = noise(n, 33), o = new Float32Array(n); let p = 0, q = 0; for (let i = 0; i < n; i++) { const t = i / SR; p += TAU * (185 + 160 * Math.exp(-t * 60)) / SR; o[i] = Math.tanh((z[i] - q * .5) * .75 * Math.exp(-t * 17) + Math.sin(p) * .9 * Math.exp(-t * 21)); q = z[i]; } return env(o, () => .85, .0008, .03); },
   hat() { const n = seg(.06).length, z = noise(n, 35), o = new Float32Array(n); let a = 0, b = 0; for (let i = 0; i < n; i++) { const h = z[i] - 2 * a + b; b = a; a = z[i]; o[i] = h * .28 * Math.exp(-i / SR * 85); } return o; },
@@ -81,6 +89,9 @@ const percu = n => Player.buf('d' + n, PER[n]);
 const MENOR = [0, 2, 3, 5, 7, 8, 10];
 const X4 = { pu: 1, k: 'x...x...x...x...', c: '....x.......x...', o: '..x...x...x...x.', st: '................', mo: 12, li: 'rave', kick: 'tek' };      // siempre bombo a negras: cada bombo, un golpe
 const FRI = [0, 1, 3, 5, 7, 8, 10];      // escala frigia: más oscura
+const HC = { kick: 'gaba', sn: 1, h: '..x...x...x...x.', o: '......x.......x.' };      // batería de las de hardcore
+/* volumen de cada bajo y de cada melodía */
+const VB = { bass: .32, growl: .32, acid: .34, slap: .36, sub: .36, reese: .32, psy: .36, furia: .3 }, VL = { lead: .4, rave: .46, stab: .8, pluck: .85, acid: .34, cow: .52, hoover: .4, screech: .34, bell: .42, grito: .36 };
 const TEMAS = [
   { n: 'Adrenalina', bpm: 132, r: 33, pr: [0, 5, 2, 6], h: '..x...x...x...x.', b: '..0.0.0...0.0.7.', bi: 'bass',
     m: ['7..7..7.7.9.7...', '9..9..9.9.7.5...', '9..9..9.9.b.9...', '8..8..8.a.8.6...'] },
@@ -168,6 +179,31 @@ const TEMAS = [
     m: ['c..c..c.b..9....', 'd..d..d.c..a....', 'b..b..b.9..7....', '7..9..b.c..b.9..'] },
   { n: 'Gladiador', bpm: 132, r: 33, pr: [0, 5, 3, 4], sc: [0, 2, 3, 5, 7, 9, 10], li: 'rave', h: 'x.x.x.x.x.x.x.x.', b: '..0..0..0..0.0..', bi: 'bass',
     m: ['7--9--b-e---c---', '9--b--c-e---b---', 'a--c--e-c---a---', 'b--9--8-6---4---'] },
+  /* hardcore. g: golpes de las prensas de scenes12.js, X los gordos */
+  { n: 'Trituradora', bpm: 160, r: 29, pr: [0, 0, 1, 0], sc: FRI, ...HC, li: 'grito', b: '0--0--0-0--0--1-', bi: 'furia',
+    g: ['X.....X...x.....', 'X.....X...x.x...', 'X.....X...x.....', 'X...x...X.xx....'],
+    m: ['7-..7-..8-7.....', '7-..7-..a-8.....', '7-..7-..8-7.....', 'b-..a-..8-7.5-..'] },
+  { n: 'Zona cero', bpm: 165, r: 28, pr: [0, 0, 0, 1], sc: FRI, ...HC, li: 'hoover', b: '0-----0-0---0---', bi: 'furia',
+    g: ['X.......X...x...', 'X....x..X.......', 'X.......X...x...', 'X...X...x.x.x...'],
+    m: ['7-----8-7---4---', '7-----8-a---8---', '7-----8-7---b---', 'c---b---8---5---'] },
+  { n: 'Misil', bpm: 155, r: 31, pr: [0, 0, 5, 1], sc: FRI, ...HC, li: 'grito', b: '0-0-0-0-0-0-0-7-', bi: 'furia',
+    g: ['X..x....X.......', 'X..x....X...x...', 'X..x....X.......', 'X...X...xxx.....'],
+    m: ['7.7.b-..a.8.7-..', '7.7.b-..c.b.a-..', '9.9.c-..b.9.7-..', '8.8.a-..8.7.5-..'] },
+  { n: 'Rabia', bpm: 170, r: 30, pr: [0, 0, 6, 5], ...HC, li: 'screech', b: '0---0---0---0-0-', bi: 'furia',
+    g: ['X.......X.......', 'X.......X...X...', 'X.......X.......', 'X...X...X...xx..'],
+    m: ['7---9---b---9---', '7---9---c---b---', 'a---8---6---8---', '9---7---5---4---'] },
+  { n: 'Hormigonera', bpm: 150, r: 28, pr: [0, 0, 0, 0], sc: FRI, ...HC, li: 'acid', b: '0--0--1-0--0--3-', bi: 'furia',
+    g: ['X....x....X.....', 'X....x....X.x...', 'X....x....X.....', 'X..X..X...xxx...'],
+    m: ['7.7.8.7.b.7.8.7.', '7.7.8.7.c.b.8.7.', '7.7.8.7.b.7.8.7.', 'e.c.b.a.8.7.5.4.'] },
+  { n: 'Sin piedad', bpm: 175, r: 33, pr: [0, 1, 0, 6], sc: FRI, ...HC, li: 'cow', mo: 24, b: '0--0--0-0--0--0-', bi: 'furia',
+    g: ['X.......X.....x.', 'X.......X.......', 'X.......X.....x.', 'X...X...X.x.x...'],
+    m: ['7..7..a.9..7..8.', '8..8..b.a..8..5.', '7..7..a.9..b..c.', 'd..c..b.a..8..6.'] },
+  { n: 'Taladro', bpm: 162, r: 32, pr: [0, 0, 1, 1], sc: FRI, ...HC, li: 'grito', b: '0-0---0-0-0---1-', bi: 'furia',
+    g: ['X...x.....X.....', 'X...x.....X...x.', 'X...x.....X.....', 'X.....X...X.xx..'],
+    m: ['b---....a-8-....', 'b---....c-b-....', 'c---....b-a-....', '8-a-b-..8-7-....'] },
+  { n: 'Catacumba', bpm: 145, r: 28, pr: [0, 0, 5, 1], sc: [0, 1, 4, 5, 7, 8, 10], ...HC, li: 'hoover', b: '0-----0-0--0----', bi: 'furia',
+    g: ['X.....X.....x...', 'X.....X.....x.x.', 'X.....X.....x...', 'X...X...X...xx..'],
+    m: ['7---8---9---8---', '7---8---b---9---', 'c---b---9---8---', '9---8---7-------'] },
 ].map(x => ({ ...X4, ...x }));
 
 class Ritmo extends Score {
@@ -217,7 +253,7 @@ class Ritmo extends Score {
       const u = sig !== 'b'; if (!callar) { if (beat) this.ac(t, T.kick, .8); if (u || q % 2 === 0 && (q >= 8 || beat)) this.ac(t, 'snare', (u ? .26 : .16) + q * .013); }
     } else { if (beat) this.ac(t, T.kick, .85); if (q % 4 === 2) this.ac(t, 'hat', .2, { p: .15 }); if (c === 'i' && b % 2 && q % 8 === 4) this.ac(t, 'clap', .3); }
     /* bajo */
-    if (drop && !(fin && q >= 8)) { const x = T.b[q]; if (x !== '.' && x !== '-') { let m = this.gr(T.pr[b % 4]) + (T.bo || 0); const lo = 28 + (T.bo || 0); while (m > lo + 11) m -= 12; while (m < lo) m += 12; m += { 0: 0, 5: 7, 7: 12 }[x]; let l = 1; while (T.b[q + l] === '-') l++; this.ac(t, T.bi, { bass: .32, growl: .32, acid: .34, slap: .36, sub: .36, reese: .32, psy: .36 }[T.bi], { m, d: d * (l + (T.bi === 'sub' ? 3 : .7)) }); } }
+    if (drop && !(fin && q >= 8)) { const x = T.b[q]; if (x !== '.' && x !== '-') { let m = this.gr(T.pr[b % 4]) + (T.bo || 0); const lo = 28 + (T.bo || 0); while (m > lo + 11) m -= 12; while (m < lo) m += 12; m += { 0: 0, 1: 1, 3: 3, 5: 7, 7: 12 }[x]; let l = 1; while (T.b[q + l] === '-') l++; this.ac(t, T.bi, VB[T.bi], { m, d: d * (l + (T.bi === 'sub' ? 3 : .7)) }); } }
     /* retumbe grave que rueda entre bombos */
     if (drop && !(fin && q >= 8) && q % 4) { let m = this.gr(T.pr[b % 4]); while (m > 39) m -= 12; while (m < 28) m += 12; this.ac(t, 'rumble', [0, .2, .3, .34][q % 4], { m }); }
     /* acordes */
@@ -225,13 +261,37 @@ class Ritmo extends Score {
     else if (!callar) { if (c === 'r' ? q === 0 : c === 'b' ? q % 4 === 2 : on('x..x..x...x..x..')) ch.forEach((m, i) => this.ac(t, c === 'r' ? 'lead' : 'stab', c === 'r' ? .12 : .17, { m, d: c === 'r' ? this.bar * .95 : d * 1.6, p: (i - 1) * .3 })); }
     /* melodía: entera en los drops; antes sólo se insinúa */
     const M = T.m[b % 4], x = M[q]; if (x !== '.' && x !== '-' && !callar && !(fin && q >= 12)) {
-      let l = 1; while (M[q + l] === '-') l++; const m = this.gr(parseInt(x, 16)) + T.mo, D = d * (l + (M[q + l] === '.' ? .6 : -.12)), v = { lead: .4, rave: .46, stab: .8, pluck: .85, acid: .34, cow: .52, hoover: .4, screech: .34, bell: .42 }[T.li];
+      let l = 1; while (M[q + l] === '-') l++; const m = this.gr(parseInt(x, 16)) + T.mo, D = d * (l + (M[q + l] === '.' ? .6 : -.12)), v = VL[T.li];
       if (drop) { this.ac(t, T.li, v, { m, d: D }); this.ac(t, 'lead', E ? .13 : .07, { m: m + 12, d: D }); }
       else { this.ac(t, 'pluck', c === 'i' ? .3 : .36, { m, d: d * 3 }); this.ac(t + d * 3, 'pluck', .1, { m, d: d * 3, p: .5 }); }
     }
     if (T.arp && (drop || c === 'r')) { const y = [0, 1, 2, 1, 2, 0, 1, 2][s % 8]; this.ac(t, 'pluck', drop ? .13 : .1, { m: ch[y] + 12 + (s % 16 > 11 ? 12 : 0), d: d * 1.5, p: q % 2 ? .45 : -.45 }); }
   }
   remate(t) { this.ac(t, 'f', 18000, { w: .004 }); this.ac(t, 'metal', .7); this.ac(t, this.tema.kick, 1); this.ac(t, 'crash', .6); this.ac(t, 'bomba', 1); this.ac3(0, 0).forEach(m => this.ac(t, 'lead', .16, { m, d: 1.1, rl: .4 })); }
+}
+/* la canción de las prensas de scenes12.js: en vez de un bombo fijo, golpes sueltos y a contratiempo con mucho aire, y un bajo que
+   sigue rugiendo entre uno y otro. `golpes` dice en qué segundo cae cada uno (k: 1 normal, 2 gordo, 3 el último) y la escena los clava */
+const GOLPES = ['X.......X...x...', 'X....x..X.......', 'X.......X...x...', 'X...X...X.x.x...'];
+class Machaca extends Ritmo {
+  constructor(rng, sink, o) {
+    super(rng, sink, o); const n = this.n = o.dur ? Math.max(7, Math.round((o.dur - 2.3) / this.bar)) : Math.round(23 / this.bar), d = Math.ceil((n - 4) / 2 - .5);
+    this.plan = n < 11 ? 'i' + 'D'.repeat(n - 1) : 'ii' + 'D'.repeat(d) + 'bb' + 'E'.repeat(n - 4 - d); this.fin = n * this.bar; this.drops = [...this.plan].flatMap((c, i) => /[DE]/.test(c) && c !== this.plan[i - 1] ? [i * this.bar] : []); this.golpes = []; this.en = {};
+    const G = this.tema.g || GOLPES; for (let b = 0; b < n; b++) { const c = this.plan[b], p = c === 'b' ? (this.plan[b + 1] === 'b' ? 'X.......X.......' : 'X...X...xx......') : G[(b - Math.max(0, this.plan.indexOf(c))) % 4]; for (let q = 0; q < 16; q++) { if (p[q] === '.' || b + q === 0 || (c === 'i' && p[q] !== 'X') || (q > 9 && (b === n - 1 || (c === 'i' && this.plan[b + 1] !== 'i')))) continue; const g = { t: (b * 16 + q) * this.paso, k: p[q] === 'X' ? 2 : 1 }; this.golpes.push(g); this.en[b * 16 + q] = g; } }
+    this.golpes.push({ t: this.fin, k: 3 });
+  }
+  toca(s) {
+    const T = this.tema, t = s * this.paso, b = Math.floor(s / 16), q = s % 16, d = this.paso; this.gan = 1; if (b >= this.n) return this.remate(t);
+    const c = this.plan[b], sig = this.plan[b + 1], D = c === 'D' || c === 'E', E = c === 'E', nuevo = q === 0 && c !== this.plan[b - 1], g = this.en[s], fin = b === this.n - 1, calla = q >= 12 && (fin || (!D && /[DE]/.test(sig)));      // justo antes de cada drop, silencio
+    this.gan = D ? 1 : .62;
+    if (nuevo) { if (D) { this.ac(t, 'f', 18000, { w: .004 }); this.ac(t, 'bomba', .9); this.ac(t, 'crash', .6); } else if (c === 'i') this.ac(t, 'f', 420, { w: .01 }); else { this.ac(t, 'f', 700, { w: .03 }); this.ac(t + .1, 'f', 5000, { w: this.bar * .8 }); this.ac(t, 'sube', .5, { r: 4 / (1.75 * this.bar) }); } }
+    if (g) { this.ac(t, T.kick, g.k > 1 ? 1 : .88); this.ac(t, 'metal', g.k > 1 ? .6 : .4); if (g.k > 1 && D && (E || q === 0)) this.ac(t, 'misil', E ? .5 : .4); }
+    if (calla) { if (q === 12) this.ac(t, 'f', 200, { w: .02 }); return; }
+    if (D) { if (q === 8 && !g) this.ac(t, 'snare', .8); if (T.h[q] === 'x') this.ac(t, 'hat', .42, { p: .18 }); if (E && T.o[q] === 'x') this.ac(t, 'open', .4, { p: -.12 }); }
+    /* el bajo no para */
+    const x = T.b[q]; if (x !== '.' && x !== '-') { let m = this.gr(T.pr[b % 4]), l = 1; while (m > 39) m -= 12; while (m < 28) m += 12; m += { 0: 0, 1: 1, 3: 3, 5: 7, 7: 12 }[x]; while (T.b[q + l] === '-') l++; this.ac(t, T.bi, VB[T.bi] * (D ? 1.25 : 1.1), { m, d: d * (l - .15) }); }
+    /* la melodía entra en los drops: en el primero, uno de cada dos compases */
+    const M = T.m[b % 4], y = M[q]; if (D && y !== '.' && y !== '-' && (E || b % 2)) { let l = 1; while (M[q + l] === '-') l++; this.ac(t, T.li, VL[T.li] * (E ? .95 : .8), { m: this.gr(parseInt(y, 16)) + T.mo, d: d * (l - .15) }); }
+  }
 }
 /* canción que dura lo que haga falta: dos compases de subida, drop, un respiro y otro drop, y sigue variando */
 function planLargo(m) { const D = 'D'.repeat(8), E = 'E'.repeat(8), P = m.plan = 'bb' + D + 'rbb' + E + 'bb' + D + 'bb' + E + E + D + E + D + E; m.n = P.length; m.fin = m.n * m.bar; m.drops = [...P].flatMap((c, i) => /[DE]/.test(c) && !/[DE]/.test(P[i - 1]) ? [i * m.bar] : []); }
@@ -256,9 +316,9 @@ class Fondo extends Score {
   adelanta(lim) { this.mu.adelanta(lim); }
 }
 /* tema de una tirada: k = 0 al azar según la semilla, o el número k. viejas: semillas de favoritas guardadas cuando
-   sólo había diez canciones, que siguen con la suya */
+   sólo había diez canciones (con signo menos, cuarenta), que siguen con la suya. duro: sólo las de hardcore */
 const viejas = new Set();
-function temaDe(seed, k) { return TEMAS[k - 1] || new RNG(seed ^ 0x3c6ef372).pick(viejas.has(seed) ? TEMAS.slice(0, 10) : TEMAS); }
+function temaDe(seed, k, duro) { return TEMAS[k - 1] || new RNG(seed ^ 0x3c6ef372).pick(duro ? TEMAS.filter(x => x.g) : viejas.has(seed) ? TEMAS.slice(0, 10) : viejas.has(-seed) ? TEMAS.slice(0, 40) : TEMAS); }
 
 /* cómo toca Player todo esto: batería directa; lo demás pasa por un filtro y se agacha con cada bombo */
 Player.prototype.beat = function (e, w) {
@@ -269,7 +329,7 @@ Player.prototype.beat = function (e, w) {
   const ton = TON[e.b], [b, r] = ton ? tono(e.b, e.m) : [percu(e.b), e.r || 1], s = c.createBufferSource(), g = G(e.v); s.buffer = b; s.playbackRate.value = r; s.connect(g); let o = g;
   if (e.p && c.createStereoPanner) { o = c.createStereoPanner(); o.pan.value = e.p; g.connect(o); } o.connect(ton ? this.mf : this.mb); s.start(w); let f = w + b.duration / r;
   if (e.d && w + e.d < f) { const k = e.rl || .025; g.gain.setTargetAtTime(0, w + e.d, k); f = Math.min(f, w + e.d + k * 7); s.stop(f); }
-  if (e.b === 'kick' || e.b === 'hard' || e.b === 'tek') { const d = this.du.gain; d.setTargetAtTime(lerp(1, .16, clamp(e.v)), w, .005); d.setTargetAtTime(1, w + .085, .075); }
+  if (e.b === 'kick' || e.b === 'hard' || e.b === 'tek' || e.b === 'gaba') { const d = this.du.gain; d.setTargetAtTime(lerp(1, .16, clamp(e.v)), w, .005); d.setTargetAtTime(1, w + .085, .075); }
   s._w = w0; this.live.add(s); s.onended = () => { this.live.delete(s); g.disconnect(); if (o !== g) o.disconnect(); };
 };
 /* quita lo apuntado desde w en adelante; lo que ya está sonando se deja terminar */
