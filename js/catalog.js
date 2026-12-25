@@ -4,7 +4,7 @@
 const SHAPES = [['Círculo', 0], ['Triángulo', 3], ['Cuadrado', 4], ['Pentágono', 5], ['Hexágono', 6], ['Octógono', 8]];
 const FXB = { k: 'fxb', n: 'Al romper', c: [['Confeti', 0], ['Trozos', 1], ['Onda', 2], ['Todo', 3]] };
 const VEL = { k: 'v', n: 'Velocidad de la bola', r: [600, 2200, 50] }, SIZ = { k: 'size', n: 'Tamaño de la bola', r: [12, 48, 1] };
-const GROUPS = ['Bola y muro', 'Se multiplican', 'Llenan y revientan', 'Ritmo y dibujo', 'Espacio y naturaleza', 'Nuevos anillos', 'Prensas', 'Mazas y rarezas', 'Gym: a ritmo y con drop'];
+const GROUPS = ['Bola y muro', 'Se multiplican', 'Llenan y revientan', 'Ritmo y dibujo', 'Espacio y naturaleza', 'Nuevos anillos', 'Prensas', 'Mazas y rarezas', 'Gym: a ritmo y con drop', 'Relax'];
 const KID = { k: 'kids', n: 'Bolas que salen de cada una', r: [2, 6, 1] }, VPR = { k: 'vel', n: 'Rapidez de la prensa', r: [.4, 2.5, .1, '×'] }, VGO = { ...VPR, n: 'Rapidez de los golpes' }, CAP = { k: 'N', n: 'Bolas hasta reventar', r: [150, 700, 10] }, ALT = { k: 'alto', n: 'Tamaño de la prensa', r: [.2, .95, .05] };
 const CAP2 = { ...CAP, r: [200, 900, 10] }, GRA = { k: 'gr', n: 'Gravedad', c: [['No', 0], ['Sí', 1]] };
 const MODES = [
@@ -100,5 +100,14 @@ const MODES = [
   { id: 'nova', g: 4, T: 37, n: 'Supernova', d: 'Una estrella traga materia, colapsa y estalla en galaxia.', o: [{ k: 'arms', n: 'Corrientes', r: [1, 7, 1] }, { k: 'garm', n: 'Brazos de la galaxia', r: [1, 6, 1] }] },
   { id: 'crystal', g: 4, T: 33, n: 'Copo de nieve', d: 'Un cristal de seis brazos que nunca sale igual.', o: [{ k: 'st', n: 'Tipo', c: [['Ramas finas', 0], ['Helecho', 1], ['Denso', 2]] }] },
   { id: 'territory', g: 4, T: 44, n: 'Territorio', d: 'Cada color conquista casillas hasta que uno lo cubre todo.', o: [{ k: 'K', n: 'Colores', r: [2, 5, 1] }, { k: 'cols', n: 'Casillas por fila', r: [12, 30, 1] }, { k: 'shape', n: 'Casillas', c: [['Redondeadas', 0], ['Cuadradas', 1], ['Puntos', 2]] }] },
+  /* relax: sin canción de gimnasio en la mezcla; van con piano o con el sonido de lo que pasa */
+  { id: 'mezcla', relax: 1, g: 9, p: 39, T: 30, n: 'Mezcla de pintura', d: 'Un palo remueve los colores hasta que sólo queda uno. ¿Cuál saldrá?', o: [{ k: 'nc', n: 'Colores', c: [['Dos', 2], ['Tres', 3], ['Cuatro', 4]] }, { k: 'pat', n: 'Dibujo de partida', c: [['Porciones', 0], ['Anillos', 1], ['Gotas', 2], ['Rayas', 3]] }, { k: 'v', n: 'Rapidez', r: [.6, 1.6, .1, '×'] }] },
+  { id: 'corte', relax: 1, g: 9, p: 40, T: 24, n: 'Arena cortada', d: 'Cada vuelta más cortes. Se separa, se junta y al final se deshace.', o: [{ k: 'form', n: 'Forma', c: [['Cubo', 0], ['Círculo', 1], ['Hexágono', 2], ['Octógono', 3], ['Rombo', 4]] }, { k: 'nb', n: 'Capas de color', r: [2, 9, 1] }, { k: 'v', n: 'Rapidez', r: [.6, 1.6, .1, '×'] }] },
+  { id: 'limpia', relax: 1, g: 9, p: 41, T: 31, n: 'Limpieza a presión', d: 'El agua descubre el suelo de colores. La mancha rebelde, para el final.', o: [{ k: 'pat', n: 'Suelo', c: [['Arcos', 0], ['Flores', 1], ['Cuadros', 2], ['Rombos', 3], ['Círculos', 4]] }, { k: 'ruta', n: 'Recorrido', c: [['Filas', 0], ['Columnas', 1], ['Espiral', 2]] }, { k: 'v', n: 'Rapidez', r: [.6, 1.6, .1, '×'] }] },
+  { id: 'cuentas', relax: 1, g: 9, p: 42, T: 36, n: 'Mil cuentas', d: 'Cada fila va a su paso, forman figuras y al final se alinean todas.', o: [{ k: 'v', n: 'Dibujo', c: [['Aros', 0], ['Cortina', 1], ['Flor', 2]] }, { k: 'N', n: 'Filas', r: [16, 34, 1] }] },
+  { id: 'rejilla', relax: 1, g: 9, p: 43, T: 24, n: 'Bola entre cuchillas', d: 'Sale en tiras de cada filtro y se vuelve a juntar, cada vez más fino.', o: [{ k: 'n', n: 'Filtros', r: [5, 12, 1] }, { k: 'v', n: 'Rapidez', r: [.6, 1.6, .1, '×'] }] },
+  { id: 'encaja', relax: 1, g: 9, p: 44, T: 25, n: 'Encaje perfecto', d: 'Cada pieza entra en su hueco. La última se hace esperar.', o: [{ k: 'v', n: 'Figura', c: [['Rueda', 0], ['Panal', 1], ['Triángulos', 2], ['Cuadros', 3]] }, { k: 'n', n: 'Piezas', c: [['Pocas', 0], ['Medias', 1], ['Muchas', 2]] }, { k: 'or', n: 'Orden', c: [['De fuera adentro', 0], ['Girando', 1], ['Al azar', 2]] }] },
+  { id: 'seda', relax: 1, g: 9, p: 45, T: 28, n: 'Seda', d: 'Una tela cae sobre algo invisible y descubre qué forma tiene.', o: [{ k: 'ro', n: 'Formas', r: [2, 5, 1] }, { k: 'dib', n: 'Estampado', c: [['Rayas', 0], ['Pañuelo', 1], ['Degradado', 2], ['Ajedrez', 3]] }] },
+  { id: 'nuncatoca', relax: 1, g: 9, p: 46, T: 31, n: 'Nunca toca', d: 'La bola cruza los aros justo cuando se abren. En cada vuelta, uno más.', o: [{ k: 'N', n: 'Aros', r: [4, 11, 1] }, { k: 'P', n: 'Segundos por vuelta', r: [2.2, 4, .1, ' s'] }] },
 ];
 const MODE = Object.fromEntries(MODES.map(m => [m.id, m]));

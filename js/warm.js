@@ -1,6 +1,6 @@
 /* warm.js: calcula los sonidos en segundo plano para que la animación no dé tirones. */
 'use strict';
-importScripts('core.js', 'sound.js?v=11', 'beats.js?v=12');
+importScripts('core.js', 'sound.js?v=12', 'beats.js?v=12');
 onmessage = ({ data: order }) => {
   for (const r of [48000, 44100]) { const [a, b] = Player.irData(r); postMessage(['ir', a, b, r], [a.buffer, b.buffer]); } const send = (k, d) => postMessage([k, d], [d.buffer]);
   const notes = ins => BASES.forEach((m, i) => send('n' + ins + '_' + i, synth(INSTR[ins], m))); 

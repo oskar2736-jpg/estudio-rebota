@@ -12,13 +12,13 @@ const num = (v, d = 1) => v.toFixed(d).replace('.', ',');
 const DEF = { mode: 'azar', opt: {}, look: null, own: null, ball: null, tam: 1, glow: 1, trail: 0, parts: 1, shake: 1, vol: .8, ins: null, song: -4, gym: 0, solo: null, pitch: 0, ownMode: 'golpe', dur: 0, res: 1080, fps: 60, many: 1, chain: false, txt: true, fr: 0 };
 const cfg = { ...structuredClone(DEF), ...mem.get('rebota.cfg', {}) }; if (cfg.mode !== 'azar' && !MODE[cfg.mode]) cfg.mode = 'azar'; if (cfg.song === -1) cfg.song = -4; cfg.opt = cfg.opt || {}; if (mem.get('rebota.piano', 0) < 2) { cfg.ins = null; cfg.song = 0; mem.set('rebota.piano', 2); mem.set('rebota.cfg', cfg); } if (mem.get('rebota.limpio', 0) < 2) { cfg.trail = 0; mem.set('rebota.limpio', 2); mem.set('rebota.cfg', cfg); mem.set('rebota.favs', mem.get('rebota.favs', []).map(f => f.c ? { ...f, c: { ...f.c, trail: 0 } } : f)); } if (!mem.get('rebota.gym40', 0)) { cfg.song = cfg.gym = 0; mem.set('rebota.gym40', 1); mem.set('rebota.cfg', cfg); mem.set('rebota.favs', mem.get('rebota.favs', []).map(f => ({ ...f, v10: 1, c: { ...f.c, song: 0 } }))); } if (!mem.get('rebota.mezcla', 0)) { cfg.song = -4; cfg.gym = 0; mem.set('rebota.mezcla', 1); mem.set('rebota.cfg', cfg); } cfg.fps = 60;   // sin estelas, tampoco en lo guardado de antes; y siempre 60, aunque quedara guardado 30 de antes
 const keep = () => mem.set('rebota.cfg', cfg);
-const dbg = window.__rebota = { get run() { return run; }, get ended() { return ended; }, get serie() { return serie; }, cfg, nueva: o => nueva(o), makeRun: (...a) => makeRun(...a), musica: (s, k) => musica(s, k), semilla: id => semilla(id), tipo: (s, c) => cual(s, c || cfg).song };   // para revisar desde la consola
+const dbg = window.__rebota = { get run() { return run; }, get ended() { return ended; }, get serie() { return serie; }, cfg, nueva: o => nueva(o), makeRun: (...a) => makeRun(...a), musica: (s, k) => musica(s, k), semilla: id => semilla(id), tipo: (s, c, id) => cual(s, c || cfg, id).song };   // para revisar desde la consola
 let midi = null, midiName = '', ownBuf = null, ownName = '';
 
 /* ---------- una tirada: modo + semilla + ajustes = siempre la misma animación ---------- */
 /* qué suena: de serie, mezcla: cada tirada saca al azar canción de gimnasio (beats.js), pieza de piano o sonidos de rebote. Sale de la semilla, para que al repetir y al descargar sea lo mismo.
    song: -4 mezcla, 0 canción de gimnasio, -2 sólo piano, -3 sólo rebotes, -1 tu MIDI, n la pieza n */
-const TIPOS = [0, -2, -3], cual = (seed, c) => c.song === -4 ? { ...c, song: new RNG(seed ^ 0x1d872b41).pick(TIPOS) } : c;
+const TIPOS = [0, -2, -3], CALMA = [-2, -3], cual = (seed, c, id) => c.song === -4 ? { ...c, song: new RNG(seed ^ 0x1d872b41).pick(MODE[id]?.relax ? CALMA : TIPOS) } : c;      // en Relax la mezcla no saca canciones de gimnasio
 /* los modos a compás y las luchas van siempre con su canción: se mueven con ella. c, ya pasado por cual() */
 const gymSuena = (id, c) => !!MODE[id]?.gym || !!MODE[id]?.lucha || (!ownBuf && (!c.song || (c.song === -1 && !midi)));
 /* una sola cosa cada vez: la canción, la melodía o los rebotes. Con canción no hay nada más; con pieza de piano, MIDI o audio propio,
@@ -27,11 +27,11 @@ const solo = (sink, que) => e => { if (e.k === 'start' || e.k === que[0] || (que
 function musica(seed, k) { if (k > 0 && SONGS[k - 1]) return SONGS[k - 1][1]; if (k === -1 && midi) return midi; if (k === -3) return null; const r = new RNG(seed ^ 0x7f4a7c15); r.chance(.5); return k === -2 ? r.pick(PIANO) : null; }
 /* semilla nueva, con una pieza que no haya salido hace poco */
 let oidas = [];
-let gyms = [], mezcla = [];
+let gyms = [], mezcla = [], mezclaR = [];
 function semilla(id = cfg.mode) {
   let c = cfg, ok = () => true;
   if (c.song === -4 && !gymSuena(id, { song: -2 })) {      // la mezcla va por tandas de tres, barajadas: sin rachas largas de lo mismo
-    if (!mezcla.length) mezcla = TIPOS.map(k => [Math.random(), k]).sort((a, b) => a[0] - b[0]).map(x => x[1]); const k = mezcla.pop(); c = { ...cfg, song: k }; ok = s => cual(s, cfg).song === k;
+    const baraja = l => l.map(k => [Math.random(), k]).sort((a, b) => a[0] - b[0]).map(x => x[1]), rx = MODE[id]?.relax; if (rx) { if (!mezclaR.length) mezclaR = baraja(CALMA); } else if (!mezcla.length) mezcla = baraja(TIPOS); const k = (rx ? mezclaR : mezcla).pop(); c = { ...cfg, song: k }; ok = s => cual(s, cfg, id).song === k;
   }
   const saca = () => { let s; do s = rnd(); while (!ok(s)); return s; }; let s, m;
   if (gymSuena(id, c)) { for (let i = 0; i < 300; i++) { s = saca(); m = temaDe(s, cfg.gym, MODE[id]?.duro); if (cfg.gym || !(MODE[id]?.duro ? gyms.slice(-5) : gyms).includes(m)) break; } gyms = [...gyms, m].slice(-25); return s; }
@@ -39,13 +39,13 @@ function semilla(id = cfg.mode) {
   for (let i = 0; i < 3000; i++) { s = saca(); m = musica(s, -2); if (!oidas.includes(m)) break; } oidas = [...oidas, m].slice(-30); return s;
 }
 function makeRun(id, seed, c, speed, sink) {
-  c = cual(seed, c);
+  c = cual(seed, c, id);
   sink = solo(sink, gymSuena(id, c) ? 'b' : ownBuf || musica(seed, c.song) ? 'nota' : 'nota+');
   const S = SCENES[id], look = makeLook(new RNG(seed ^ 0x51ed270b), S.looks || 'dml', c.look === 'mio' && c.own ? ownLook(c.own.bg, c.own.s) : typeof c.look === 'number' ? c.look : null);
   if (c.ball === 'plano') { look.shade = 0; look.spec = 0; } else if (c.ball === 'mate') { look.shade = .9; look.spec = 0; } else if (c.ball === 'brillo') { look.shade = .9; look.spec = .6; }
   look.bloom *= c.glow; look.glow *= c.glow; look.trail = c.trail;
   const gym = MODE[id].gym, fondo = !gym && gymSuena(id, c), song = gym || fondo ? null : musica(seed, c.song), snd = MODE[id].lucha ? new Pelea(new RNG(seed ^ 0x2545f491), sink, { tema: temaDe(seed, c.gym), pitch: c.pitch }) : gym ? new (MODE[id].duro ? Machaca : Ritmo)(new RNG(seed ^ 0x2545f491), sink, { tema: temaDe(seed, c.gym, MODE[id].duro), dur: c.dur && c.dur < 60 ? c.dur : 0, pitch: c.pitch }) : fondo ? new Fondo(new RNG(seed ^ 0x2545f491), sink, { tema: temaDe(seed, c.gym), pitch: c.pitch, vel: speed }) : new Score(new RNG(seed ^ 0x2545f491), sink, { song, ins: c.ins ?? (song ? 4 : null), pad: false, pitch: c.pitch });
-  const sc = new S({ rng: new RNG(seed ^ 0x9e3779b9), look, snd, opt: c.opt[id] || {}, parts: c.parts, shake: c.shake, tam: c.tam }); return { id, seed, look, snd, sc, speed, texto: c.txt ? fraseDe(id, seed, sc, c.fr) : null, n: 0, step() { sc.step(DT); this.n++; } };
+  snd.asmr = !gym && !fondo && !song && !ownBuf; const sc = new S({ rng: new RNG(seed ^ 0x9e3779b9), look, snd, opt: c.opt[id] || {}, parts: c.parts, shake: c.shake, tam: c.tam }); return { id, seed, look, snd, sc, speed, texto: c.txt ? fraseDe(id, seed, sc, c.fr) : null, n: 0, step() { sc.step(DT); this.n++; } };
 }
 const soundOpt = () => ({ vol: cfg.vol, own: ownBuf, ownMode: cfg.ownMode });
 
@@ -97,7 +97,7 @@ let bag = []; const bolsa = () => { if (!bag.length) { bag = MODES.filter(m => c
 async function medir(id, seed, my) { const r = makeRun(id, seed, cfg, 1, () => { }), t0 = performance.now(); let t = t0; while (!r.sc.done && r.n < 120 * 130) { r.step(); if ((r.n & 31) === 0 && performance.now() - t > 14) { await pausa(); if (my !== tok) return null; t = performance.now(); if (t - t0 > 900) return MODE[id].T; } } return r.n * DT; }
 const LARGO = 61, otra = () => { const id = cfg.mode === 'azar' ? bolsa() : cfg.mode; return { id, seed: semilla(id) }; };
 /* busca una tirada que dure lo pedido y afina un poco la velocidad */
-async function encajar(id, seed, my, fija) { const t0 = performance.now(); const que = s => { const c = cual(s, cfg); return gymSuena(id, c) ? temaDe(s, c.gym, MODE[id].duro) : musica(s, c.song); }, m0 = que(seed), igual = () => { let s; for (let i = 0; i < 3000; i++) if (que(s = rnd()) === m0) break; return s; }; let b = null; for (let k = 0; k < 8 && (!b || performance.now() - t0 < 1500); k++) { const s = k ? igual() : seed, t = await medir(id, s, my); if (t === null) return null; const v = clamp(t / cfg.dur, .75, 1.5), e = Math.abs(Math.log(t / v / cfg.dur)) * 9 + Math.abs(Math.log(v)); if (!b || e < b.e) b = { seed: s, speed: v, T: t / v, e }; if (fija || e < .14) break; } return b; }
+async function encajar(id, seed, my, fija) { const t0 = performance.now(); const que = s => { const c = cual(s, cfg, id); return gymSuena(id, c) ? temaDe(s, c.gym, MODE[id].duro) : musica(s, c.song); }, m0 = que(seed), igual = () => { let s; for (let i = 0; i < 3000; i++) if (que(s = rnd()) === m0) break; return s; }; let b = null; for (let k = 0; k < 8 && (!b || performance.now() - t0 < 1500); k++) { const s = k ? igual() : seed, t = await medir(id, s, my); if (t === null) return null; const v = clamp(t / cfg.dur, .75, 1.5), e = Math.abs(Math.log(t / v / cfg.dur)) * 9 + Math.abs(Math.log(v)); if (!b || e < b.e) b = { seed: s, speed: v, T: t / v, e }; if (fija || e < .14) break; } return b; }
 
 async function nueva(o = {}) {
   if (expo) return; if (cfg.mez && o.seed === undefined) { cfg.mez = false; cfg.song = -4; cfg.gym = 0; keep(); pintaAjustes(); } const my = ++tok; clearTimeout(chainT); const id = o.id || (cfg.mode === 'azar' ? bolsa() : cfg.mode); let seed = o.seed ?? semilla(id), speed = o.speed || 1, T = o.total || 0; serie = cfg.dur >= 60 && !o.speed ? { l: [{ id, seed }], i: 0, t: 0 } : null;
@@ -106,7 +106,7 @@ async function nueva(o = {}) {
 }
 const titulo = r => r.sc.nombres ? r.sc.nombres().join(' contra ') : MODE[r.id].n;
 function empezar(id, seed, speed, T, silent) {
-  if (!G) return; const cola = ended && !gymSuena(id, cual(seed, cfg)) ? 1.2 : .25; run = makeRun(id, seed, cfg, speed, sink); total = T; ended = false; paused = false; acc = 1; lastBlob = null; t0sim = 0; mus = null; pista = []; quieto = 0; hold = silent || !llena() || expo ? 0 : fsNew ? .75 : .4; fsNew = false; intro = !!silent && intro; if (ac) { ac.resume(); nuevoPlayer(cola); } G.reset(); ponFrase(); acento(run.look); $('#mask').classList.remove('on'); $('#hName').textContent = $('#mNom span').textContent = titulo(run); B.classList.toggle('intro', intro); if (!silent) hud(false); pintaPausa(); pintaModo(); $('#bFav').setAttribute('aria-pressed', 'false'); cta(); despierta();
+  if (!G) return; const cola = ended && !gymSuena(id, cual(seed, cfg, id)) ? 1.2 : .25; run = makeRun(id, seed, cfg, speed, sink); total = T; ended = false; paused = false; acc = 1; lastBlob = null; t0sim = 0; mus = null; pista = []; quieto = 0; hold = silent || !llena() || expo ? 0 : fsNew ? .75 : .4; fsNew = false; intro = !!silent && intro; if (ac) { ac.resume(); nuevoPlayer(cola); } G.reset(); ponFrase(); acento(run.look); $('#mask').classList.remove('on'); $('#hName').textContent = $('#mNom span').textContent = titulo(run); B.classList.toggle('intro', intro); if (!silent) hud(false); pintaPausa(); pintaModo(); $('#bFav').setAttribute('aria-pressed', 'false'); cta(); despierta();
 }
 /* la frase del vídeo se ve también aquí, tal como saldrá */
 function ponFrase() { const r = run; if (!G || !r) return; r.texto = cfg.txt ? fraseDe(r.id, r.seed, r.sc, cfg.fr) : null; G.marco(r.texto ? MARCO[r.id] : undefined); G.text(null); const b = $('#otraFrase'); if (b) b.hidden = !cfg.txt; if (r.texto) letra.then(() => { if (run === r && r.texto) { G.text(lienzoFrase(r.texto)); if (ended || paused) repinta(); } }); else if (ended) repinta(); }
@@ -291,7 +291,7 @@ function pintaFavs() { $('#favNone').hidden = favs.length > 0; $('#favs').replac
 /* ---------- modos ---------- */
 const ZT = 1.014, pos = i => (i = MODES[i].h ?? i - MODES.filter(m => m.h != null || m.p != null).length, [[i % 8, 8], [Math.floor(i / 8), 5]].map(([k, n]) => (k * ZT + (ZT - 1) / 2) / (n * ZT - 1) * 100 + '%').join(' ')); let grupo = -1;
 /* los modos con h tienen su miniatura en la tira modos2.webp (8 x 1), y los que llevan p, en modos3.webp o, desde el 12, en modos4.webp; desde el 24, en modos5.webp (12 x 1) */
-const mini = (m, i) => m.lucha ? (() => { const f = run && run.sc.F; return f ? 'background:url(' + caras[f[0].def.id] + ') 0 50%/50% no-repeat,url(' + caras[f[1].def.id] + ') 100% 50%/50% no-repeat,var(--s2)' : ''; })() : m.p != null ? 'background:url(modos' + (3 + Math.floor(m.p / 12)) + '.webp) ' + (m.p % 12 * ZT + (ZT - 1) / 2) / (12 * ZT - 1) * 100 + '% 50%/' + 1200 * ZT + '% 101.4% no-repeat' : m.h == null ? 'background-position:' + pos(i) : 'background:url(modos2.webp) ' + pos(i).split(' ')[0] + ' 50%/811.2% 101.4% no-repeat';
+const mini = (m, i) => m.lucha ? (() => { const f = run && run.sc.F; return f ? 'background:url(' + caras[f[0].def.id] + ') 0 50%/50% no-repeat,url(' + caras[f[1].def.id] + ') 100% 50%/50% no-repeat,var(--s2)' : ''; })() : m.p != null ? 'background:url(modos' + (3 + Math.floor(m.p / 12)) + (m.p > 35 ? '.webp?v=2) ' : '.webp) ') + (m.p % 12 * ZT + (ZT - 1) / 2) / (12 * ZT - 1) * 100 + '% 50%/' + 1200 * ZT + '% 101.4% no-repeat' : m.h == null ? 'background-position:' + pos(i) : 'background:url(modos2.webp) ' + pos(i).split(' ')[0] + ' 50%/811.2% 101.4% no-repeat';
 /* ---------- lucha: su propia página, con las bolas para elegir ---------- */
 let caras = {}, hueco = 'a'; const duo = () => cfg.opt.lucha || {}, ponBola = (k, id) => { const o = { ...duo() }; if (id) o[k] = id; else delete o[k]; cfg.opt = { ...cfg.opt, lucha: o }; keep(); pintaLucha(); };
 const caraDe = id => el('span', { class: 'cara', style: id ? 'background-image:url(' + (caras[id] || '') + ')' : null }, id ? null : ico('dado'));
@@ -311,7 +311,7 @@ function elegir(id, solo = null) { cfg.mode = id; cfg.solo = solo; keep(); bag =
 function pintaModos() {
   $('#chips').replaceChildren(...['Todos', ...GROUPS].map((n, i) => el('button', { 'aria-pressed': String(grupo === i - 1), onclick: () => { grupo = i - 1; pintaModos(); } }, n)));
   const c = MODES.map((m, i) => ({ m, i })).filter(o => grupo < 0 || o.m.g === grupo).map(({ m, i }) => { const th = el('div', { class: 'th', style: mini(m, i) }), b = el('button', { class: 'card', 'data-id': m.id, 'aria-pressed': String(cfg.mode === m.id), onclick: () => elegir(m.id) }, th, el('h3', {}, m.n), el('p', {}, m.d)); b.addEventListener('pointerenter', e => e.pointerType === 'mouse' && viva(m.id, th)); b.addEventListener('pointerleave', () => viva(null)); return b; });
-  const gy = GROUPS.length - 1; if (grupo === gy) c.unshift(el('button', { class: 'card azar', 'data-id': 'azar', 'data-solo': gy, 'aria-pressed': String(cfg.mode === 'azar' && cfg.solo === gy), onclick: () => elegir('azar', gy) }, el('div', { class: 'th' }, ico('dado')), el('h3', {}, 'Sorpresa de gym'), el('p', {}, 'Cada clic, otra prensa y otra canción, siempre de este apartado.'))); if (grupo < 0) c.unshift(el('button', { class: 'card azar', 'data-id': 'azar', 'aria-pressed': String(cfg.mode === 'azar' && cfg.solo == null), onclick: () => elegir('azar') }, el('div', { class: 'th' }, ico('dado')), el('h3', {}, 'Sorpresa'), el('p', {}, 'Cada clic, un modo distinto. Los ' + MODES.length + ' van saliendo sin repetirse.'))); $('#grid').replaceChildren(...c);
+  const gs = { 8: ['Sorpresa de gym', 'Cada clic, otra prensa y otra canción, siempre de este apartado.'], 9: ['Sorpresa relax', 'Cada clic, otra animación relajante, siempre de este apartado.'] }[grupo]; if (gs) { const gy = grupo; c.unshift(el('button', { class: 'card azar', 'data-id': 'azar', 'data-solo': gy, 'aria-pressed': String(cfg.mode === 'azar' && cfg.solo === gy), onclick: () => elegir('azar', gy) }, el('div', { class: 'th' }, ico('dado')), el('h3', {}, gs[0]), el('p', {}, gs[1]))); } if (grupo < 0) c.unshift(el('button', { class: 'card azar', 'data-id': 'azar', 'aria-pressed': String(cfg.mode === 'azar' && cfg.solo == null), onclick: () => elegir('azar') }, el('div', { class: 'th' }, ico('dado')), el('h3', {}, 'Sorpresa'), el('p', {}, 'Cada clic, un modo distinto. Los ' + MODES.length + ' van saliendo sin repetirse.'))); $('#grid').replaceChildren(...c);
 }
 /* al pasar el ratón, la tarjeta cobra vida */
 let vG = null, vR = null, vT = 0; const vC = document.createElement('canvas');

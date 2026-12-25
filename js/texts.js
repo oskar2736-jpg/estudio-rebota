@@ -2,6 +2,14 @@
    La frase sale de la semilla, así una misma animación lleva siempre la misma; cfg.fr la cambia por la siguiente. */
 'use strict';
 const TEXTS = {
+  mezcla: ['Guess the final color 🎨', 'What color will it be? 👇', 'Wait for the final color 👀', 'Mixing colors until it is perfect 😌'],
+  corte: ['1 cut. Then 3. Then… 🔪', 'The last cut is the best 😌', 'Wait until it falls apart 🤤', 'So satisfying to slice 🔪'],
+  limpia: ['Wait for the last spot 😌', 'What is under all that dirt? 👀', 'Watch it get 100% clean 🧼', 'That one stubborn spot… 😳'],
+  cuentas: ['Wait until they all line up 🤯', '1000 beads. One perfect moment ✨', 'Out of sync… until the end 👀', 'Do not blink at the end 😌'],
+  rejilla: ['It always comes back together 😌', 'Thinner every time 🔪', 'How thin can it get? 👀', 'Wait for the perfect fit 🤤'],
+  encaja: ['Wait for the last piece 😌', 'Every piece fits perfectly 🧩', 'That last piece though 🤤', 'Your brain needs this 🧠'],
+  seda: ['Guess the shape under the silk 👇', 'What is hiding here? 👀', 'Wait for the last shape 😌', 'So smooth 🤤'],
+  nuncatoca: ['It never touches the rings 😳', 'Perfect timing, every time 😌', 'One more ring each round 👀', 'Will it ever touch? 👇'],
   gympress: ['Wait for the drop 🔥', 'Every kick makes more 💥', 'One more rep 💪', 'Sound on for this one 🔊'],
   gymside: ['Perfectly on beat 😮‍💨', 'Left. Right. DROP. 🔥', 'It never misses the beat 🔊', 'Keep moving 🏃'],
   gymclap: ['Every clap doubles them 👏', 'Wait for the drop 🔥', 'Clap. Clap. Chaos 🤯', 'Sound on 🔊'],
@@ -97,7 +105,7 @@ function fraseDe(id, seed, sc, fr = 0) { const l = (sc && sc.frases && sc.frases
 /* descripción para publicar: una frase del modo (otra que la del vídeo), una llamada y cinco hashtags, que es el máximo que
    admiten Instagram y TikTok. k: cuántas veces se ha pedido otra */
 const LLAMA = ['Follow for a new one every day 🔁', 'Send this to someone who needs it 😌', 'Save it for later 🔖', 'Did you watch until the end? 👀', 'Rate it from 1 to 10 👇'];
-const TAGS = [['bouncingball', 'ballescape'], ['multiply', 'bouncingball'], ['simulation', 'marblerun'], ['visualart', 'loop'], ['space', 'visualart'], ['bouncingball', 'ballescape'], ['hydraulicpress', 'multiply'], ['multiply', 'chaos'], ['gymmotivation', 'workoutmusic']];
+const TAGS = [['bouncingball', 'ballescape'], ['multiply', 'bouncingball'], ['simulation', 'marblerun'], ['visualart', 'loop'], ['space', 'visualart'], ['bouncingball', 'ballescape'], ['hydraulicpress', 'multiply'], ['multiply', 'chaos'], ['gymmotivation', 'workoutmusic'], ['relaxing', 'calm']];
 function descripcion(r, k = 0, fr = 0) {
   const m = MODE[r.id], x = (r.seed >>> 5) + k, frase = fraseDe(r.id, r.seed, r.sc, fr + 1 + k) || 'So satisfying 😌', ll = LLAMA.filter(l => !(/👇|\?/.test(frase) && /👇|\?/.test(l))), T = r.snd.tema;
   const son = T ? T.li === 'cow' ? 'phonk' : T.kick === 'gaba' ? 'hardcore' : T.kick === 'hard' ? 'hardstyle' : 'edm' : r.snd.song ? 'pianomusic' : 'asmr', modo = m.lucha ? ['ballfight', 'whowillwin'] : TAGS[m.g] || TAGS[0];
