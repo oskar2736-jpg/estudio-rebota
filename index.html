@@ -331,6 +331,14 @@ kbd{display:inline-block;min-width:26px;padding:2px 8px;border-radius:8px;backgr
 .listo .btn{width:100%;min-height:52px}
 .desc{display:grid;gap:8px}.desc[hidden]{display:none}.desc label{font-weight:600}.desc small{font-weight:400;color:var(--mu);margin-left:4px}.desc div{display:grid;grid-template-columns:1fr 1fr;gap:8px}.listo .desc .btn{min-height:44px}
 .desc textarea{width:100%;box-sizing:border-box;padding:12px 14px;border:1px solid var(--s3,rgb(255 255 255/.14));border-radius:16px;background:var(--s2);color:var(--tx);font:inherit;font-size:16px;line-height:1.4;resize:none;-webkit-user-select:text;user-select:text}
+.listo.agenda>:not(header,#lProg,#lNota){display:none!important}.listo.agenda{width:min(460px,calc(100vw - 32px))}
+.pr{display:grid;gap:14px}.pr h3{font-size:16px}.pr .cta{width:100%}.pr .cta:disabled{opacity:.45;cursor:default}
+.dias{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}.horas{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.dias button,.horas button{position:relative;min-height:44px;padding:4px 2px;border-radius:12px;background:var(--s2);font-size:14px;font-variant-numeric:tabular-nums}.dias button{display:grid;place-content:center;justify-items:center;min-height:56px;line-height:1.2}.dias small{color:var(--mu);font-size:13px}.dias b{font-size:17px}
+.pr button:disabled{cursor:default}.horas button:disabled{background:none;color:var(--mu);opacity:.55}.dias button[aria-pressed=true],.horas button[aria-pressed=true]{background:var(--tx);color:#0b0b0e}.dias button[aria-pressed=true] small{color:inherit}
+.horas .ok{background:#12341f;color:#8df0ae}.horas .ok[aria-pressed=true]{background:#8df0ae;color:#0b2414}.horas .medio{background:#3a2c10;color:#ffd48a}.horas .medio[aria-pressed=true]{background:#ffd48a;color:#2a1c00}
+.pr .tick{width:16px;height:16px;stroke:#0b2414;stroke-width:3.5;padding:2px;border-radius:50%;background:#3ddc78;vertical-align:-3px}.dias .tick,.horas .tick,.horas i{position:absolute;top:-4px;right:-3px}.horas i{width:16px;height:16px;border-radius:50%;background:#ffbf4d;color:#2a1c00;font:700 12px/16px Figtree,sans-serif}
+.que{display:grid;gap:8px;padding:14px;border-radius:16px;background:var(--s2)}.que b{overflow-wrap:anywhere}.que ul{margin:0;padding:0;list-style:none}.que li{display:flex;justify-content:space-between;padding:4px 0;color:var(--mu)}.que li.ok{color:var(--tx)}.que div,.pr .dos{display:grid;grid-template-columns:1fr 1fr;gap:8px}.que div:has([hidden]){grid-template-columns:1fr}.que .btn{background:var(--s3);min-height:44px}
 </style>
 <dialog class="listo" id="listo" aria-labelledby="listoT">
   <header><h2 id="listoT">Vídeo listo</h2><button class="x" id="lX" aria-label="Cerrar"><svg class="i"><use href="#x"/></svg></button></header>
@@ -338,6 +346,14 @@ kbd{display:inline-block;min-width:26px;padding:2px 8px;border-radius:8px;backgr
   <div class="desc" id="lDesc"><label for="lTexto">Descripción <small id="lDescT">se copia sola al compartir</small></label><textarea id="lTexto" rows="5" spellcheck="false"></textarea><div><button class="btn" id="lOtra"><svg class="i"><use href="#dado"/></svg>Otra</button><button class="btn" id="lCopia">Copiar</button></div></div>
   <button class="cta" id="lComp"><svg class="i"><use href="#comp"/></svg>Compartir</button>
   <div class="abre" id="lAbre" hidden><p id="lAbreT">¿No salen Instagram o TikTok? Pulsa Compartir, elige <b>Guardar vídeo</b> y abre la app desde aquí:</p><button class="btn" id="lTres" data-red="Tres" type="button" style="width:100%;margin-bottom:8px" hidden>Las tres a la vez</button><button class="btn" id="lAmbos" data-red="Ambos" type="button" style="width:100%;margin-bottom:8px" hidden>Instagram + TikTok</button><div><a class="btn" data-red="Instagram" href="instagram://camera">Instagram</a><a class="btn" data-red="TikTok" href="snssdk1233://">TikTok</a><a class="btn" id="lYt" data-red="YouTube" href="https://www.youtube.com/upload" hidden>YouTube</a></div></div>
+  <section class="pr" id="lProg" aria-label="Programar" hidden>
+    <h3>Programar</h3>
+    <div class="dias" id="pDias" role="group" aria-label="Día"></div>
+    <div class="horas" id="pHoras" role="group" aria-label="Hora"></div>
+    <div class="que" id="pQue" hidden><b id="pNom"></b><ul id="pRedes"></ul><div><button class="btn" id="pMarca" type="button">Ya está programado</button><button class="btn" id="pQuita" type="button">Liberar esta hora</button></div></div>
+    <button class="cta" id="pVa" type="button"></button>
+    <div class="dos"><button class="btn" id="pAtras" type="button">Volver</button><button class="btn" id="pYa" type="button">Publicar ahora</button></div>
+  </section>
   <button class="btn" id="lBaja"><svg class="i"><use href="#baja"/></svg>Guardar en el dispositivo</button>
   <p class="note" id="lNota" role="status"></p>
 </dialog>
@@ -383,6 +399,6 @@ kbd{display:inline-block;min-width:26px;padding:2px 8px;border-radius:8px;backgr
 <script src="js/catalog.js?v=7"></script><script src="js/fight.js?v=9"></script>
 <script src="js/mp4-muxer.js"></script>
 <script src="js/export.js?v=9"></script>
-<script src="js/app.js?v=25"></script>
+<script src="js/app.js?v=26"></script>
 </body>
 </html>

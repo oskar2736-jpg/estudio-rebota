@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Rebota: subir a Instagram, TikTok y YouTube",
-  "version": "1.2.1",
-  "description": "Lleva el vídeo y la descripción de Estudio Rebota a la ventana de subir de Instagram, TikTok o YouTube. Publicar lo haces tú.",
+  "version": "1.3.0",
+  "description": "Lleva el vídeo y la descripción de Estudio Rebota a la ventana de subir de Instagram, TikTok o YouTube. Publicar lo haces tú; programar lo hace ella el día y la hora que elijas.",
   "minimum_chrome_version": "111",
   "permissions": ["storage", "unlimitedStorage"],
   "background": { "service_worker": "fondo.js" },
@@ -10,6 +10,8 @@
     { "matches": ["https://oskar2736-jpg.github.io/estudio-rebota/*"], "js": ["rebota.js"], "run_at": "document_start" },
     { "matches": ["https://www.instagram.com/*"], "js": ["sonido.js"], "run_at": "document_start", "world": "MAIN" },
     { "matches": ["https://www.instagram.com/*"], "js": ["comun.js", "instagram.js"], "run_at": "document_idle" },
+    { "matches": ["https://business.facebook.com/*"], "js": ["elige.js"], "run_at": "document_start", "world": "MAIN" },
+    { "matches": ["https://business.facebook.com/*"], "js": ["comun.js", "meta.js"], "run_at": "document_idle" },
     { "matches": ["https://www.tiktok.com/*"], "js": ["comun.js", "tiktok.js"], "run_at": "document_idle" },
     { "matches": ["https://studio.youtube.com/*"], "js": ["comun.js", "youtube.js"], "run_at": "document_idle" }
   ]

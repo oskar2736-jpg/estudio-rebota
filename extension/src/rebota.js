@@ -12,10 +12,15 @@ addEventListener('message', async ev => {
   const m = ev.data; if (ev.source !== window || ev.origin !== location.origin || !m || m.rebota !== 'subir' || !(m.video instanceof Blob)) return;
   let ok = false;
   try {
-    await chrome.storage.local.clear(); let n = 0; const port = m.red !== 'TikTok' && m.red !== 'YouTube' ? sacaPortada(m.video) : null;
+    { const t = await chrome.storage.local.get(null); await chrome.storage.local.remove(Object.keys(t).filter(k => k === 'envio' || /^v\d+$/.test(k))); } let n = 0; const port = m.red !== 'TikTok' && m.red !== 'YouTube' && !m.cuando ? sacaPortada(m.video) : null;
     for (let i = 0; i < m.video.size; i += TROZO) await chrome.storage.local.set({ ['v' + n++]: await b64(m.video.slice(i, i + TROZO)) });
-    await chrome.storage.local.set({ envio: { n, red: m.red, nombre: String(m.nombre), tipo: 'video/mp4', texto: String(m.texto || ''), portada: await port, hora: Date.now() } });
+    await chrome.storage.local.set({ envio: { n, red: m.red, nombre: String(m.nombre), tipo: 'video/mp4', texto: String(m.texto || ''), portada: await port, hora: Date.now(), ...(m.cuando ? { cuando: String(m.cuando), redes: [].concat(m.redes || []).map(String) } : {}) } });
     const r = await chrome.runtime.sendMessage({ que: 'abre', red: m.red, pan: [screen.availLeft || 0, screen.availTop || 0, screen.availWidth, screen.availHeight] }); ok = !!(r && r.ok);
   } catch (e) { }
   postMessage({ rebota: 'subida', ok, id: m.id }, location.origin);
 });
+
+/* la agenda: la página pregunta qué hay programado y se entera al momento de los cambios */
+const cuenta = agenda => postMessage({ rebota: 'agenda', agenda: agenda || {} }, location.origin);
+chrome.storage.onChanged.addListener((c, donde) => { if (donde === 'local' && c.agenda) cuenta(c.agenda.newValue); });
+addEventListener('message', async ev => { const m = ev.data; if (ev.source !== window || ev.origin !== location.origin || !m || m.rebota !== 'agenda?') return; try { cuenta(await chrome.runtime.sendMessage({ que: 'agenda', cuando: m.cuando, haz: m.haz })); } catch (e) { } });

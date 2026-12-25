@@ -1,6 +1,6 @@
 /* Publicación → meter el vídeo → formato vertical → Siguiente → portada → Siguiente → descripción. El botón de compartir no se toca nunca */
 (async () => {
-  const e = await recoge('Instagram'); if (!e) return; const di = cartel(e.video, e.texto), AMANO = ' Hazlo a mano: pulsa Publicación y arrastra el vídeo.';
+  const e = await recoge('Instagram'); if (!e || e.cuando) return; const di = cartel(e.video, e.texto), AMANO = ' Hazlo a mano: pulsa Publicación y arrastra el vídeo.';
   const dialogo = () => [...document.querySelectorAll('[role=dialog]')].filter(visible).pop();
   const sitio = () => { const l = [...((dialogo() || document).querySelectorAll('input[type=file]'))]; return l.find(i => /video|mp4|quicktime/.test(i.accept || '')) || (dialogo() && l.find(i => !i.accept)) || null; };
   /* diciembre de 2026: el menú lateral trae «Publicación», que abre la ventana directamente. Antes era «Crear», con un menú donde se elegía «Publicación» */

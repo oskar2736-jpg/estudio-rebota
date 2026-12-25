@@ -201,10 +201,13 @@ $('#lComp').onclick = async () => {
 const conExt = () => PC && !!document.documentElement.dataset.subidor;
 /* varias redes a la vez: hace falta la extensión 1.1 o posterior; con YouTube, la 1.2 */
 const extDesde = n => { const [a, b] = (document.documentElement.dataset.subidor || '0.0').split('.').map(Number); return a > 1 || a === 1 && b >= n; };
-const porExt = red => new Promise(res => { const id = Math.random(), fin = ok => { removeEventListener('message', f); clearTimeout(t); res(ok); }, f = e => { if (e.source === window && e.data && e.data.rebota === 'subida' && e.data.id === id) fin(e.data.ok); }, t = setTimeout(() => fin(false), 60000); addEventListener('message', f); postMessage({ rebota: 'subir', id, red, nombre: listo.name, video: listo, texto: $('#lTexto').value }, location.origin); });
+const porExt = (red, mas) => new Promise(res => { const id = Math.random(), fin = ok => { removeEventListener('message', f); clearTimeout(t); res(ok); }, f = e => { if (e.source === window && e.data && e.data.rebota === 'subida' && e.data.id === id) fin(e.data.ok); }, t = setTimeout(() => fin(false), 60000); addEventListener('message', f); postMessage({ rebota: 'subir', id, red, nombre: listo.name, video: listo, texto: $('#lTexto').value, ...mas }, location.origin); });
+const pideExt = (son, v) => { const n = $('#lNota'), d = document.createElement('a'); d.href = 'extension/rebota-1.3.0.zip'; d.textContent = 'Descárgala aquí'; n.textContent = 'Para ' + son + ' necesitas la extensión de Chrome ' + v + ' o posterior. '; n.append(d, ', instálala y recarga esta página.'); n.scrollIntoView({ block: 'nearest' }); };
+let yaTres = false;
 for (const a of document.querySelectorAll('#lAbre .btn')) a.addEventListener('click', async ev => {
   const cual = a.dataset.red, dos = cual === 'Ambos' || cual === 'Tres', son = { Ambos: 'Instagram y TikTok', Tres: 'Instagram, TikTok y YouTube' }[cual] || cual;
-  if (dos && !extDesde(cual === 'Tres' ? 2 : 1) || cual === 'YouTube' && conExt() && !extDesde(2)) { ev.preventDefault(); const n = $('#lNota'), d = document.createElement('a'); d.href = 'extension/rebota-1.2.1.zip'; d.textContent = 'Descárgala aquí'; n.textContent = 'Para subirlo a ' + son + ' necesitas la extensión de Chrome ' + (cual === 'Ambos' ? '1.1.0' : '1.2.0') + ' o posterior. '; n.append(d, ', instálala y recarga esta página.'); n.scrollIntoView({ block: 'nearest' }); return; }
+  if (dos && !extDesde(cual === 'Tres' ? 2 : 1) || cual === 'YouTube' && conExt() && !extDesde(2)) { ev.preventDefault(); pideExt('subirlo a ' + son, cual === 'Ambos' ? '1.1.0' : '1.2.0'); return; }
+  if (cual === 'Tres' && !yaTres) { ev.preventDefault(); return abreProg(); }
   if (conExt()) {
     ev.preventDefault(); if (a.dataset.va) return; a.dataset.va = 1; $('#lV').pause(); copiaDesc(); if (run && !ended && !paused) pausar(true); const red = a.dataset.red; $('#lNota').textContent = 'Preparando el vídeo para ' + son + '…'; const ok = await porExt(red); delete a.dataset.va;
     $('#lNota').textContent = ok ? dos ? son + ' se han abierto en ' + (cual === 'Tres' ? 'tres' : 'dos') + ' ventanas, y el vídeo y la descripción se ponen solos. No las toques hasta que todos los carteles digan «Todo listo». Allí sólo te queda publicar.' : red + ' se ha abierto en otra pestaña, y el vídeo y la descripción se ponen solos. Allí sólo te queda publicar.' : 'La extensión no ha respondido. Recarga esta página y vuelve a probar, o guarda el vídeo y súbelo a mano.'; return;
@@ -214,8 +217,47 @@ for (const a of document.querySelectorAll('#lAbre .btn')) a.addEventListener('cl
   if (bajado !== listo) descarga(); const tecla = /Mac/.test(navigator.userAgent) ? 'Cmd + V' : 'Ctrl + V';
   $('#lNota').textContent = RED[a.dataset.red][1] + (await cop ? ' con ' + tecla + '.' : '. El navegador no ha dejado copiarla: usa el botón Copiar.'); $('#lNota').scrollIntoView({ block: 'nearest' });
 });
+/* ---- programar ---- la extensión pone el vídeo en las tres redes para un día y una hora en punto, y cuenta cómo ha quedado. Aquí se guarda, así que sigue estando al volver.
+   agenda = { «2026-12-27T18»: { nombre, redes: { Instagram: 'va' | 'ok' | 'no', … } } } */
+const REDES3 = ['Instagram', 'TikTok', 'YouTube'], DIAS = 10, H2 = n => String(n).padStart(2, '0'), claveDia = d => d.getFullYear() + '-' + H2(d.getMonth() + 1) + '-' + H2(d.getDate()), fechaDe = k => new Date(+k.slice(0, 4), k.slice(5, 7) - 1, +k.slice(8, 10), +k.slice(11, 13));
+let agenda = mem.get('rebota.agenda', {}), pDia = '', pHora = -1; for (const k in agenda) if (fechaDe(k) < Date.now() - 864e5) delete agenda[k];
+const faltan = x => REDES3.filter(r => !x || x.redes[r] !== 'ok'), hechoYa = x => !!x && !faltan(x).length, clave = () => pDia + 'T' + H2(pHora);
+const bonito = (k, o = { weekday: 'long', day: 'numeric', month: 'long' }) => fechaDe(k).toLocaleDateString('es-ES', o) + ' a las ' + fechaDe(k).getHours() + ':00';
+/* lo que diga la extensión manda, salvo que aquí ya constara como programado */
+addEventListener('message', e => {
+  if (e.source !== window || !e.data || e.data.rebota !== 'agenda') return; const x = e.data.agenda || {};
+  for (const k in agenda) for (const r in agenda[k].redes) if (agenda[k].redes[r] === 'va' && !(x[k] && x[k].redes[r] === 'va') && Date.now() - (agenda[k].hora || 0) > 6e4) agenda[k].redes[r] = 'no';
+  for (const k in x) { if (fechaDe(k) < Date.now() - 864e5) continue; const a = agenda[k] ||= { nombre: x[k].nombre, redes: {} }; for (const r in x[k].redes) if (a.redes[r] !== 'ok') a.redes[r] = x[k].redes[r]; }
+  mem.set('rebota.agenda', agenda); if ($('#lProg').hidden) return; pintaProg(); const y = pHora < 0 ? null : agenda[clave()];
+  if (y && y.hora && !$('#pVa').dataset.va && !Object.values(y.redes).includes('va')) $('#lNota').textContent = hechoYa(y) ? 'Programado en las tres para el ' + bonito(clave()) + '.' : 'Falta ' + faltan(y).join(' y ') + '. Mira qué dice el cartel de su ventana.';
+});
+const preguntaExt = (cuando, haz) => { if (extDesde(3)) postMessage({ rebota: 'agenda?', cuando, haz }, location.origin); };
+function abreProg(on = true) { $('#lProg').hidden = !on; $('#listo').classList.toggle('agenda', on); $('#listoT').textContent = on ? 'Las tres a la vez' : 'Vídeo listo'; $('#lNota').textContent = ''; if (!on) return; $('#lV').pause(); preguntaExt(); if (!pDia || fechaDe(pDia + 'T23') < Date.now()) { pDia = claveDia(new Date()); pHora = -1; } if (![...Array(24).keys()].some(puedeHora)) pDia = claveDia(new Date(Date.now() + 864e5)); pintaProg(); $('#listo').scrollTop = 0; }
+/* 40 minutos de margen para que suba el vídeo, y 10 días como mucho: es lo que deja TikTok. La hora que se salta al cambiar la hora de verano no existe */
+function puedeHora(h) { const f = fechaDe(pDia + 'T' + H2(h)); return f.getHours() === h && f - Date.now() > 40 * 60e3 && f - Date.now() < DIAS * 864e5; }
+function pintaProg() {
+  const TICK = '<svg class="i tick" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 13 5 5 9-11"/></svg>', hoy = new Date(), foco = document.activeElement && document.activeElement.dataset && (document.activeElement.dataset.d || document.activeElement.dataset.h);
+  $('#pDias').innerHTML = Array.from({ length: DIAS + 1 }, (_, i) => { const d = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() + i), k = claveDia(d), n = Object.keys(agenda).filter(x => x.startsWith(k) && hechoYa(agenda[x])).length; return '<button type="button" data-d="' + k + '" aria-pressed="' + (k === pDia) + '" aria-label="' + d.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' }) + (n ? ', ' + n + (n > 1 ? ' programados' : ' programado') : '') + '"><small>' + (i ? d.toLocaleDateString('es-ES', { weekday: 'short' }) : 'hoy') + '</small><b>' + d.getDate() + '</b>' + (n ? TICK : '') + '</button>'; }).join('');
+  $('#pHoras').innerHTML = Array.from({ length: 24 }, (_, h) => { const x = agenda[pDia + 'T' + H2(h)], ok = hechoYa(x), va = x && !ok && Object.values(x.redes).includes('va'); return '<button type="button" data-h="' + h + '" class="' + (ok ? 'ok' : x ? 'medio' : '') + '" aria-pressed="' + (h === pHora) + '"' + (x || puedeHora(h) ? '' : ' disabled') + ' aria-label="' + h + ':00' + (ok ? ', ya programado' : va ? ', programándose' : x ? ', incompleto' : '') + '">' + h + ':00' + (ok ? TICK : x ? '<i>' + (va ? '…' : '!') + '</i>' : '') + '</button>'; }).join('');
+  const x = pHora < 0 ? null : agenda[clave()], ok = hechoYa(x), va = x && Object.values(x.redes).includes('va'), b = $('#pVa'), corto = pHora < 0 ? '' : bonito(clave(), { weekday: 'short', day: 'numeric', month: 'short' }), f = faltan(x), puede = pHora >= 0 && puedeHora(pHora);
+  $('#pQue').hidden = !x; if (x) { $('#pNom').textContent = x.nombre; $('#pRedes').innerHTML = REDES3.map(r => { const e = x.redes[r]; return '<li class="' + (e === 'ok' ? 'ok' : '') + '">' + r + '<span>' + (e === 'ok' ? 'Programado ' + TICK : e === 'va' ? 'En marcha…' : 'Sin confirmar') + '</span></li>'; }).join(''); $('#pMarca').hidden = ok; }
+  b.hidden = ok; b.disabled = !puede || va || !!b.dataset.va; b.textContent = pHora < 0 ? 'Elige una hora' : va ? 'Programando…' : x ? 'Programar este vídeo en ' + f.join(' y ') : 'Programar: ' + corto;
+  if (foco) { const e = $('#lProg [data-d="' + foco + '"],#lProg [data-h="' + foco + '"]'); if (e) e.focus({ preventScroll: true }); }
+}
+$('#pDias').onclick = e => { const b = e.target.closest('button'); if (b) { pDia = b.dataset.d; if (pHora >= 0 && !puedeHora(pHora) && !agenda[clave()]) pHora = -1; pintaProg(); } };
+$('#pHoras').onclick = e => { const b = e.target.closest('button'); if (b) { pHora = +b.dataset.h; $('#lNota').textContent = ''; pintaProg(); $('#pVa').scrollIntoView({ block: 'nearest' }); } };
+$('#pAtras').onclick = () => abreProg(false); $('#pYa').onclick = () => { abreProg(false); yaTres = true; $('#lTres').click(); yaTres = false; };
+$('#pQuita').onclick = () => { const k = clave(); delete agenda[k]; mem.set('rebota.agenda', agenda); preguntaExt(k, 'quita'); pintaProg(); $('#lNota').textContent = 'Hora libre en esta página. Si el vídeo ya estaba programado, bórralo también en cada red.'; };
+$('#pMarca').onclick = () => { const k = clave(); for (const r of REDES3) agenda[k].redes[r] = 'ok'; mem.set('rebota.agenda', agenda); preguntaExt(k, 'ok'); pintaProg(); };
+$('#pVa').onclick = async () => {
+  if (!extDesde(3)) return pideExt('programar', '1.3.0'); const b = $('#pVa'), k = clave(); if (b.dataset.va || !puedeHora(pHora)) return pintaProg(); const redes = faltan(agenda[k]);
+  b.dataset.va = 1; copiaDesc(); if (run && !ended && !paused) pausar(true); $('#lNota').textContent = 'Preparando el vídeo…'; const ant = agenda[k];
+  agenda[k] = { nombre: ant ? ant.nombre : $('#lTexto').value.trim().split('\n')[0].slice(0, 80) || listo.name, hora: Date.now(), redes: { ...(ant && ant.redes), ...Object.fromEntries(redes.map(r => [r, 'va'])) } }; pintaProg();
+  const ok = await porExt('Tres', { cuando: k, redes }); delete b.dataset.va; if (!ok) { if (ant) agenda[k] = ant; else delete agenda[k]; } mem.set('rebota.agenda', agenda); pintaProg();
+  $('#lNota').textContent = ok ? 'Programando para el ' + bonito(k) + '. No toques las ventanas hasta que sus carteles digan «Programado». Aquí saldrá el tick verde cuando ' + (redes.length > 1 ? 'todas lo confirmen.' : 'lo confirme.') : 'La extensión no ha respondido. Recarga esta página y vuelve a probar.'; $('#lNota').scrollIntoView({ block: 'nearest' });
+};
 $('#lBaja').onclick = async () => { const cop = copiaDesc(); descarga(); $('#lNota').textContent = 'Descarga iniciada. Búscalo en Descargas o en Archivos.' + (await cop ? ' La descripción ya está copiada, lista para pegar.' : ''); };
-$('#lX').onclick = () => $('#listo').close(); $('#listo').addEventListener('close', () => $('#lV').pause());
+$('#lX').onclick = () => $('#listo').close(); $('#listo').addEventListener('close', () => { $('#lV').pause(); abreProg(false); });
 function cta() { const s = $('#bSave span'); s.textContent = lastBlob ? 'Compartir vídeo' : cfg.many > 1 ? 'Crear ' + cfg.many + ' vídeos' : 'Crear vídeo'; $('#saveHint').textContent = (cfg.many > 1 ? cfg.many + ' animaciones distintas en un .zip, cada una en ' : '') + 'MP4 vertical de ' + cfg.res + ' × ' + cfg.res * 16 / 9 + ' a ' + cfg.fps + ' fps, con sonido.'; }
 function progreso(p, t) { $('#prog').hidden = p === null; if (p === null) return; $('#dial').style.setProperty('--p', p * 100); $('#dial').textContent = Math.round(p * 100) + '%'; if (t) $('#progT').textContent = t; }
 
