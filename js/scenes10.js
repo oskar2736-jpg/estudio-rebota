@@ -6,12 +6,12 @@
 const vaiven = u => 2 * Math.abs(mod(u, 2) - 1) - 1;
 
 class Rara extends Prensa {
-  /* objeto redondo de radio R; con L, es una barra que va de a0 a L desde (x, y) en la dirección g. todo: duplica con sólo rozarlo */
+  /* objeto redondo de radio R; con L, es una barra que va de a0 a L desde (x, y) en la dirección g. */
   cosa(x, y, R, o = {}) { const p = { x, y, px: x, py: y, vx: 0, vy: 0, hw: 0, hh: 0, R, L: 0, a0: 0, f: 0, g: 0, pg: 0, w: 0, ...o }; p.pg = p.g; this.P.push(p); return p; }
   /* sitio que se deja libre junto a la pared: el justo para que quepa una bola */
   get aire() { return 2 * this.rb + 10; }
   update(dt) { for (const p of this.P) { p.pg = p.g; p.w = 0; } super.update(dt); }
-  mueve(dt) { this.cd = .4 + 25 * clamp(this.heat - this.t / this.T - .02, 0, .2); this.anda(dt); for (const p of this.P) p.w = (p.g - p.pg) / dt; if (this.since > 6) this.atrae(dt); }
+  mueve(dt) { this.anda(dt); for (const p of this.P) p.w = (p.g - p.pg) / dt; if (this.since > 6) this.atrae(dt); }
   /* la bola lleva mucho rato esquivando: se va desviando, poco a poco, hacia lo que tiene más cerca */
   atrae(dt) { const { B, P } = this, k = Math.min(1500, 500 * (this.since - 6)) * dt; for (let i = 0; i < Math.min(B.n, 6); i++) { let q = P[0], m = 1e9; for (const p of P) { const d = Math.hypot(p.x - B.x[i], p.y - B.y[i]); if (d < m) { m = d; q = p; } } B.vx[i] += (q.x - B.x[i]) / m * k; B.vy[i] += (q.y - B.y[i]) / m * k; } }
   toca(i, p) {
@@ -20,10 +20,8 @@ class Rara extends Prensa {
     const dx = B.x[i] - cx, dy = B.y[i] - cy, d = Math.hypot(dx, dy); if (d >= l) return; const nx = d ? dx / d : 0, ny = d ? dy / d : -1; let X = cx + nx * l, Y = cy + ny * l;
     /* si la sacaría de la caja, la desliza por la pared hasta que quepa */
     const mx = hx - r, my = hy - r; if (Math.abs(X) > mx) { X = Math.sign(X) * mx; Y = cy + (Math.sign(Math.abs(dy) > 4 ? dy : -cy) || 1) * Math.sqrt(Math.max(0, l * l - (X - cx) ** 2)); } if (Math.abs(Y) > my) { Y = Math.sign(Y) * my; X = clamp(cx + (Math.sign(Math.abs(dx) > 4 ? dx : -cx) || 1) * Math.sqrt(Math.max(0, l * l - (Y - cy) ** 2)), -mx, mx); }
-    this.empuja(i, { vx, vy }, X, Y, nx, ny); if (!this.mode && !p.no && (p.todo || vx * nx + vy * ny > 60) && this.t - B.a[i] > this.cd) this.dobla(i, -nx, -ny);
+    this.empuja(i, { vx, vy }, X, Y, nx, ny);
   }
-  /* con golpes casi seguidos, un sonido cada décima */
-  suena() { if (this.t - (this.ts || -1) < .1) { this.nue = this.sx = 0; this.since = 0; return; } this.ts = this.t; super.suena(); }
   golpe(p, k = .6) { p.f = 1; this.S.fx('thud', k, p.x / 500); this.shake(4); }
   /* bola más cercana a (x, y) */
   cerca(x, y) { const { B } = this; let b = -1, m = 1e9; for (let i = 0; i < B.n; i++) { const d = Math.hypot(B.x[i] - x, B.y[i] - y); if (d < m) { m = d; b = i; } } return b; }
@@ -91,7 +89,7 @@ SCENES.slam = class extends Rara {
 
 /* ===== Sierra: asoma por la pared y da vueltas a toda la caja ===== */
 SCENES.saw = class extends Rara {
-  init() { const { R } = this; this.caja({ g: 450, r: 34, T: 17 }); this.d = R.sign(); this.u = R.r(4); const n = this.o('n', () => R.pick([1, 2, 2])), r = this.o('rd', () => 120); for (let i = 0; i < n; i++) this.cosa(0, 0, r, { q: i * 4 / n, todo: true }); this.pon(); for (const p of this.P) { p.px = p.x; p.py = p.y; } this.empieza(R.r(-150, 150), R.r(-150, 150)); }
+  init() { const { R } = this; this.caja({ g: 450, r: 34, T: 17 }); this.d = R.sign(); this.u = R.r(4); const n = this.o('n', () => R.pick([1, 2, 2])), r = this.o('rd', () => 120); for (let i = 0; i < n; i++) this.cosa(0, 0, r, { q: i * 4 / n }); this.pon(); for (const p of this.P) { p.px = p.x; p.py = p.y; } this.empieza(R.r(-150, 150), R.r(-150, 150)); }
   pon() { for (const p of this.P) { const u = mod(this.u + p.q, 4), k = Math.floor(u), f = 2 * (u - k) - 1, { hx, hy } = this; [p.x, p.y] = k === 0 ? [f * hx, hy] : k === 1 ? [hx, -f * hy] : k === 2 ? [-f * hx, -hy] : [-hx, f * hy]; } }
   anda(dt) { this.u += this.d * dt * this.vel * .9; this.pon(); for (const p of this.P) p.g += this.d * dt * 9; }
   pinta(g, p) { const [x, y, a] = this.en(g, p), r = p.R, c = this.colP(), n = 16; g.glow(x, y, r * 1.6, this.hot(1), .2); for (let i = 0; i < n; i++) { const q = a + i * TAU / n, q2 = q + TAU / n, q3 = q + .1 * this.d + (this.d > 0 ? TAU / n * .8 : TAU / n * .2); g.tri(x + Math.cos(q) * r * .84, y + Math.sin(q) * r * .84, x + Math.cos(q2) * r * .84, y + Math.sin(q2) * r * .84, x + Math.cos(q3) * r * 1.03, y + Math.sin(q3) * r * 1.03, this.hot(.4)); } g.disc(x, y, r * .87, c); g.disc(x, y, r * .74, this.fondo()); for (let i = 0; i < 5; i++) { const q = a + i * TAU / 5; g.disc(x + Math.cos(q) * r * .48, y + Math.sin(q) * r * .48, r * .1, c); } g.disc(x, y, r * .2, this.hot()); }

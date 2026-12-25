@@ -28,18 +28,33 @@ class Prensa extends Arena {
   }
   pilla(p, nx, ny, g) { const { B } = this; for (let i = B.n - 1; i >= 0; i--) if (2 * B.r[i] + 34 >= g && this.delante(i, p, nx, ny, g)) this.dobla(i, nx, ny); }
   hijo() { return this.rb; }
-  /* si va por detrás de lo previsto, sale alguna más */
-  cuantas() { const f = this.B.n / Math.pow(this.N, clamp(this.t / this.T)); return this.kids + (f < .65) + (f < .4) + (f < .2) + (f < .08); }
-  /* la bola i se convierte en varias al momento; (nx, ny) mira hacia la pared contra la que estaba */
-  /* con muchas bolas ya, si va adelantado respecto a lo previsto sólo rebotan: así se llena poco a poco y no de golpe */
-  dobla(i, nx, ny, k = 1) {
-    if (this.B.n > 24 && this.B.n > Math.pow(this.N, Math.min(1, (this.t + 2.5) / this.T))) { this.since = 0; return; }
-    const { R, B } = this, n = Math.min(this.cuantas(i), Math.max(1, this.N + 6 - B.n)); if (n < 2) return; const r = this.hijo(i, n), x = B.x[i], y = B.y[i], c = B.c[i], l = Math.hypot(nx, ny), v = this.v * k; this.nue++; this.sx = (this.sx || 0) + x;
-    for (let j = 0; j < n; j++) { const f = (j + .5) / n * 2 - 1, a = Math.atan2(-ny, -nx) + f * 1.9 + R.r(-.15, .15), d = f * r * Math.min(n, 5), X = x + ny / l * d, Y = y - nx / l * d; let q = i; if (j) { q = this.suelta(X, Y, a, c + this.hs * j * R.r(.7, 1.5), r); if (q < 0) break; } else { B.r[i] = r; B.x[i] = clamp(X, r - this.hx, this.hx - r); B.y[i] = clamp(Y, r - this.hy, this.hy - r); B.a[i] = this.t; } B.vx[q] = Math.cos(a) * v; B.vy[q] = Math.sin(a) * v; B.b[q] = 1; }
-    if (this.nue < 12) { this.fx.wave(x, y, r * .8, r * 2.6 + 24, 6, this.L.ramp.cy(c), .4); this.fx.burst(x, y, 6, 380, 5, this.L.ramp.cy(c), .4); }
+  cuantas() { return this.kids; }
+  /* parte del vídeo que ha pasado, de 0 a 1 */
+  marcha() { return this.t / this.T; }
+  /* cuántas bolas caben ya en la caja. Las primeras, todas las que salgan; luego se va llenando poco a poco hasta N al final */
+  cupo() {
+    const F = Math.min(60, this.N * .4), c = clamp(this.marcha()); if (this.c1 === undefined) { if (this.B.n < F) return this.N; this.c1 = Math.min(c, .9); }
+    return F * Math.pow(this.N / F, clamp((c - this.c1) / (1 - this.c1)));
   }
+  /* algo toca la bola i: si es un toque nuevo, se duplica SIEMPRE. Mientras siguen pegadas es el mismo toque. (nx, ny): hacia la pared */
+  roza(i, nx, ny, k) { const { B, t } = this, ya = B.kt[i] > 0 && t - B.kt[i] < .1; B.kt[i] = t; if (!ya) this.dobla(i, nx, ny, k); }
+  /* la bola i se convierte en varias al momento; (nx, ny) mira hacia la pared contra la que estaba. Las que ya no caben salen
+     volando fuera de la caja: así cada golpe duplica y el vídeo no se llena en cuatro segundos */
+  dobla(i, nx, ny, k = 1) {
+    const { R, B, t } = this; if (this.mode || (B.a[i] > 0 && t - B.a[i] < .1)) return;      // recién nacida: es el mismo golpe
+    const n = Math.max(2, Math.round(this.cuantas(i))), q0 = Math.max(0, Math.min(B.max - B.n, Math.ceil(Math.min(this.N + 6, this.cupo() + 1)) - B.n)), r = this.hijo(i, n), x = B.x[i], y = B.y[i], c = B.c[i], l = Math.hypot(nx, ny) || 1, v = this.v * k; this.nue++; this.dup = (this.dup || 0) + 1; this.sx = (this.sx || 0) + x;
+    for (let j = 0; j < n; j++) {
+      const f = (j + .5) / n * 2 - 1, a = Math.atan2(-ny, -nx) + f * 1.9 + R.r(-.15, .15), d = f * r * Math.min(n, 5), X = x + ny / l * d, Y = y - nx / l * d, h = c + this.hs * j * R.r(.7, 1.5); let q = i;
+      if (j > q0) { this.sale(x, y, r, h); continue; }
+      if (j) { q = this.suelta(X, Y, a, h, r); if (q < 0) { this.sale(x, y, r, h); continue; } } else { B.r[i] = r; B.x[i] = clamp(X, r - this.hx, this.hx - r); B.y[i] = clamp(Y, r - this.hy, this.hy - r); }
+      B.a[q] = B.kt[q] = t; B.vx[q] = Math.cos(a) * v; B.vy[q] = Math.sin(a) * v; B.b[q] = 1;
+    }
+    if (B.n < 40) { this.fx.wave(x, y, r * .8, r * 2.6 + 24, 6, this.L.ramp.cy(c), .4); this.fx.burst(x, y, 6, 380, 5, this.L.ramp.cy(c), .4); }
+  }
+  /* la gemela que no cabe: salta fuera de la caja */
+  sale(x, y, r, c) { const { R } = this, a = Math.atan2(y, x) + R.r(-.5, .5), v = R.r(1300, 2000); this.fx.add(0, x, y, Math.cos(a) * v, Math.sin(a) * v - 250, r, r, 0, 0, this.L.ramp.cy(c), R.r(.75, 1), 900, 0); }
   /* un solo sonido y una sacudida por golpe, pille las bolas que pille */
-  suena() { const n = this.nue, s = this.sx / n / 500; this.nue = this.sx = 0; this.since = 0; this.golpes++; this.shake(3 + Math.min(9, n * 1.2)); this.S.fx('pop', .7, s); this.S.step(this.golpes % 12 + 3, 1, s); }
+  suena() { if (this.t - (this.ts ?? -1) < .1) { this.nue = this.sx = 0; this.since = 0; return; } this.ts = this.t; const n = this.nue, s = this.sx / n / 500; this.nue = this.sx = 0; this.since = 0; this.golpes++; this.shake(3 + Math.min(6, n * .8)); this.S.fx('pop', .7, s); this.S.step(this.golpes % 12 + 3, 1, s); }
 
   /* choca la bola i con la placa p */
   toca(i, p) {
@@ -48,8 +63,8 @@ class Prensa extends Arena {
     else if (ex + p.vx * Math.sign(dx) * .012 > ey + p.vy * Math.sign(dy) * .012) { nx = Math.sign(dx) || 1; pen = r - ex; } else { ny = Math.sign(dy) || 1; pen = r - ey; }
     this.empuja(i, p, B.x[i] + nx * pen, B.y[i] + ny * pen, nx, ny);
   }
-  /* saca la bola de la placa y la hace rebotar; nunca sale más lenta que la propia placa. Tras 4 s sin pillar ninguna (12 con la primera, que tiene gracia que se escape), el simple toque ya la duplica */
-  empuja(i, p, x, y, nx, ny) { const { B } = this, v = p.vx * nx + p.vy * ny, ya = B.b[i] > .75; B.x[i] = x; B.y[i] = y; if (this.bounce(i, -nx, -ny) && !ya) this.S.hit(clamp(.5 - y / 1100), .4, x / 500); const w = B.vx[i] * nx + B.vy[i] * ny, m = v * 1.08 + 60; if (w < m) { B.vx[i] += nx * (m - w); B.vy[i] += ny * (m - w); } if (this.since > (B.n < 2 ? 12 : 4) && v > 0 && !this.mode && !this.nue) this.dobla(i, -nx, -ny); }
+  /* saca la bola de la placa, la hace rebotar y la duplica; nunca sale más lenta que la propia placa. (dx, dy): otra dirección para las gemelas */
+  empuja(i, p, x, y, nx, ny, dx = -nx, dy = -ny, k = 1) { const { B } = this, v = p.vx * nx + p.vy * ny, ya = B.b[i] > .75; B.x[i] = x; B.y[i] = y; if (this.bounce(i, -nx, -ny) && !ya) this.S.hit(clamp(.5 - y / 1100), .4, x / 500); const w = B.vx[i] * nx + B.vy[i] * ny, m = v * 1.08 + 60; if (w < m) { B.vx[i] += nx * (m - w); B.vy[i] += ny * (m - w); } this.roza(i, dx, dy, k); }
   paredes(i) {
     const { B, hx, hy } = this, r = B.r[i]; if (B.x[i] > hx - r) { B.x[i] = hx - r; this.muro(i, 1, 0, 0); } else if (B.x[i] < r - hx) { B.x[i] = r - hx; this.muro(i, -1, 0, 1); }
     if (B.y[i] > hy - r) { B.y[i] = hy - r; this.muro(i, 0, 1, 2); } else if (B.y[i] < r - hy) { B.y[i] = r - hy; this.muro(i, 0, -1, 3); }
@@ -133,7 +148,6 @@ SCENES.pressrush = class extends Prensa {
 SCENES.presssplit = class extends PrensaLado {
   init() { this.monta({ dur: 1.25, alto: .72, r: 150, v: 620, g: 420, T: 31 }); this.rfijo = true; this.rm = this.o('rm', () => 21) * this.tb; this.N = Math.min(1200, Math.round(.7 * 4 * this.hx * this.hy / PI / this.rm ** 2)); }
   /* los trozos crecen un poco al separarse: así, cuando todos miden rm, la caja está llena */
-  cuantas(i) { return this.B.r[i] * this.mengua(this.kids) < this.rm * .8 ? (this.t > this.T * .8 && this.B.r[i] < this.rm * 1.3 ? 2 : 1) : super.cuantas(i); }
   mengua(n) { return Math.pow(this.rm / this.br, Math.log(n) / Math.log(this.N)); }
   hijo(i, n) { return Math.max(this.rm * .8, this.B.r[i] * this.mengua(n)); }
 };
@@ -170,7 +184,7 @@ SCENES.pressdisc = class extends Prensa {
   mueve(dt) {
     const p = this.D, { B } = this, V = 940 * this.vel * dt; this.rim.step(dt); this.busca(dt); const cx = Math.cos(this.a), cy = Math.sin(this.a); let hay = false; for (let i = 0; i < B.n && !hay; i++) hay = Math.hypot(B.x[i], B.y[i]) > this.Rw - this.rd && (B.x[i] * cx + B.y[i] * cy) > .86 * Math.hypot(B.x[i], B.y[i]);
     const X = this.Rw - this.rd - (hay ? 2 * this.rb + 14 : 12), tx = cx * X - p.x, ty = cy * X - p.y, d = Math.hypot(tx, ty) || 1, fin = d <= V || p.x * cx + p.y * cy >= X, m = Math.min(V, d); if (!fin || d <= V) { p.x += tx / d * m; p.y += ty / d * m; } p.g += m / p.R * (tx > 0 ? 1 : -1); if (!fin) return;
-    const s = 40 + clamp(this.since - 1.8, 0, 12) * 30; for (let i = B.n - 1; i >= 0; i--) { const x = B.x[i] - p.x, y = B.y[i] - p.y, l = Math.hypot(x, y) || 1; if ((x * cx + y * cy) / l > .2 && this.land(p.x, p.y, Math.atan2(y, x), this.Rw)[2] - p.R - 2 * B.r[i] < s) { const q = Math.hypot(B.x[i], B.y[i]) || 1; this.dobla(i, B.x[i] / q, B.y[i] / q); } }
+    const s = 40; for (let i = B.n - 1; i >= 0; i--) { const x = B.x[i] - p.x, y = B.y[i] - p.y, l = Math.hypot(x, y) || 1; if ((x * cx + y * cy) / l > .2 && this.land(p.x, p.y, Math.atan2(y, x), this.Rw)[2] - p.R - 2 * B.r[i] < s) { const q = Math.hypot(B.x[i], B.y[i]) || 1; this.dobla(i, B.x[i] / q, B.y[i] / q); } }
     p.f = 1; this.rim.hit(this.a, 420); this.S.fx('thud', .6, p.x / 500); this.apunta();
   }
   toca(i, p) { const { B } = this, r = B.r[i], dx = B.x[i] - p.x, dy = B.y[i] - p.y, d = Math.hypot(dx, dy) || 1, l = r + p.R; if (d < l) this.empuja(i, p, p.x + dx / d * l, p.y + dy / d * l, dx / d, dy / d); }
@@ -201,8 +215,8 @@ SCENES.pressroll = class extends Prensa {
     const p = this.D, { B, d } = this, V = 560 * this.vel * dt; let hay = false; for (let i = 0; i < B.n && !hay; i++) hay = (B.x[i] - p.x) * d > p.R * .5 && B.y[i] > p.y - p.R * .5; const l = this.hx - p.x * d - p.R - (hay ? 2 * this.rb + 6 : 4), m = Math.max(0, Math.min(V, l)); p.x += d * m; p.g += d * m / p.R; if (l <= V) { this.tope(p, d, 0, .7, !hay); this.d = -d; }
   }
   toca(i, p) {
-    const { B } = this, r = B.r[i], dx = B.x[i] - p.x, dy = B.y[i] - p.y, D = Math.hypot(dx, dy) || 1, l = r + p.R; if (D >= l) return; const nx = dx / D, ny = dy / D, s = Math.sign(nx) || 1; this.empuja(i, p, p.x + nx * l, p.y + ny * l, nx, ny);
-    if (!this.mode && p.vx * nx > 0 && ny > .05 - clamp(this.since - .8, 0, 2) * .5 && this.t - B.a[i] > .5) { const lad = Math.abs(B.x[i]) > this.hx - r - 60; this.dobla(i, lad ? s * .45 : -s * .4, 1, 1.1); }
+    const { B } = this, r = B.r[i], dx = B.x[i] - p.x, dy = B.y[i] - p.y, D = Math.hypot(dx, dy) || 1, l = r + p.R; if (D >= l) return; const nx = dx / D, ny = dy / D, s = Math.sign(nx) || 1, X = p.x + nx * l, Y = p.y + ny * l;
+    if (p.vx * nx > 0 && ny > .05) this.empuja(i, p, X, Y, nx, ny, Math.abs(B.x[i]) > this.hx - r - 60 ? s * .45 : -s * .4, 1, 1.1); else this.empuja(i, p, X, Y, nx, ny);      // las de abajo salen hacia arriba
   }
   pinta(g, p) { disco(this, g, lerp(p.px, p.x, g.a), lerp(p.py, p.y, g.a), p.R, p.g, Math.max(0, p.f)); }
 };
@@ -224,6 +238,6 @@ SCENES.presskeys = class extends Prensa {
     for (const p of P) if (p.e === 1) { if (this.avanza(p, 0, 1, V, .9)) p.e = 2; } else if (p.e === 2) { p.y -= V; if (p.y <= this.y0) { p.y = this.y0; p.e = 0; } }
   }
   /* la columna llega hasta el techo: por encima de la cabeza no cabe ninguna bola, sólo se aparta a un lado */
-  toca(i, p) { const { B } = this, r = B.r[i], dx = B.x[i] - p.x; if (B.y[i] > p.y + p.hh * .4) return super.toca(i, p); if (Math.abs(dx) >= p.hw + r) return; let s = Math.sign(dx) || 1; if (Math.abs(p.x + s * (p.hw + r)) > this.hx - r) s = -s; B.x[i] = p.x + s * (p.hw + r); this.bounce(i, -s, 0); }
+  toca(i, p) { const { B } = this, r = B.r[i], dx = B.x[i] - p.x; if (B.y[i] > p.y + p.hh * .4) return super.toca(i, p); if (Math.abs(dx) >= p.hw + r) return; let s = Math.sign(dx) || 1; if (Math.abs(p.x + s * (p.hw + r)) > this.hx - r) s = -s; B.x[i] = p.x + s * (p.hw + r); this.bounce(i, -s, 0); this.roza(i, -s, 0); }
   dibuja(g) { for (const p of this.P) this.barra(g, p.x, -this.hy, p.x, lerp(p.py, p.y, g.a), p.hw * 1.5); }
 };

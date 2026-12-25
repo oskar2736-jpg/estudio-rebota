@@ -5,11 +5,11 @@
 const Gym = Base => class extends Base {
   /* tras caja(): un golpe en cada bombo, siempre; la prensa va a la velocidad que pida la canción */
   ritmo() {
-    const { S } = this; this.pu = S.pu; this.Tp = this.pu; this.fin = S.fin; this.dr = S.drops.slice(); this.T = S.fin; this.bt = 0; this.np = 0; this.pilladas = []; this.gol = 0;
+    const { S } = this; this.pu = S.pu; this.Tp = this.pu; this.fin = S.fin; this.dr = S.drops.slice(); this.T = S.fin; this.bt = 0; this.np = 0; this.gol = 0;
     /* cuántas bolas tiene que haber en cada momento, en escala logarítmica: [segundo, parte] */
     const [a, b] = S.drops, rr = S.plan.indexOf('r') * S.bar; this.cur = b ? [[0, 0], [a - .01, .42], [a, .56], [rr, .8], [b - .01, .84], [b, .92], [this.fin - 1.3, 1]] : [[0, 0], [a - .01, .42], [a, .56], [this.fin - 1.3, 1]];
   }
-  obj(t) { const l = this.cur; let i = 1; while (i < l.length - 1 && t > l[i][0]) i++; const [a, x] = l[i - 1], [b, y] = l[i]; return Math.pow(this.N, lerp(x, y, clamp((t - a) / (b - a)))); }
+  marcha() { const { t } = this, l = this.cur; let i = 1; while (i < l.length - 1 && t > l[i][0]) i++; const [a, x] = l[i - 1], [b, y] = l[i]; return lerp(x, y, clamp((t - a) / (b - a))); }
   /* añade una placa que golpea hacia (nx, ny) cada `cada` segundos; L: lo que recorre hasta tocar */
   prensa(x, y, hw, hh, nx, ny, L, o = {}) { return this.placa(x, y, hw, hh, { x0: x, y0: y, nx, ny, L, cada: this.Tp, off: 0, h: 4, n: 0, ...o }); }
   /* 0 en reposo, 1 en el golpe: baja de golpe justo a tiempo y vuelve con calma */
@@ -23,22 +23,17 @@ const Gym = Base => class extends Base {
   /* pulsos, drops y reparto de bolas nuevas; igual para todos los modos */
   reloj(dt) {
     const { t } = this; const n = Math.floor(t / this.pu + 1e-6); if (n > this.np) { this.np = n; this.bt = 1; if (this.S.drama()) { this.pc += .13; for (let k = 0; k < 4; k++) this.wf[k] = Math.max(this.wf[k], .55); } } this.bt *= Math.exp(-dt * 7);
-    if (this.pilladas.length) this.reparte(); if (this.dr.length && t >= this.dr[0] - 1e-6) { this.dr.shift(); this.drop(); } if (this.B.n < 9) this.guia(dt);
+    if (this.dr.length && t >= this.dr[0] - 1e-6) { this.dr.shift(); this.drop(); } if (this.B.n < 9) this.guia(dt);
   }
   golpea(p) { p.f = 1; this.gol = 1; this.coge(p, p.nx, p.ny, p.h); if (p.ny || p.nx) this.wf[p.nx > 0 ? 0 : p.nx < 0 ? 1 : p.ny > 0 ? 2 : 3] = 1; this.shake(this.S.drama() ? 11 : 6); this.chispas(p); }
   chispas(p) { const { R } = this, x = p.x + p.nx * (p.hw + p.h * .5), y = p.y + p.ny * (p.hh + p.h * .5), n = this.S.drama() ? 7 : 4; for (let j = 0; j < n; j++) { const u = R.r(-1, 1); this.fx.spark(x + (p.nx ? 0 : u * p.hw), y + (p.ny ? 0 : u * p.hh), 620, 6, this.L.ramp.cy(this.pc + u * .1), .4); } }
-  coge(p, nx, ny, g) { const { B } = this; for (let i = 0; i < B.n; i++) if (this.delante(i, p, nx, ny, g)) this.pilladas.push([i, nx, ny]); }
-  /* las pilladas se convierten en varias hasta llegar a lo que toca en ese momento de la canción */
-  reparte() {
-    const { B, R } = this, l = R.shuffle(this.pilladas); this.pilladas = []; let q = Math.ceil(Math.min(this.N, this.obj(this.t + this.Tp * .5)) - B.n); if (B.n < 24) q = Math.max(q, 1); q = Math.min(q, l.length * 4); if (q <= 0) return;
-    for (let k = 0; k < l.length && q > 0; k++) { const [i, nx, ny] = l[k], e = Math.min(4, Math.ceil(q / (l.length - k))); this.cu = 1 + e; q -= e; this.dobla(i, nx, ny); }
-  }
-  cuantas() { return this.cu; }
-  dobla(i, nx, ny, k = 1) { const n = this.cu, s = this.N; if (!n || n < 2) return; const t = this.t; this.N = Math.max(s, this.B.n + n); this.t = Math.max(t, this.T); super.dobla(i, nx, ny, k); this.t = t; for (let j = this.B.n - n + 1; j < this.B.n; j++) if (j >= 0) this.B.a[j] = t; this.N = s; }
+  /* las que están pegadas a la prensa en el golpe */
+  coge(p, nx, ny, g) { for (let i = this.B.n - 1; i >= 0; i--) if (this.delante(i, p, nx, ny, Math.min(g, this.B.r[i] + 14))) this.dobla(i, nx, ny); }
+  cuantas() { return 2; }
   suena() { this.nue = this.sx = 0; }                                              // la música ya lleva el golpe
   /* el drop: todas las bolas se duplican a la vez */
   drop() {
-    const { B, R, fx, L } = this; this.nue = 0; for (let i = B.n - 1; i >= 0; i--) this.pilladas.push([i, R.r(-1, 1), R.r(-1, 1)]); this.reparte(); this.fl = .3; this.shake(34); this.bt = 1.6; for (let k = 0; k < 3; k++) fx.wave(0, 0, 60 + k * 90, 760 + k * 260, 26 - k * 7, k ? L.ramp.cy(this.h0 + k * .3) : L.ink, .7 + k * .15);
+    const { B, R, fx, L } = this; this.nue = 0; for (let i = B.n - 1; i >= 0; i--) this.dobla(i, R.r(-1, 1), R.r(-1, 1)); this.fl = .3; this.shake(34); this.bt = 1.6; for (let k = 0; k < 3; k++) fx.wave(0, 0, 60 + k * 90, 760 + k * 260, 26 - k * 7, k ? L.ramp.cy(this.h0 + k * .3) : L.ink, .7 + k * .15);
     for (let j = 0; j < 46; j++) { const s = R.i(0, 3), u = R.r(-1, 1), x = s < 2 ? (s ? -1 : 1) * this.hx : u * this.hx, y = s < 2 ? u * this.hy : (s === 2 ? 1 : -1) * this.hy; fx.shard(x, y, x * R.r(.5, 1.5), y * R.r(.5, 1.5) - 200, R.r(14, 28), R.r(8, 13), L.ramp.cy(R.n()), R.r(.7, 1.3), 900); }
     for (let i = 0; i < B.n; i++) { const a = Math.atan2(B.y[i], B.x[i]) + R.r(-.6, .6); B.vx[i] = Math.cos(a) * this.v * 1.5; B.vy[i] = Math.sin(a) * this.v * 1.5; }
   }
@@ -47,7 +42,6 @@ const Gym = Base => class extends Base {
     const { B, t } = this; for (const p of this.P) { if (!p.cada) continue; const a = p.cada - mod(t - p.off, p.cada); if (a > .5 || a < .02) continue; let b = -1, m = 1e9; for (let i = 0; i < B.n; i++) { const d = p.nx ? B.y[i] - p.y : B.x[i] - p.x; if ((B.x[i] - p.x) * p.nx + (B.y[i] - p.y) * p.ny > 0 && Math.abs(d) < m) { m = Math.abs(d); b = i; } } if (b < 0) continue;
       const h = (p.nx ? p.hh : p.hw) * .6, c = p.nx ? p.y : p.x, w = p.nx ? B.y[b] : B.x[b], v = (clamp(w, c - h, c + h) - w) / a; if (Math.abs(w - c) < h) continue; const A = p.nx ? B.vy : B.vx; A[b] += clamp(v - A[b], -5200 * dt, 5200 * dt); }
   }
-  /* el toque suelto sólo rebota: aquí se duplica en el golpe y nada más */
   lleno() { return this.t >= this.fin - 1.15; }
   start(g, z = 1) { super.start(g, z * (1 + .007 * this.bt * (this.mode === 2 ? 0 : 1))); if (!this.L.light && this.mode < 2) g.glow(0, 0, 900, this.L.ramp.cy(this.pc), (this.S.drama() ? .15 : .06) * this.bt); }
   /* tubo del que cuelga una placa, desde su pared */
@@ -113,7 +107,7 @@ SCENES.gymwoof = class extends Gym(SCENES.pressdisc) {
   init() { const { R } = this; this.caja({ v: 700, g: 200, area: PI * 490 * 490, llena: .5 }); this.Rw = 500; this.ritmo(); this.r00 = this.o('rd', () => 150); this.rim = new Rim(this.Rw); this.D = { x: 0, y: 0, px: 0, py: 0, vx: 0, vy: 0, R: this.r00, hw: 0, hh: 0, f: 0, g: 0, off: 0 }; this.P.push(this.D); this.n = 0; this.vr = 0; this.suelta(R.r(230, 330) * R.sign(), R.r(-100, 100), R.r(TAU), this.h0); }
   mueve(dt) {
     const p = this.D, { B, Rw } = this; this.since = 0; this.rim.step(dt); let s = 0; for (let i = 0; i < B.n; i++) s += B.r[i] ** 2; const cab = Math.sqrt(Math.max(this.r00 ** 2, Rw * Rw - s / .74)), R1 = Math.max(this.r00 + 40, Math.min(cab, Rw - 2 * this.rb - 18)), a = p.R; p.cada = this.Tp; p.R = lerp(this.r00, R1, this.empuje(p, this.t)); this.vr = (p.R - a) / dt; p.g += dt * .25;
-    const n = Math.floor(this.t / this.Tp + 1e-6); if (n > this.n) { this.n = n; p.f = 1; const l = []; for (let i = 0; i < B.n; i++) { const d = Math.hypot(B.x[i], B.y[i]) || 1; l.push([i, B.x[i] / d, B.y[i] / d]); } this.pilladas = l; for (let k = 0; k < 10; k++) this.rim.hit(k * TAU / 10, this.S.drama() ? 230 : 120); this.shake(this.S.drama() ? 11 : 6); this.fx.wave(0, 0, p.R, Rw, 14, this.L.ramp.cy(this.pc), .3); }
+    const n = Math.floor(this.t / this.Tp + 1e-6); if (n > this.n) { this.n = n; p.f = 1; for (let i = B.n - 1; i >= 0; i--) { const d = Math.hypot(B.x[i], B.y[i]) || 1; if (d < p.R + B.r[i] + 14) this.dobla(i, B.x[i] / d, B.y[i] / d); } for (let k = 0; k < 10; k++) this.rim.hit(k * TAU / 10, this.S.drama() ? 230 : 120); this.shake(this.S.drama() ? 11 : 6); this.fx.wave(0, 0, p.R, Rw, 14, this.L.ramp.cy(this.pc), .3); }
     this.reloj(dt);
   }
   guia() { }

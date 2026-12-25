@@ -4,14 +4,14 @@
 class Balls {
   constructor(max) {
     this.max = max; this.n = 0;
-    for (const k of ['x', 'y', 'vx', 'vy', 'r', 'c', 'px', 'py', 'lx', 'ly', 'a', 'b', 'm']) this[k] = new Float32Array(max);
+    for (const k of ['x', 'y', 'vx', 'vy', 'r', 'c', 'px', 'py', 'lx', 'ly', 'a', 'b', 'm', 'kt']) this[k] = new Float32Array(max);
     this.nx = new Int32Array(max); this.head = new Int32Array(60000);
   }
   add(x, y, vx = 0, vy = 0, r = 10, c = 0) {
     if (this.n >= this.max) return -1; const i = this.n++;
-    this.x[i] = this.px[i] = this.lx[i] = x; this.y[i] = this.py[i] = this.ly[i] = y; this.vx[i] = vx; this.vy[i] = vy; this.r[i] = r; this.c[i] = c; this.a[i] = this.b[i] = 0; this.m[i] = 1; return i;
+    this.x[i] = this.px[i] = this.lx[i] = x; this.y[i] = this.py[i] = this.ly[i] = y; this.vx[i] = vx; this.vy[i] = vy; this.r[i] = r; this.c[i] = c; this.a[i] = this.b[i] = this.kt[i] = 0; this.m[i] = 1; return i;
   }
-  del(i) { const j = --this.n; if (i !== j) for (const k of ['x', 'y', 'vx', 'vy', 'r', 'c', 'px', 'py', 'lx', 'ly', 'a', 'b', 'm']) this[k][i] = this[k][j]; }
+  del(i) { const j = --this.n; if (i !== j) for (const k of ['x', 'y', 'vx', 'vy', 'r', 'c', 'px', 'py', 'lx', 'ly', 'a', 'b', 'm', 'kt']) this[k][i] = this[k][j]; }
   save() { this.px.set(this.x.subarray(0, this.n)); this.py.set(this.y.subarray(0, this.n)); }
   gx(i, a) { return this.px[i] + (this.x[i] - this.px[i]) * a; }
   gy(i, a) { return this.py[i] + (this.y[i] - this.py[i]) * a; }
