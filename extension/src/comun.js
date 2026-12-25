@@ -1,4 +1,4 @@
-/* herramientas de las dos webs. Nada de esto actúa si la pestaña no la ha abierto Estudio Rebota */
+/* herramientas de todas las webs. Nada de esto actúa si la pestaña no la ha abierto Estudio Rebota */
 const espera = ms => new Promise(r => setTimeout(r, ms));
 const visible = e => { if (!e || !e.isConnected) return false; const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden'; };
 const hasta = async (f, ms, cada = 300) => { const t = Date.now(); for (; ;) { const r = await f(); if (r) return r; if (Date.now() - t > ms) return null; await espera(cada); } };
@@ -25,7 +25,7 @@ const hecho = () => chrome.runtime.sendMessage({ que: 'hecho' }).catch(() => { }
 
 function mete(input, video) { const d = new DataTransfer(); d.items.add(video); input.files = d.files; input.dispatchEvent(new Event('input', { bubbles: true })); input.dispatchEvent(new Event('change', { bubbles: true })); }
 
-/* con las dos redes a la vez sólo una ventana tiene el teclado: se pide turno, se escribe y se suelta */
+/* con varias redes a la vez sólo una ventana tiene el teclado: se pide turno, se escribe y se suelta */
 const pideFondo = que => chrome.runtime.sendMessage({ que }).catch(() => null);
 async function conTurno(f, ms = 25e3) {
   const t = await hasta(() => pideFondo('turno'), ms, 200); if (t) await hasta(() => document.hasFocus(), 1200, 50);
