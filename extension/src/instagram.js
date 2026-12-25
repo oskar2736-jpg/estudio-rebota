@@ -75,9 +75,10 @@
     if (!port && tituloPort()) { di('Eligiendo la portada…'); port = await portada(); }
     if (sonPaso !== paso()) { sonPaso = paso(); await espera(250); await sonido(); }
     const b = sig(); if (!b || apagado(b)) { di.nota('Siguiente apagado'); await delante(); await espera(200); continue; }
-    if (igual < 4) di('Pasando a la descripción…'); else { di('Instagram no responde. Pulsa tú Siguiente y yo pongo la descripción.', true); di.nota('botones ' + botones()); }
+    if (igual < 3) di('Pasando a la descripción…'); else { di('Instagram no responde. Pulsa tú Siguiente y yo pongo la descripción.', true); di.nota('botones ' + botones()); }
     const antes = paso(), ido = () => caja() || !b.isConnected || paso() !== antes || !sig();
-    const ok = await conTurno(async () => { if (aviso()) return true; const c = sig(); if (!c) return true; pulsa[igual % 3](c); return hasta(ido, igual < 4 ? 1500 : 3000, 80); }, 6e3);
+    const ok = await conTurno(async () => { if (aviso()) return true; const c = sig(); if (!c) return true; pulsa[igual % 3](c); return hasta(ido, 2500, 80); }, 6e3)
+      || await hasta(() => aviso() || ido(), igual < 3 ? 8e3 : 12e3, 100);      // sin prisa: volver a pulsar puede hacer que Instagram empiece de nuevo
     di.nota(ok ? 'Siguiente responde' : 'Siguiente no responde (' + igual + ')'); igual = ok ? 0 : igual + 1; if (ok) sonPaso = null; await espera(200);
   }
   const forma = vertical ? '' : ' Comprueba que el recorte sea vertical (9:16).';

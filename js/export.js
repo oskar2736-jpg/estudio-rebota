@@ -96,7 +96,7 @@ async function montarVideo({ pedir, w, h, fps, sound, on, stop }, V, A) {
       for (let q = 0; q < nf; q++) {
         while (acc >= 1 - 1e-7 && !run.sc.done) { run.step(); acc -= 1; }
         g.begin(run.look, clamp(acc)); run.sc.draw(g); g.end();
-        const ts = { timestamp: Math.round(k * us), duration: Math.round(us) }, f = full ? new VideoFrame(g.yuv(), { ...ts, format: 'I420', codedWidth: w, codedHeight: h, colorSpace }) : new VideoFrame(cv, ts); enc.encode(f, { keyFrame: k % (fps * 2) === 0 }); f.close(); k++; acc += per;
+        const ts = { timestamp: Math.round(k * us), duration: Math.round(us) }, f = full ? new VideoFrame(g.yuv(), { ...ts, format: 'I420', codedWidth: w, codedHeight: h, colorSpace }) : new VideoFrame(cv, ts); enc.encode(f, { keyFrame: k % (fps / 2) === 0 }); f.close(); k++; acc += per;
         if (err) throw err; parar(); if (k % 3 === 0) { on(k / fps / total * .97); if (g.gl.isContextLost()) throw new Error('webgl perdido'); await pausa(); }
         // Safari vacía su cola antes de entregar los fotogramas: también se espera a que salgan, con un límite por si los retiene
         while (enc.encodeQueueSize > 8) { await espera(4); if (err) throw err; } if (WK) for (let i = 0; i < 250 && k - salen > 12; i++) { await espera(4); if (err) throw err; }
