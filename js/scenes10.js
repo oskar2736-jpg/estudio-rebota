@@ -15,7 +15,7 @@ class Rara extends Prensa {
   /* sitio de la pared contra el que va a apretar el objeto p */
   cita(p) { const { hx, hy } = this, m = this.rb, d = Math.hypot(p.vx, p.vy); if (d < 1) return [p.x, hy - m]; const vx = p.vx / d, vy = p.vy / d, a = vx ? ((vx > 0 ? hx : -hx) - p.x) / vx : 1e9, b = vy ? ((vy > 0 ? hy : -hy) - p.y) / vy : 1e9, k = Math.min(a, b); return [clamp(p.x + vx * k, m - hx, hx - m), clamp(p.y + vy * k, m - hy, hy - m)]; }
   /* con pocas bolas, o si hace rato que no pilla ninguna, las va desviando poco a poco hacia donde va a apretar */
-  atrae(dt) { const { B, P } = this, K = Math.min(4200, 1500 + 700 * this.since) * dt; for (let i = 0; i < Math.min(B.n, 6); i++) { let m = 1e9, X = 0, Y = 0; for (const p of P) { const [x, y] = this.cita(p, i), d = Math.hypot(x - B.x[i], y - B.y[i]); if (d < m) { m = d; X = x; Y = y; } } const s = Math.min(900, m * 5), l = m || 1, ax = (X - B.x[i]) / l * s - B.vx[i], ay = (Y - B.y[i]) / l * s - B.vy[i], a = Math.hypot(ax, ay) || 1, k = Math.min(1, K / a); B.vx[i] += ax * k; B.vy[i] += ay * k; } }
+  atrae(dt) { const { B, P } = this, K = (Math.min(4200, 1500 + 700 * this.since) + 1500 * clamp(this.since - 5, 0, 8)) * dt; for (let i = 0; i < Math.min(B.n, 6); i++) { let m = 1e9, X = 0, Y = 0; for (const p of P) { const [x, y] = this.cita(p, i), d = Math.hypot(x - B.x[i], y - B.y[i]); if (d < m) { m = d; X = x; Y = y; } } const s = Math.min(900, m * 5), l = m || 1, ax = (X - B.x[i]) / l * s - B.vx[i], ay = (Y - B.y[i]) / l * s - B.vy[i], a = Math.hypot(ax, ay) || 1, k = Math.min(1, K / a); B.vx[i] += ax * k; B.vy[i] += ay * k; } }
   toca(i, p) {
     const { B, hx, hy } = this, r = B.r[i], l = r + p.R; let cx = p.x, cy = p.y, vx = p.vx, vy = p.vy;
     if (p.L) { const c = Math.cos(p.g), s = Math.sin(p.g), u = clamp((B.x[i] - cx) * c + (B.y[i] - cy) * s, p.a0, p.L); cx += c * u; cy += s * u; vx -= s * u * p.w; vy += c * u * p.w; }
@@ -46,7 +46,7 @@ class Rara extends Prensa {
 
 /* ===== Maza: cuelga de una cadena y barre la caja de lado a lado ===== */
 SCENES.mace = class extends Rara {
-  init() { const { R } = this; this.caja({ g: 900, r: 36, T: 28, kids: 3 }); this.D = this.cosa(0, 0, this.o('rd', () => 125)); this.u = R.r(.2, .8) + R.i(0, 1); this.pon(); this.D.px = this.D.x; this.D.py = this.D.y; this.empieza(R.r(-300, 300), 380); }
+  init() { const { R } = this; this.caja({ r: 36, T: 28, kids: 3 }); this.D = this.cosa(0, 0, this.o('rd', () => 125)); this.u = R.r(.2, .8) + R.i(0, 1); this.pon(); this.D.px = this.D.x; this.D.py = this.D.y; this.empieza(R.r(-300, 300), 380); }
   pon() { const p = this.D, L = 2 * this.hy - p.R - this.aire, A = Math.asin((this.hx - p.R - this.aire) / L), a = A * vaiven(this.u); p.x = L * Math.sin(a); p.y = L * Math.cos(a) - this.hy; p.g = -a * 1.6; }
   anda(dt) { const u = this.u; this.u += dt * this.vel / .72; this.pon(); if (Math.floor(u) !== Math.floor(this.u)) this.golpe(this.D); }
   dibuja(g) { const [x, y] = this.en(g, this.D); this.cadena(g, 0, -this.hy, x, y, 34); g.disc(0, -this.hy, 26, this.colP()); }
@@ -54,7 +54,7 @@ SCENES.mace = class extends Rara {
 
 /* ===== Tres mazas: del mismo gancho, cada una a su ritmo ===== */
 SCENES.maces = class extends Rara {
-  init() { const { R } = this; this.caja({ g: 500, r: 32, T: 28, kids: 3 }); const r = this.o('rd', () => 74); [[300, .5], [600, .68], [0, .9]].forEach(([L, s]) => this.cosa(0, 0, r, { Lc: L, s, u: R.r(2) })); for (const p of this.P) { this.pon(p); p.px = p.x; p.py = p.y; } this.empieza(R.r(-300, 300), 400); }
+  init() { const { R } = this; this.caja({ r: 32, T: 28, kids: 3 }); const r = this.o('rd', () => 74); [[300, .5], [600, .68], [0, .9]].forEach(([L, s]) => this.cosa(0, 0, r, { Lc: L, s, u: R.r(2) })); for (const p of this.P) { this.pon(p); p.px = p.x; p.py = p.y; } this.empieza(R.r(-300, 300), 400); }
   pon(p) { if (p.s === .9) p.Lc = 2 * this.hy - p.R - this.aire; const a = Math.min(1.25, Math.asin(clamp((this.hx - p.R - this.aire) / p.Lc))) * vaiven(p.u); p.x = p.Lc * Math.sin(a); p.y = p.Lc * Math.cos(a) - this.hy; p.g = -a * 1.6; }
   anda(dt) { for (const p of this.P) { const u = p.u; p.u += dt * this.vel / p.s; this.pon(p); if (Math.floor(u) !== Math.floor(p.u)) this.golpe(p, .3); } }
   dibuja(g) { for (const p of this.P) { const [x, y] = this.en(g, p); this.cadena(g, 0, -this.hy, x, y, 20); } g.disc(0, -this.hy, 26, this.colP()); }
@@ -62,7 +62,7 @@ SCENES.maces = class extends Rara {
 
 /* ===== Demolición: la grúa va y viene, y la bola se balancea como quiere ===== */
 SCENES.crane = class extends Rara {
-  init() { const { R } = this; this.caja({ g: 900, r: 36, T: 23, kids: 3 }); this.Lc = 760; this.tx = 0; this.d = R.sign(); this.th = -.5 * this.d; this.om = 0; this.D = this.cosa(0, 0, this.o('rd', () => 125)); this.pon(); this.D.px = this.D.x; this.D.py = this.D.y; this.ptx = 0; this.empieza(this.d * R.r(200, 380), R.r(0, 380)); }
+  init() { const { R } = this; this.caja({ r: 36, T: 23, kids: 3 }); this.Lc = 760; this.tx = 0; this.d = R.sign(); this.th = -.5 * this.d; this.om = 0; this.D = this.cosa(0, 0, this.o('rd', () => 125)); this.pon(); this.D.px = this.D.x; this.D.py = this.D.y; this.ptx = 0; this.empieza(this.d * R.r(200, 380), R.r(0, 380)); }
   pon() { const p = this.D; p.x = this.tx + this.Lc * Math.sin(this.th); p.y = this.Lc * Math.cos(this.th) - this.hy; p.g = -this.th; }
   anda(dt) {
     const V = 680 * this.vel, p = this.D; this.ptx = this.tx; this.Lc = 2 * this.hy - p.R - this.aire - 70 * (1 - Math.cos(this.t * .9)); this.tx += this.d * V * dt; if (Math.abs(this.tx) > this.hx - 110) { this.tx = this.d * (this.hx - 110); this.d *= -1; this.om -= 2 * this.d * Math.min(V, 700) * Math.cos(this.th) / this.Lc; this.S.fx('tick', .3); }
@@ -74,7 +74,7 @@ SCENES.crane = class extends Rara {
 
 /* ===== Molinillo: mazas atadas al centro que recorren todo el borde ===== */
 SCENES.flail = class extends Rara {
-  init() { const { R } = this; this.caja({ g: 300, r: 32, T: 28, kids: 3 }); const n = this.o('n', () => R.pick([2, 3])), r = 88 - n * 5; this.a = R.r(TAU); this.d = R.sign(); for (let i = 0; i < n; i++) this.cosa(0, 0, r, { q: i * TAU / n }); this.pon(); for (const p of this.P) { p.px = p.x; p.py = p.y; } this.empieza(R.r(-120, 120), R.r(-120, 120)); }
+  init() { const { R } = this; this.caja({ r: 32, T: 28, kids: 3 }); const n = this.o('n', () => R.pick([2, 3])), r = 88 - n * 5; this.a = R.r(TAU); this.d = R.sign(); for (let i = 0; i < n; i++) this.cosa(0, 0, r, { q: i * TAU / n }); this.pon(); for (const p of this.P) { p.px = p.x; p.py = p.y; } this.empieza(R.r(-120, 120), R.r(-120, 120)); }
   pon() { for (const p of this.P) { const a = this.a + p.q, c = Math.cos(a), s = Math.sin(a), X = this.hx - p.R - this.aire, k = X / Math.pow(c ** 8 + s ** 8, 1 / 8); p.x = c * k; p.y = s * k; p.g = a * 2; } }
   cita(p, i) { const { B, hx, hy } = this, x = B.x[i], y = B.y[i], m = this.rb; return Math.abs(x) > Math.abs(y) ? [Math.sign(x) * (hx - m), y] : [x, Math.sign(y) * (hy - m)]; }
   anda(dt) { this.a += this.d * dt * this.vel * 2.5; this.pon(); }
@@ -83,7 +83,7 @@ SCENES.flail = class extends Rara {
 
 /* ===== Mazazo: un mazo enorme que cae a un lado y al otro ===== */
 SCENES.slam = class extends Rara {
-  init() { const { R } = this; this.caja({ g: 900, r: 36, v: 820, T: 28, kids: 3 }); this.K = this.o('rd', () => 62); this.H = this.K * 1.75; this.u = R.r(.3, .7) + R.i(0, 1); this.D = this.cosa(0, 0, this.K, { L: this.H, a0: -this.H }); this.pon(); this.D.px = this.D.x; this.D.py = this.D.y; this.D.pg = this.D.g; this.empieza(R.sign() * R.r(200, 380), R.r(100, 380)); }
+  init() { const { R } = this; this.caja({ r: 36, v: 820, T: 28, kids: 3 }); this.K = this.o('rd', () => 62); this.H = this.K * 1.75; this.u = R.r(.3, .7) + R.i(0, 1); this.D = this.cosa(0, 0, this.K, { L: this.H, a0: -this.H }); this.pon(); this.D.px = this.D.x; this.D.py = this.D.y; this.D.pg = this.D.g; this.empieza(R.sign() * R.r(200, 380), R.r(100, 380)); }
   /* el eje está a la altura justa para que la cabeza caiga plana contra el suelo */
   get eje() { return this.hy - this.H - this.K - this.aire; }
   pon() { const p = this.D, L = this.hx - this.K - 34, a = PI / 2 * vaiven(this.u); p.x = L * Math.sin(a); p.y = this.eje - L * Math.cos(a); p.g = a; }
@@ -95,7 +95,7 @@ SCENES.slam = class extends Rara {
 
 /* ===== Sierra: da vueltas a toda la caja pegada a la pared; la bola que queda entre las dos sale en dos ===== */
 SCENES.saw = class extends Rara {
-  init() { const { R } = this; this.caja({ g: 450, r: 34, T: 17, kids: 3 }); this.d = R.sign(); this.u = R.r(4); const n = this.o('n', () => R.pick([2, 2, 3])), r = this.o('rd', () => 120); for (let i = 0; i < n; i++) this.cosa(0, 0, r, { q: i * 4 / n }); this.pon(); for (const p of this.P) { p.px = p.x; p.py = p.y; } this.empieza(R.r(-150, 150), R.r(-150, 150)); }
+  init() { const { R } = this; this.caja({ r: 34, T: 17, kids: 3 }); this.d = R.sign(); this.u = R.r(4); const n = this.o('n', () => R.pick([2, 2, 3])), r = this.o('rd', () => 120); for (let i = 0; i < n; i++) this.cosa(0, 0, r, { q: i * 4 / n }); this.pon(); for (const p of this.P) { p.px = p.x; p.py = p.y; } this.empieza(R.r(-150, 150), R.r(-150, 150)); }
   pon() { for (const p of this.P) { const u = mod(this.u + p.q, 4), k = Math.floor(u), f = 2 * (u - k) - 1, hx = this.hx - p.R - this.aire, hy = this.hy - p.R - this.aire; [p.x, p.y] = k === 0 ? [f * hx, hy] : k === 1 ? [hx, -f * hy] : k === 2 ? [-f * hx, -hy] : [-hx, f * hy]; } }
   anda(dt) { this.u += this.d * dt * this.vel * .9; this.pon(); for (const p of this.P) p.g += this.d * dt * 9; }
   pinta(g, p) { const [x, y, a] = this.en(g, p), r = p.R, c = this.colP(), n = 16; g.glow(x, y, r * 1.6, this.hot(1), .2); for (let i = 0; i < n; i++) { const q = a + i * TAU / n, q2 = q + TAU / n, q3 = q + .1 * this.d + (this.d > 0 ? TAU / n * .8 : TAU / n * .2); g.tri(x + Math.cos(q) * r * .84, y + Math.sin(q) * r * .84, x + Math.cos(q2) * r * .84, y + Math.sin(q2) * r * .84, x + Math.cos(q3) * r * 1.03, y + Math.sin(q3) * r * 1.03, this.hot(.4)); } g.disc(x, y, r * .87, c); g.disc(x, y, r * .74, this.fondo()); for (let i = 0; i < 5; i++) { const q = a + i * TAU / 5; g.disc(x + Math.cos(q) * r * .48, y + Math.sin(q) * r * .48, r * .1, c); } g.disc(x, y, r * .2, this.hot()); }
@@ -103,7 +103,7 @@ SCENES.saw = class extends Rara {
 
 /* ===== Guantes: dos guantes de boxeo con muelle que apuntan y sueltan el puñetazo ===== */
 SCENES.glove = class extends Rara {
-  init() { const { R } = this; this.caja({ g: 400, r: 34, v: 740, T: 28 }); const r = this.o('rd', () => 88); for (const s of [-1, 1]) this.cosa(s * (this.hx - r * .55), R.r(-200, 200), r, { s, e: 0, x0: s * (this.hx - r * .55) }); this.k = R.i(0, 1); this.prox = .5; this.d = [1, -1]; this.empieza(R.r(-150, 150), R.r(-200, 200)); }
+  init() { const { R } = this; this.caja({ r: 34, v: 740, T: 28 }); const r = this.o('rd', () => 88); for (const s of [-1, 1]) this.cosa(s * (this.hx - r * .55), R.r(-200, 200), r, { s, e: 0, x0: s * (this.hx - r * .55) }); this.k = R.i(0, 1); this.prox = .5; this.d = [1, -1]; this.empieza(R.r(-150, 150), R.r(-200, 200)); }
   cita(p, i) { return [-p.s * (this.hx - this.rb), this.B.y[i]]; }
   anda(dt) {
     const { P, B } = this, V = 1750 * this.vel * dt; this.prox -= dt * this.vel; if (this.prox <= 0) { const p = P[this.k]; if (!p.e) { p.e = 1; this.k ^= 1; this.prox = .5; this.S.fx('whoosh', .3, p.x / 500); } }
@@ -120,7 +120,7 @@ SCENES.glove = class extends Rara {
 
 /* ===== Aletas: como en una máquina de petacos, pero no paran de aletear ===== */
 SCENES.flip = class extends Rara {
-  init() { const { R } = this; this.caja({ g: 850, r: 30, v: 800, T: 28 }); this.u = R.r(1); const L = this.o('rd', () => 330); for (const [s, y, k] of [[-1, 250, 0], [1, 250, 1], [-1, -190, 1], [1, -190, 0]]) this.cosa(s * this.hx, y, 27, { s, k, L }); this.pon(); for (const p of this.P) p.pg = p.g; this.empieza(R.r(-200, 200), R.r(-450, -350)); }
+  init() { const { R } = this; this.caja({ r: 30, v: 800, T: 28 }); this.u = R.r(1); const L = this.o('rd', () => 330); for (const [s, y, k] of [[-1, 250, 0], [1, 250, 1], [-1, -190, 1], [1, -190, 0]]) this.cosa(s * this.hx, y, 27, { s, k, L }); this.pon(); for (const p of this.P) p.pg = p.g; this.empieza(R.r(-200, 200), R.r(-450, -350)); }
   /* las puntas se juntan de dos en dos en el centro y luego aprietan contra el techo y el suelo, dejando siempre el mismo hueco */
   pon() { const e = this.aire, w = 27, T = (this.hy - 2 * w - 1.5 * e) / 2; for (const p of this.P) { p.y = Math.sign(p.y) * (T + w + e / 2); const a = Math.asin(Math.min(.93, T / p.L)) * vaiven(this.u + p.k); p.g = p.s < 0 ? a : PI - a; } }
   cita(p, i) { const Y = this.hy - this.rb, y = this.B.y[i]; return [p.x - p.s * p.L * .8, Math.abs(y) > Y / 2 ? Math.sign(y) * Y : 0]; }
@@ -130,7 +130,7 @@ SCENES.flip = class extends Rara {
 
 /* ===== Hélice: gira sin parar a ras del suelo mientras se pasea de lado a lado ===== */
 SCENES.blades = class extends Rara {
-  init() { const { R } = this; this.caja({ g: 900, r: 32, T: 28, kids: 3 }); this.d = R.sign(); this.w = R.sign(); this.L0 = this.o('rd', () => 270); const n = this.o('n', () => R.pick([2, 2, 3])); this.a = R.r(TAU); for (let i = 0; i < n; i++) this.cosa(0, 0, 25, { L: this.L0, a0: -this.L0, q: i * PI / n, i }); this.anda(0); for (const p of this.P) p.pg = p.g; this.empieza(-this.d * R.r(330, 420), R.r(-400, 400)); }
+  init() { const { R } = this; this.caja({ r: 32, T: 28, kids: 3 }); this.d = R.sign(); this.w = R.sign(); this.L0 = this.o('rd', () => 270); const n = this.o('n', () => R.pick([2, 2, 3])); this.a = R.r(TAU); for (let i = 0; i < n; i++) this.cosa(0, 0, 25, { L: this.L0, a0: -this.L0, q: i * PI / n, i }); this.anda(0); for (const p of this.P) p.pg = p.g; this.empieza(-this.d * R.r(330, 420), R.r(-400, 400)); }
   anda(dt) { const X = Math.max(20, this.hx - this.L0 - 25 - this.aire); this.a += this.w * dt * this.vel * 4.6; for (const p of this.P) { p.y = this.hy - this.L0 - 25 - this.aire; p.x += this.d * dt * this.vel * 230; p.g = this.a + p.q; } const x = this.P[0].x; if (x * this.d > X) { for (const p of this.P) p.x = this.d * X; this.d *= -1; this.S.fx('tick', .3); } }
   cita(p) { return [clamp(p.x + p.vx * .3, -this.hx + 60, this.hx - 60), this.hy - this.rb]; }
   dibuja(g) { const y = this.en(g, this.P[0])[1]; this.barra(g, -this.hx, y, this.hx, y, 18); }
@@ -139,7 +139,7 @@ SCENES.blades = class extends Rara {
 
 /* ===== Yoyó: sale disparado del centro hacia una bola y vuelve por su cuerda ===== */
 SCENES.yoyo = class extends Rara {
-  init() { const { R } = this; this.caja({ g: 350, r: 34, T: 28, kids: 3 }); this.D = this.cosa(0, 0, this.o('rd', () => 92)); this.a = 0; this.e = 1; this.empieza(R.r(-1, 1) > 0 ? 350 : -350, R.r(-300, 300)); this.apunta(); }
+  init() { const { R } = this; this.caja({ r: 34, T: 28, kids: 3 }); this.D = this.cosa(0, 0, this.o('rd', () => 92)); this.a = 0; this.e = 1; this.empieza(R.r(-1, 1) > 0 ? 350 : -350, R.r(-300, 300)); this.apunta(); }
   apunta() { const { B, R } = this, i = R.i(0, B.n - 1), t = Math.min(.3, Math.hypot(B.x[i], B.y[i]) / 1500 / this.vel); this.a = Math.atan2(B.y[i] + B.vy[i] * t, B.x[i] + B.vx[i] * t); }
   anda(dt) { const p = this.D, V = 2000 * this.vel * dt, c = Math.cos(this.a), s = Math.sin(this.a), M = (this.hx - p.R - this.aire) / Math.max(Math.abs(c), Math.abs(s)); let d = Math.hypot(p.x, p.y) + this.e * V; if (d >= M) { d = M; this.e = -1; this.golpe(p, .4); } else if (d <= 0) { d = 0; this.e = 1; this.apunta(); } const C = Math.cos(this.a), S = Math.sin(this.a); p.x = C * d; p.y = S * d; p.g += dt * 14 * this.e; }
   dibuja(g) { const [x, y] = this.en(g, this.D); g.line(0, 0, x, y, 8, this.colP(), .9); g.disc(0, 0, 22, this.colP()); }
@@ -148,7 +148,7 @@ SCENES.yoyo = class extends Rara {
 
 /* ===== Tragón: un bicho que va de lado a lado; muerde las bolas contra la pared y de cada una salen dos ===== */
 SCENES.eater = class extends Rara {
-  init() { const { R } = this; this.caja({ g: 350, r: 34, T: 28, kids: 3 }); this.d = R.sign(); const r = this.o('rd', () => 112); this.D = this.cosa(-this.d * (this.hx - r - 90), 0, r); this.boca = 0; this.empieza(this.d * R.r(100, 300), R.r(-300, 300)); }
+  init() { const { R } = this; this.caja({ r: 34, T: 28, kids: 3 }); this.d = R.sign(); const r = this.o('rd', () => 112); this.D = this.cosa(-this.d * (this.hx - r - 90), 0, r); this.boca = 0; this.empieza(this.d * R.r(100, 300), R.r(-300, 300)); }
   anda(dt) { const p = this.D, { B } = this, X = this.hx - p.R - this.aire, Y = this.hy - p.R - this.aire, i = this.presa({ ...p, hw: 0, hh: 0 }, this.d, 0), y = i >= 0 ? clamp(B.y[i], -Y, Y) : 0; p.x += this.d * 1150 * this.vel * dt; p.y += clamp(y - p.y, -720 * this.vel * dt, 720 * this.vel * dt); if (p.x * this.d >= X) { p.x = this.d * X; this.d *= -1; this.golpe(p, .4); } }
   pinta(g, p) {
     const { L } = this, [x, y] = this.en(g, p), r = p.R, d = this.d, m = .12 + .55 * Math.abs(Math.sin(this.t * 9 * this.vel)), c = this.L.ramp.cy(this.pc), k = mixL(c, [0, 0, 0], .8), n = 40, xs = [], ys = []; g.shadow(x, y, r, .3); g.glow(x, y, r * 1.6, c, .16); for (let i = 0; i <= n; i++) { const a = m + (TAU - 2 * m) * i / n; xs.push(x + Math.cos(a) * r * d); ys.push(y + Math.sin(a) * r); }
@@ -160,7 +160,7 @@ SCENES.eater = class extends Rara {
 
 /* ===== Serpiente: repta detrás de las bolas y duplica la que aplasta contra la pared ===== */
 SCENES.snake = class extends Rara {
-  init() { const { R } = this; this.caja({ g: 250, r: 32, v: 680, T: 25, kids: 3 }); const n = this.n = this.o('n', () => R.i(9, 13)); this.a = R.r(TAU); this.H = []; for (let i = 0; i < n; i++) this.cosa(0, 0, i ? lerp(52, 24, i / n) : 70); for (let i = 0; i < 700; i++) this.H.push([Math.sin(i * .02) * 200, Math.cos(i * .02) * 200]); this.D = this.P[0]; [this.D.x, this.D.y] = this.H[0]; this.a = 0; this.sigueN(); for (const p of this.P) { p.px = p.x; p.py = p.y; } this.empieza(R.sign() * 400, R.sign() * 400); }
+  init() { const { R } = this; this.caja({ r: 32, v: 680, T: 25, kids: 3 }); const n = this.n = this.o('n', () => R.i(9, 13)); this.a = R.r(TAU); this.H = []; for (let i = 0; i < n; i++) this.cosa(0, 0, i ? lerp(52, 24, i / n) : 70); for (let i = 0; i < 700; i++) this.H.push([Math.sin(i * .02) * 200, Math.cos(i * .02) * 200]); this.D = this.P[0]; [this.D.x, this.D.y] = this.H[0]; this.a = 0; this.sigueN(); for (const p of this.P) { p.px = p.x; p.py = p.y; } this.empieza(R.sign() * 400, R.sign() * 400); }
   /* cada anillo va por donde pasó la cabeza; H guarda el camino con un punto cada 4 de recorrido */
   sigueN() { const { P, H } = this; let s = 0; for (let i = 1; i < P.length; i++) { s += (P[i - 1].R + P[i].R) * .82; const k = s / 4, j = Math.min(H.length - 2, Math.floor(k)), f = Math.min(1, k - j); P[i].x = lerp(H[j][0], H[j + 1][0], f); P[i].y = lerp(H[j][1], H[j + 1][1], f); } }
   anda(dt) {

@@ -47,13 +47,13 @@ const PrensaGym = Gym(Prensa);
 /* ===== A compás: una prensa ancha que cae del techo, siempre igual ===== */
 SCENES.gympress = class extends PrensaGym {
   tiempos() { return 2; }
-  init() { const { R } = this; this.caja({ g: 1300, v: 820, llena: .7 }); this.ritmo(); const w = this.hx * this.o('alto', () => .55), hh = 58; this.prensa(0, -this.hy + hh + 4, w, hh, 0, 1, 2 * this.hy - 2 * hh - 4); this.suelta(R.r(-150, 150), R.r(0, 200), R.r(TAU), this.h0); }
+  init() { const { R } = this; this.caja({ v: 820, llena: .7 }); this.ritmo(); const w = this.hx * this.o('alto', () => .55), hh = 58; this.prensa(0, -this.hy + hh + 4, w, hh, 0, 1, 2 * this.hy - 2 * hh - 4); this.suelta(R.r(-150, 150), R.r(0, 200), R.r(TAU), this.h0); }
 };
 
 /* ===== De pared a pared: ida y vuelta a paso constante, un golpe por pulso ===== */
 SCENES.gymside = class extends PrensaGym {
   tiempos() { return 2; }
-  init() { const { R } = this; this.caja({ g: 500, v: 760, llena: .7 }); this.ritmo(); this.hijas = 3; this.lleno_ = .3; const hh = this.hy * this.o('alto', () => .6); this.p = this.placa(-this.hx + 44, 0, 40, hh, { h: 4, h2: 4 }); this.n = 0; this.suelta(R.r(100, 300), R.r(-100, 100), R.r(TAU), this.h0); }
+  init() { const { R } = this; this.caja({ v: 760, llena: .7 }); this.ritmo(); this.hijas = 3; this.lleno_ = .3; const hh = this.hy * this.o('alto', () => .6); this.p = this.placa(-this.hx + 44, 0, 40, hh, { h: 4, h2: 4 }); this.n = 0; this.suelta(R.r(100, 300), R.r(-100, 100), R.r(TAU), this.h0); }
   mueve(dt) {
     const p = this.p, u = this.t / this.Tp, n = Math.floor(u + 1e-6), f = u - n, d = n % 2 ? -1 : 1, X = this.hx - p.hw; this.since = 0; p.nx = d; p.ny = 0; p.L = this.hueco(p, d, 0, p.x, p.y); if (n > this.n) { this.n = n; p.nx = -d; p.h = p.h2; this.golpea(p); p.nx = d; p.hs = p.h2; p.h2 = 4; }
     p.L = 2 * X; let hay = 0; const { B } = this; for (let i = 0; i < B.n && !hay; i++) if (this.delante(i, p, d, 0, this.hx - d * p.x)) hay = B.r[i]; p.h2 = this.sigue(p.h2, (hay ? 2 * hay + 6 : 4) + X * .5 * smooth(.86, 1, this.heat), dt * 500); p.x = d * lerp(-X + (p.hs || 4), X - p.h2, f); this.reloj(dt);
@@ -64,7 +64,7 @@ SCENES.gymside = class extends PrensaGym {
 
 /* ===== Palmada: dos placas que se encuentran en el centro ===== */
 SCENES.gymclap = class extends PrensaGym {
-  init() { const { R } = this; this.caja({ g: 500, v: 780, llena: .7 }); this.ritmo(); const hh = this.hy * this.o('alto', () => .6), X = this.hx - 46; for (const s of [-1, 1]) this.prensa(s * X, 0, 42, hh, -s, 0, X - 42); this.suelta(R.r(-80, 80), R.r(-150, 100), R.r(TAU), this.h0); }
+  init() { const { R } = this; this.caja({ v: 780, llena: .7 }); this.ritmo(); const hh = this.hy * this.o('alto', () => .6), X = this.hx - 46; for (const s of [-1, 1]) this.prensa(s * X, 0, 42, hh, -s, 0, X - 42); this.suelta(R.r(-80, 80), R.r(-150, 100), R.r(TAU), this.h0); }
   resto(p) { return super.resto(p) / 2; }
   /* las que quedan entre las dos se cogen una sola vez */
   coge(p, nx, ny, g) { if (nx > 0) super.coge(p, nx, ny, 2 * g); }
@@ -72,7 +72,7 @@ SCENES.gymclap = class extends PrensaGym {
 
 /* ===== Mordisco: lo mismo, de arriba y abajo ===== */
 SCENES.gymbite = class extends PrensaGym {
-  init() { const { R } = this; this.caja({ g: 300, v: 800, llena: .7 }); this.ritmo(); const w = this.hx * this.o('alto', () => .6), Y = this.hy - 46; for (const s of [-1, 1]) this.prensa(0, s * Y, w, 42, 0, -s, Y - 42); this.suelta(R.r(-150, 150), R.r(-80, 80), R.r(TAU), this.h0); }
+  init() { const { R } = this; this.caja({ v: 800, llena: .7 }); this.ritmo(); const w = this.hx * this.o('alto', () => .6), Y = this.hy - 46; for (const s of [-1, 1]) this.prensa(0, s * Y, w, 42, 0, -s, Y - 42); this.suelta(R.r(-150, 150), R.r(-80, 80), R.r(TAU), this.h0); }
   resto(p) { return super.resto(p) / 2; }
   coge(p, nx, ny, g) { if (ny > 0) super.coge(p, nx, ny, 2 * g); }
 };
@@ -80,19 +80,19 @@ SCENES.gymbite = class extends PrensaGym {
 /* ===== Cuatro tiempos: uno, dos, tres, cuatro. Cada martillo tiene su tiempo del compás ===== */
 SCENES.gymfour = class extends PrensaGym {
   tiempos() { return 2; }
-  init() { const { R } = this; this.caja({ g: 1200, v: 820, llena: .7 }); this.ritmo(); this.hijas = 3; const n = this.n = this.o('n', () => 4), an = 2 * this.hx / n, hh = 54; for (let i = 0; i < n; i++) this.prensa(-this.hx + an * (i + .5), -this.hy + hh + 4, an / 2 - 16, hh, 0, 1, 2 * this.hy - 2 * hh - 4, { cada: this.Tp * n, off: this.Tp * (i + 1 - n) }); this.suelta(R.r(-200, 200), R.r(0, 250), R.r(TAU), this.h0); }
+  init() { const { R } = this; this.caja({ v: 820, llena: .7 }); this.ritmo(); this.hijas = 3; const n = this.n = this.o('n', () => 4), an = 2 * this.hx / n, hh = 54; for (let i = 0; i < n; i++) this.prensa(-this.hx + an * (i + .5), -this.hy + hh + 4, an / 2 - 16, hh, 0, 1, 2 * this.hy - 2 * hh - 4, { cada: this.Tp * n, off: this.Tp * (i + 1 - n) }); this.suelta(R.r(-200, 200), R.r(0, 250), R.r(TAU), this.h0); }
   empuje(p, t) { return this.t < p.off + p.cada - this.Tp ? 0 : super.empuje({ ...p }, t); }
 };
 
 /* ===== Balancín: medio techo y medio suelo se turnan ===== */
 SCENES.gymswap = class extends PrensaGym {
-  init() { const { R } = this; this.caja({ g: 700, v: 800, llena: .7 }); this.ritmo(); this.hijas = 3; this.lleno_ = .55; const w = this.hx * .5 * this.o('alto', () => .8), hh = 52; [-1, 1].forEach((s, i) => this.prensa(s * this.hx / 2, s * (this.hy - hh - 4), w, hh, 0, -s, 2 * this.hy - 2 * hh - 4, { cada: this.Tp * 2, off: this.Tp * (i - 1) })); this.suelta(R.r(-300, -150), R.r(0, 200), R.r(TAU), this.h0); }
+  init() { const { R } = this; this.caja({ v: 800, llena: .7 }); this.ritmo(); this.hijas = 3; this.lleno_ = .55; const w = this.hx * .5 * this.o('alto', () => .8), hh = 52; [-1, 1].forEach((s, i) => this.prensa(s * this.hx / 2, s * (this.hy - hh - 4), w, hh, 0, -s, 2 * this.hy - 2 * hh - 4, { cada: this.Tp * 2, off: this.Tp * (i - 1) })); this.suelta(R.r(-300, -150), R.r(0, 200), R.r(TAU), this.h0); }
 };
 
 /* ===== Yunque: cuatro prensas golpean un bloque central, una por pulso, en círculo ===== */
 SCENES.gymcross = class extends PrensaGym {
   tiempos() { return 2; }
-  init() { const { R } = this; this.caja({ g: 250, v: 800, llena: .7 }); this.ritmo(); this.hijas = 3; const q = this.q0 = 105, hh = 330 * this.o('alto', () => .55); this.yun = this.placa(0, 0, q, q); [[0, 1], [-1, 0], [0, -1], [1, 0]].forEach(([nx, ny], i) => { const X = (nx ? this.hx : this.hy) - 42; this.prensa(-nx * X, -ny * X, nx ? 38 : hh, ny ? 38 : hh, nx, ny, X - 38 - q, { cada: this.Tp * 4, off: this.Tp * (i - 3) }); }); this.suelta(R.r(-60, 60), -this.hy * .5, R.r(TAU), this.h0); }
+  init() { const { R } = this; this.caja({ v: 800, llena: .7 }); this.ritmo(); this.hijas = 3; const q = this.q0 = 105, hh = 330 * this.o('alto', () => .55); this.yun = this.placa(0, 0, q, q); [[0, 1], [-1, 0], [0, -1], [1, 0]].forEach(([nx, ny], i) => { const X = (nx ? this.hx : this.hy) - 42; this.prensa(-nx * X, -ny * X, nx ? 38 : hh, ny ? 38 : hh, nx, ny, X - 38 - q, { cada: this.Tp * 4, off: this.Tp * (i - 3) }); }); this.suelta(R.r(-60, 60), -this.hy * .5, R.r(TAU), this.h0); }
   /* lleva la bola más cercana delante del yunque, por el lado que va a golpear */
   guia(dt) {
     const { B, t } = this, D = this.q0 + this.rb + 40; for (const p of this.P) { if (!p.cada) continue; const a = p.cada - mod(t - p.off, p.cada); if (a > this.Tp || a < .02) continue; const X = -p.nx * D, Y = -p.ny * D; let b = 0, m = 1e9; for (let i = 0; i < B.n; i++) { const d = Math.hypot(B.x[i] - X, B.y[i] - Y); if (d < m) { m = d; b = i; } }
@@ -104,7 +104,7 @@ SCENES.gymcross = class extends PrensaGym {
 
 /* ===== Altavoz: el cono del centro se hincha con cada bombo y aprieta contra el aro ===== */
 SCENES.gymwoof = class extends Gym(SCENES.pressdisc) {
-  init() { const { R } = this; this.caja({ v: 700, g: 200, area: PI * 490 * 490, llena: .7 }); this.Rw = 500; this.ritmo(); this.r00 = this.o('rd', () => 150); this.rim = new Rim(this.Rw); this.D = { x: 0, y: 0, px: 0, py: 0, vx: 0, vy: 0, R: this.r00, hw: 0, hh: 0, f: 0, g: 0, off: 0 }; this.P.push(this.D); this.n = 0; this.vr = 0; this.suelta(R.r(230, 330) * R.sign(), R.r(-100, 100), R.r(TAU), this.h0); }
+  init() { const { R } = this; this.caja({ v: 700, area: PI * 490 * 490, llena: .7 }); this.Rw = 500; this.ritmo(); this.r00 = this.o('rd', () => 150); this.rim = new Rim(this.Rw); this.D = { x: 0, y: 0, px: 0, py: 0, vx: 0, vy: 0, R: this.r00, hw: 0, hh: 0, f: 0, g: 0, off: 0 }; this.P.push(this.D); this.n = 0; this.vr = 0; this.suelta(R.r(230, 330) * R.sign(), R.r(-100, 100), R.r(TAU), this.h0); }
   mueve(dt) {
     const p = this.D, { B, Rw } = this; this.since = 0; this.rim.step(dt); let s = 0; for (let i = 0; i < B.n; i++) s += B.r[i] ** 2; const cab = Math.sqrt(Math.max(this.r00 ** 2, Rw * Rw - s / .74)), R1 = Math.max(this.r00 + 40, Math.min(cab, Rw - 2 * this.rb - 18)), a = p.R; p.cada = this.Tp; p.R = lerp(this.r00, R1, this.empuje(p, this.t)); this.vr = (p.R - a) / dt; p.g += dt * .25;
     const n = Math.floor(this.t / this.Tp + 1e-6); if (n > this.n) { this.n = n; this.coge(p); }
@@ -120,7 +120,7 @@ SCENES.gymwoof = class extends Gym(SCENES.pressdisc) {
 /* ===== Ecualizador: las barras pares e impares se turnan para golpear el techo ===== */
 SCENES.gymeq = class extends PrensaGym {
   init() {
-    const { R } = this; this.caja({ g: 900, v: 820, r: 30, llena: .7 }); this.area *= .72; this.ritmo(); this.hijas = 3; this.lleno_ = .62; const n = this.n = this.o('n', () => 6), an = 2 * this.hx / n, H = this.hy; this.as = 34;
+    const { R } = this; this.caja({ v: 820, r: 30, llena: .7 }); this.area *= .72; this.ritmo(); this.hijas = 3; this.lleno_ = .62; const n = this.n = this.o('n', () => 6), an = 2 * this.hx / n, H = this.hy; this.as = 34;
     for (let i = 0; i < n; i++) this.prensa(-this.hx + an * (i + .5), H + H - this.as, an / 2 - 9, H, 0, -1, 2 * H - this.as, { cada: this.Tp * 2, off: this.Tp * (i % 2 - 1) }); this.suelta(R.r(-200, 200), -100, R.r(TAU), this.h0);
   }
   /* cada barra es como un pistón: las bolas de encima salen por el techo hacia los huecos de al lado */
@@ -130,7 +130,7 @@ SCENES.gymeq = class extends PrensaGym {
 
 /* ===== Barra de pesas: sube y baja; arriba, golpe; abajo, golpe ===== */
 SCENES.gymbar = class extends PrensaGym {
-  init() { const { R } = this; this.caja({ g: 500, v: 800, llena: .7 }); this.ritmo(); this.hijas = 3; const rd = this.rd = this.o('rd', () => 104); this.n = 0; this.y1 = this.hy - rd - 4; this.bar = this.placa(0, -this.y1, 330, 17); this.dis = [-1, 1].map(s => this.placa(s * 330, -this.y1, 62, rd)); this.h1 = this.h2 = 0; this.suelta(R.r(-200, 200), R.r(0, 200), R.r(TAU), this.h0); }
+  init() { const { R } = this; this.caja({ v: 800, llena: .7 }); this.ritmo(); this.hijas = 3; const rd = this.rd = this.o('rd', () => 104); this.n = 0; this.y1 = this.hy - rd - 4; this.bar = this.placa(0, -this.y1, 330, 17); this.dis = [-1, 1].map(s => this.placa(s * 330, -this.y1, 62, rd)); this.h1 = this.h2 = 0; this.suelta(R.r(-200, 200), R.r(0, 200), R.r(TAU), this.h0); }
   mueve(dt) {
     const { B } = this, u = this.t / this.Tp, n = Math.floor(u + 1e-6), f = u - n, d = n % 2 ? -1 : 1; this.since = 0; if (n > this.n) { this.n = n; this.h1 = this.h2; for (const p of this.P) { p.nx = 0; p.ny = -d; p.h = this.hy - Math.abs(p.y) - p.hh; this.coge(p, 0, -d, p.h); } }
     const p = this.dis[0]; let r = 0; for (let i = 0; i < B.n && !r; i++) for (const q of this.dis) if (this.delante(i, q, 0, d, 2 * this.hy)) r = B.r[i]; this.h2 = this.sigue(this.h2, (r ? 2 * r + 4 : 0) + this.hy * .42 * smooth(.86, 1, this.heat), dt * 600); const y = d * lerp(-this.y1 + this.h1, this.y1 - this.h2, easeBar(f)); for (const q of this.P) q.y = y; this.reloj(dt);

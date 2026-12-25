@@ -103,20 +103,40 @@ const LOOKS = [
   { k: 'l', bg: ['#e9f7ff', '#bfe3f8'], s: ['#ff5f42', '#ffb92e', '#2b74f0', '#10316f', '#22b3a6'], ink: '#123262' },
   { k: 'l', bg: ['#eafaf0', '#c5ecd6'], s: ['#0a6b4c', '#12a150', '#f7a928', '#ef5a4f', '#125a7a'], ink: '#0b3a2a' },
   { k: 'l', bg: ['#fff7d1', '#ffe48a'], s: ['#ff4e2b', '#ff2a68', '#0aa39c', '#1d4fe0', '#27201c'], ink: '#2d2611' },
+  /* n: las que no son neón: tierras, atardeceres, retro, pasteles… Siempre al final: las guardadas van por número */
+  { n: 1, k: 'd', bg: ['#3a2a24', '#261a16'], s: ['#e07a5f', '#f2cc8f', '#81b29a', '#f4f1de', '#d98c5f'], ink: '#f8ecdc' },
+  { n: 1, k: 'd', bg: ['#3a1a26', '#26101a'], s: ['#f4d6cc', '#e8a0a0', '#cf5f74', '#f0b67f', '#fff1e6'], ink: '#fbe6e0' },
+  { n: 1, k: 'd', bg: ['#351e28', '#22121a'], s: ['#ff5c34', '#d7efff', '#aeb8a0', '#e9e07a', '#f3a58c'], ink: '#eef4f8' },
+  { n: 1, k: 'd', bg: ['#24332a', '#17221b'], s: ['#dad7cd', '#a3b18a', '#e9c46a', '#d08a4a', '#f1e9d2'], ink: '#eef0e2' },
+  { n: 1, k: 'd', bg: ['#33261e', '#211711'], s: ['#f5e6d3', '#d9b08c', '#c08457', '#e8c9a0', '#8fa69a'], ink: '#f7eadb' },
+  { n: 1, k: 'd', bg: ['#1f2a44', '#141b2e'], s: ['#f7b267', '#f79d65', '#f4845f', '#f25c54', '#ffe0b5'], ink: '#fbeedd' },
+  { n: 1, k: 'd', bg: ['#264653', '#1a323c'], s: ['#46b8a7', '#e9c46a', '#f4a261', '#e76f51', '#f6ead0'], ink: '#f4efe0' },
+  { n: 1, k: 'm', bg: ['#7d9a7f', '#647f67'], s: ['#fff7e6', '#f7d488', '#7a3b2e', '#f6b9a0', '#2f4336'], ink: '#fffaf0' },
+  { n: 1, k: 'm', bg: ['#c4694a', '#a8523a'], s: ['#fff1dc', '#f6c77d', '#5a2a27', '#f7c9b4', '#c3dabf'], ink: '#fff4e6' },
+  { n: 1, k: 'm', bg: ['#8e6a8f', '#745376'], s: ['#ffe9d6', '#f9c784', '#4a2545', '#f7b3c2', '#cfe3dc'], ink: '#fff2ea' },
+  { n: 1, k: 'm', bg: ['#d99a2b', '#bd7f1b'], s: ['#fff3d6', '#7b2d26', '#b5342f', '#2f5d62', '#fbe3b0'], ink: '#fff8e6' },
+  { n: 1, k: 'm', bg: ['#3d6b7d', '#2e5363'], s: ['#fbe8d3', '#f3a683', '#f7d794', '#ef8a70', '#cfe8ef'], ink: '#fbf3e8' },
+  { n: 1, k: 'l', bg: ['#fdf6f0', '#f3e4e6'], s: ['#e58fa5', '#8fb8de', '#b39ddb', '#f2a97e', '#7fbfa4'], ink: '#4a3f55' },
+  { n: 1, k: 'l', bg: ['#f6ede0', '#e6d5bf'], s: ['#c65d3b', '#7a8b5c', '#d99a3d', '#8a4b38', '#4f6d6a'], ink: '#3b2a20' },
+  { n: 1, k: 'l', bg: ['#f3ead7', '#dfd0b0'], s: ['#1f5f7a', '#3f97a8', '#e08e52', '#c9583f', '#2e4057'], ink: '#22384a' },
+  { n: 1, k: 'l', bg: ['#fdeee9', '#f3cfca'], s: ['#8e1f3f', '#c9405f', '#e8837c', '#5b2a55', '#b96a8c'], ink: '#451a30' },
+  { n: 1, k: 'l', bg: ['#faf0dc', '#ecd6ab'], s: ['#a63d2f', '#d9772b', '#d99a1f', '#6b7a3a', '#5a2e2a'], ink: '#3d2418' },
+  { n: 1, k: 'l', bg: ['#e3f1fb', '#c3dcef'], s: ['#ff5c34', '#351e28', '#7f9160', '#4f7fae', '#c9853a'], ink: '#2b2733' },
+  { n: 1, k: 'l', bg: ['#f7ecd0', '#ead7a4'], s: ['#d1495b', '#e09a2f', '#00798c', '#30638e', '#8a3b12'], ink: '#33281c' },
 ];
 
 /* paleta propia: fondo y colores elegidos por la persona */
 function ownLook(bg, s) { const c = hex(bg), q = toLab(c), k = q[0] < .45 ? 'd' : q[0] > .80 ? 'l' : 'm', h = v => '#' + v.map(x => Math.round(clamp(l2s(clamp(x))) * 255).toString(16).padStart(2, '0')).join(''); return { k, bg: [bg, h(fromLab([Math.max(0, q[0] - (k === 'l' ? .05 : .07)), q[1], q[2]]))], s, ink: k === 'l' ? h(fromLab([.28, q[1] * .8, q[2] * .8])) : h(fromLab([.97, q[1] * .15, q[2] * .15])) }; }
 
 function makeLook(rng, kinds = 'dml', force) {
-  const pk = rng.pick(LOOKS.filter(l => kinds.includes(l.k))), src = force === undefined || force === null ? pk : typeof force === 'object' ? force : LOOKS[force];
+  const nu = rng.chance(.5), pk = rng.pick(LOOKS.filter(l => kinds.includes(l.k) && !!l.n === nu)), src = force === undefined || force === null ? pk : typeof force === 'object' ? force : LOOKS[force];
   const s = src.s.map(hex);
   if (rng.chance(.5)) s.reverse();
   const L = {
     k: src.k, id: LOOKS.indexOf(src), dark: src.k === 'd', light: src.k === 'l', mid: src.k === 'm',
     bg0: hex(src.bg[0]), bg1: hex(src.bg[1]), ink: hex(src.ink), stops: s, ramp: new Ramp(s),
-    bloom: src.k === 'd' ? .5 : src.k === 'm' ? .08 : 0,
-    glow: src.k === 'd' ? 1 : src.k === 'm' ? .35 : .22,
+    bloom: src.k === 'd' ? src.n ? .1 : .5 : src.k === 'm' ? .08 : 0,
+    glow: src.k === 'd' ? src.n ? .35 : 1 : src.k === 'm' ? .35 : .22,
     shade: rng.pick([.9, .9, .6, .25]), spec: 0,
   };
   L.spec = L.shade > .5 ? rng.r(.15, .5) : 0;

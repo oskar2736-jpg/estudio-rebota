@@ -10,7 +10,7 @@ class Prensa extends Arena {
   /* caja de 2·hx por 2·hy. N: bolas hasta reventar; kids: en cuántas se convierte cada bola pillada; r0 y r1: tamaño al empezar y al acabar.
      r1 sale de N y de llena (parte de la caja que ocupan las bolas), para que al final casi no quepa ninguna más */
   caja(o = {}) {
-    const { R } = this; this.setup({ r: o.r || 34, v: o.v || 760, g: o.g ?? 500, max: 1300, spread: .3 }); this.hx = 492; this.hy = 505; const nb = R.i(400, 500), fijo = this.O.N; this.N = fijo ?? Math.min(1200, Math.round(nb / this.tb ** 2)); this.kids = this.o('kids', () => o.kids || 2); this.vel = this.o('vel', () => 1); this.r0 = this.br; this.r1 = Math.min(this.r0, Math.sqrt((o.llena || .7) * (o.area || 4 * this.hx * this.hy) / PI / (fijo ?? nb)) * this.tb); this.rb = this.r0; this.P = []; this.golpes = 0; this.nue = 0; this.since = 0; this.hs = R.sign() * R.r(.035, .07); this.T = (o.T || 30) * 1.35; this.wf = new Float32Array(4); this.pc = this.h0 + .5; this.area = o.area || 4 * this.hx * this.hy; this.ocupa = 0; this.fx.off = true;
+    const { R } = this; this.setup({ r: o.r || 34, v: o.v || 760, max: 1300, spread: .3 }); this.hx = 492; this.hy = 505; const nb = R.i(400, 500), fijo = this.O.N; this.N = fijo ?? Math.min(1200, Math.round(nb / this.tb ** 2)); this.kids = this.o('kids', () => o.kids || 2); this.vel = this.o('vel', () => 1); this.r0 = this.br; this.r1 = Math.min(this.r0, Math.sqrt((o.llena || .7) * (o.area || 4 * this.hx * this.hy) / PI / (fijo ?? nb)) * this.tb); this.rb = this.r0; this.P = []; this.golpes = 0; this.nue = 0; this.since = 0; this.hs = R.sign() * R.r(.035, .07); this.T = (o.T || 30) * 1.35; this.wf = new Float32Array(4); this.pc = this.h0 + .5; this.area = o.area || 4 * this.hx * this.hy; this.ocupa = 0; this.fx.off = true;
   }
   shake(k) { if (this.mode) super.shake(k); }
   placa(x, y, hw, hh, o = {}) { const p = { x, y, hw, hh, px: x, py: y, vx: 0, vy: 0, ox: x, oy: y, f: 0, u: 0, ...o }; this.P.push(p); return p; }
@@ -85,10 +85,10 @@ class Prensa extends Arena {
   update(dt) {
     const { B, P, S } = this; B.save(); this.tick(dt); for (const p of P) { p.px = p.x; p.py = p.y; } const n = B.n; let s2 = 0; for (let i = 0; i < n; i++) s2 += B.r[i] ** 2; this.ocupa = PI * s2 / this.area; this.since += dt; this.heat = clamp(this.avance ? this.avance() : Math.log(n) / Math.log(this.N)); this.v = this.v0;
     if (!this.rfijo) { this.rb += (lerp(this.r0, this.r1, this.heat) - this.rb) * Math.min(1, dt * 3); for (let i = 0; i < B.n; i++) B.r[i] = this.rb; }
-    if (this.mode === 2) { B.move(dt, 900); return; }
+    if (this.mode === 2) { B.move(dt); return; }
     const H = n > 90 ? 3 : 4, h = dt / H; if (!this.mode) this.mueve(dt); else { const u = this.t - this.q; this.sh = Math.max(this.sh, 16 * u); if (u > this.dq) return this.revienta(); }
     for (const p of P) { p.vx = (p.x - p.px) / dt; p.vy = (p.y - p.py) / dt; }
-    for (let s = 1; s <= H; s++) { const u = s / H; for (const p of P) { p.sx = p.x; p.sy = p.y; p.x = lerp(p.px, p.x, u); p.y = lerp(p.py, p.y, u); } B.move(h, this.g); if (B.n > 1) B.collide(1, .9); if (B.n > 120) B.collide(1, .9); for (let i = B.n - 1; i >= 0; i--) { for (const p of P) this.toca(i, p); this.paredes(i); } for (const p of P) { p.x = p.sx; p.y = p.sy; } }
+    for (let s = 1; s <= H; s++) { const u = s / H; for (const p of P) { p.sx = p.x; p.sy = p.y; p.x = lerp(p.px, p.x, u); p.y = lerp(p.py, p.y, u); } B.move(h); if (B.n > 1) B.collide(1, .9); if (B.n > 120) B.collide(1, .9); for (let i = B.n - 1; i >= 0; i--) { for (const p of P) this.toca(i, p); this.paredes(i); } for (const p of P) { p.x = p.sx; p.y = p.sy; } }
     if (this.nue) this.suena(); for (const p of P) p.f = 0;      // los golpes no encienden nada
     if (!this.mode && this.lleno()) { this.mode = 1; this.q = this.t; this.dq = this.cuenta(); S.fx('riser', .8); }
   }
@@ -140,7 +140,7 @@ class PrensaLado extends Prensa {
 SCENES.press = class extends PrensaLado { init() { this.monta({ dur: 1 }); } };
 
 /* ===== Prensa gigante: enorme y lenta ===== */
-SCENES.pressbig = class extends PrensaLado { init() { this.monta({ dur: 2, hw: 92, alto: .86, kids: 3, r: 46, v: 560, g: 350, T: 32, llena: .7 }); this.area *= .85; this.fz = 1.5; } };
+SCENES.pressbig = class extends PrensaLado { init() { this.monta({ dur: 2, hw: 92, alto: .86, kids: 3, r: 46, v: 560, T: 32, llena: .7 }); this.area *= .85; this.fz = 1.5; } };
 
 /* ===== Prensa turbo: pequeña y rapidísima ===== */
 SCENES.pressfast = class extends PrensaLado { init() { this.monta({ dur: .6, hw: 30, alto: .34, v: 900, T: 27, r: 30 }); this.fz = .6; } };
@@ -159,7 +159,7 @@ SCENES.pressrush = class extends Prensa {
 
 /* ===== Parte: una bola enorme que se va partiendo en trozos cada vez más pequeños ===== */
 SCENES.presssplit = class extends PrensaLado {
-  init() { this.monta({ dur: 1.25, alto: .72, r: 150, v: 620, g: 420, T: 31 }); this.rfijo = true; this.rm = this.o('rm', () => 21) * this.tb; this.N = Math.min(1200, Math.round(.7 * 4 * this.hx * this.hy / PI / this.rm ** 2)); }
+  init() { this.monta({ dur: 1.25, alto: .72, r: 150, v: 620, T: 31 }); this.rfijo = true; this.rm = this.o('rm', () => 21) * this.tb; this.N = Math.min(1200, Math.round(.7 * 4 * this.hx * this.hy / PI / this.rm ** 2)); }
   /* los trozos crecen un poco al separarse: así, cuando todos miden rm, la caja está llena */
   mengua(n) { return Math.pow(this.rm / this.br, Math.log(n) / Math.log(this.N)); }
   hijo(i, n) { return Math.max(this.rm * .8, this.B.r[i] * this.mengua(n)); }
@@ -178,7 +178,7 @@ SCENES.presspinch = class extends Prensa {
 
 /* ===== Martillo: corre por un carril, apunta y baja ===== */
 SCENES.presshammer = class extends Prensa {
-  init() { const { R } = this; this.caja({ g: 900, v: 820 }); this.an = this.o('ancho', () => 175); this.y0 = -this.hy + 52; this.placa(0, this.y0, this.an, 46); this.fase = 0; this.u = 0; this.d = R.sign(); this.lim = this.hx - this.an - 4; this.suelta(R.r(-300, 300), R.r(-100, 100), R.r(TAU), this.h0); }
+  init() { const { R } = this; this.caja({ v: 820 }); this.an = this.o('ancho', () => 175); this.y0 = -this.hy + 52; this.placa(0, this.y0, this.an, 46); this.fase = 0; this.u = 0; this.d = R.sign(); this.lim = this.hx - this.an - 4; this.suelta(R.r(-300, 300), R.r(-100, 100), R.r(TAU), this.h0); }
   mueve(dt) {
     const p = this.P[0], { B } = this, V = 2100 * this.vel * dt;
     if (this.fase === 0) { this.u += dt * this.vel / .42; if (B.n < 12 || this.since > 2) { let b = -1, m = 1e9; for (let i = 0; i < B.n; i++) { const c = Math.abs(B.x[i] - p.x) - B.y[i] * .5; if (c < m) { m = c; b = i; } } if (b >= 0) p.x = this.sigue(p.x, clamp(B.x[b] + B.vx[b] * .2, -this.lim, this.lim), dt * 1100 * this.vel); } else { p.x += this.d * dt * 1100 * this.vel; if (Math.abs(p.x) > this.lim) { p.x = clamp(p.x, -this.lim, this.lim); this.d *= -1; } } if (this.u >= 1) this.fase = 1; }
@@ -190,7 +190,7 @@ SCENES.presshammer = class extends Prensa {
 
 /* ===== Disco: una bola maciza que rueda de un lado a otro del aro y duplica lo que pilla contra él ===== */
 SCENES.pressdisc = class extends Prensa {
-  init() { const { R } = this; this.caja({ T: 27, v: 680, g: 300, kids: 2, area: PI * 490 * 490, llena: .7 }); this.Rw = 500; this.rd = this.o('rd', () => R.r(165, 195)); this.a = R.r(-.5, .5); this.rim = new Rim(this.Rw); const X = this.Rw - this.rd - 14; this.D = { x: -X, y: 0, px: -X, py: 0, vx: 0, vy: 0, R: this.rd, hw: 0, hh: 0, f: 0, g: 0 }; this.P.push(this.D); this.apunta(); this.suelta(R.r(100, 300), R.r(-150, 150), R.r(TAU), this.h0); }
+  init() { const { R } = this; this.caja({ T: 27, v: 680, kids: 2, area: PI * 490 * 490, llena: .7 }); this.Rw = 500; this.rd = this.o('rd', () => R.r(165, 195)); this.a = R.r(-.5, .5); this.rim = new Rim(this.Rw); const X = this.Rw - this.rd - 14; this.D = { x: -X, y: 0, px: -X, py: 0, vx: 0, vy: 0, R: this.rd, hw: 0, hh: 0, f: 0, g: 0 }; this.P.push(this.D); this.apunta(); this.suelta(R.r(100, 300), R.r(-150, 150), R.r(TAU), this.h0); }
   apunta() { const p = this.D, { B, R } = this, X = this.Rw - this.rd; let a = this.a + PI + R.r(-.75, .75); if (B.n && B.n < 12) { const i = R.i(0, B.n - 1); a = Math.atan2(B.y[i], B.x[i]); if (Math.hypot(Math.cos(a) * X - p.x, Math.sin(a) * X - p.y) < X * 1.3) a = this.a + PI + R.r(-.4, .4); } this.a = this.a0 = a; }
   /* mientras cruza, corrige hacia la bola que tiene más a mano */
   busca(dt) { const { B } = this; if (B.n > 40 && this.since < 1.5) return; let b = 0, m = 1e9; for (let i = 0; i < B.n; i++) { const a = Math.atan2(B.y[i], B.x[i]), c = Math.abs(angDiff(a, this.a)); if (Math.abs(angDiff(a, this.a0)) < 1.1 && c < m) { m = c; b = a; } } if (m < 9) this.a += clamp(angDiff(b, this.a), -1, 1) * Math.min(1, dt * 14); }
@@ -224,9 +224,11 @@ SCENES.presspiston = class extends Prensa {
 
 /* ===== Rodillo: va y viene por el suelo; la bola que aplasta contra el suelo o la pared sale convertida en dos ===== */
 SCENES.pressroll = class extends Prensa {
-  init() { const { R } = this; this.caja({ g: 1500, v: 1000, T: 24, kids: 3, llena: .7 }); this.rd = this.o('rd', () => 190); this.d = 1; const X = this.hx - this.rd - 4, Y = this.hy - this.rd - 5; this.P.push(this.D = { x: -X, y: Y, px: -X, py: Y, vx: 0, vy: 0, R: this.rd, hw: 0, hh: 0, f: 0, g: 0 }); this.suelta(R.r(0, 300), R.r(-200, 0), R.r(TAU), this.h0); }
+  init() { const { R } = this; this.caja({ v: 1000, T: 24, kids: 3, llena: .7 }); this.rd = this.o('rd', () => 190); this.d = 1; const X = this.hx - this.rd - 4, Y = this.hy - this.rd - 5; this.P.push(this.D = { x: -X, y: Y, px: -X, py: Y, vx: 0, vy: 0, R: this.rd, hw: 0, hh: 0, f: 0, g: 0 }); this.suelta(R.r(0, 300), R.r(-200, 0), R.r(TAU), this.h0); }
   mueve(dt) {
-    const p = this.D, { B, d } = this, V = 900 * this.vel * dt; let hay = false; for (let i = 0; i < B.n && !hay; i++) hay = (B.x[i] - p.x) * d > p.R * .5 && B.y[i] > p.y - p.R * .5; const l = this.hx - p.x * d - p.R - (hay ? 2 * this.rb + 6 : 4), m = Math.max(0, Math.min(V, l)); p.x += d * m; p.g += d * m / p.R; if (l <= V) { this.tope(p, d, 0, .7); this.d = -d; }
+    /* si hace rato que no pilla ninguna, tuerce un poco la trayectoria de unas cuantas hacia el camino del rodillo */
+    if (this.since > 1.6) { const k = Math.min(2600, 900 * (this.since - 1)) * dt; for (let i = 0; i < Math.min(this.B.n, 6); i++) if (this.B.y[i] < this.hy - this.rd) this.B.vy[i] += k; }
+    const p = this.D, { B, d } = this, V = lerp(1700, 950, clamp(B.n / 60)) * this.vel * dt; let hay = false; for (let i = 0; i < B.n && !hay; i++) hay = (B.x[i] - p.x) * d > p.R * .5 && B.y[i] > p.y - p.R * .5; const l = this.hx - p.x * d - p.R - (hay ? 2 * this.rb + 6 : 4), m = Math.max(0, Math.min(V, l)); p.x += d * m; p.g += d * m / p.R; if (l <= V) { this.tope(p, d, 0, .7); this.d = -d; }
   }
   toca(i, p) {
     const { B } = this, r = B.r[i], dx = B.x[i] - p.x, dy = B.y[i] - p.y, D = Math.hypot(dx, dy) || 1, l = r + p.R; if (D >= l) return; const nx = dx / D, ny = dy / D, s = Math.sign(nx) || 1, X = p.x + nx * l, Y = p.y + ny * l;
@@ -245,7 +247,7 @@ SCENES.pressduo = class extends Prensa {
 
 /* ===== Teclas: una fila de martillos que bajan uno tras otro, como un piano ===== */
 SCENES.presskeys = class extends Prensa {
-  init() { const { R } = this; this.caja({ g: 1000, v: 820, r: 28 }); const n = this.n = this.o('n', () => R.pick([4, 5, 5])), an = 2 * this.hx / n; this.y0 = -this.hy + 44; for (let i = 0; i < n; i++) { const b = i === 0 ? 1 : i === n - 1 ? -1 : 0; this.placa(-this.hx + an * (i + .5) - b * 10, this.y0, an / 2 - 26 + Math.abs(b) * 10, 40, { e: 0 }); } this.k = 0; this.d = 1; this.prox = .5; this.suelta(R.r(-200, 200), R.r(0, 200), R.r(TAU), this.h0); }
+  init() { const { R } = this; this.caja({ v: 820, r: 28 }); const n = this.n = this.o('n', () => R.pick([4, 5, 5])), an = 2 * this.hx / n; this.y0 = -this.hy + 44; for (let i = 0; i < n; i++) { const b = i === 0 ? 1 : i === n - 1 ? -1 : 0; this.placa(-this.hx + an * (i + .5) - b * 10, this.y0, an / 2 - 26 + Math.abs(b) * 10, 40, { e: 0 }); } this.k = 0; this.d = 1; this.prox = .5; this.suelta(R.r(-200, 200), R.r(0, 200), R.r(TAU), this.h0); }
   hueco(p, nx, ny) { return ny > 0 ? Math.max(0, this.hy - p.y - p.hh) : 1e9; }
   mueve(dt) {
     const { P, B } = this, V = 1800 * this.vel * dt; this.prox -= dt * this.vel; if (this.prox <= 0) { this.prox = .3; if (this.k + this.d < 0 || this.k + this.d >= this.n) this.d *= -1; this.k += this.d; let p = P[this.k]; if (this.since > 1.6 && B.n) { let m = 1e9; for (const q of P) if (!q.e) for (let i = 0; i < B.n; i++) { const c = Math.abs(B.x[i] + B.vx[i] * .22 - q.x) - B.y[i] * .1; if (c < m) { m = c; p = q; } } } if (!p.e) p.e = 1; }

@@ -7,7 +7,7 @@ SCENES.multiply = class extends Scene {
     const { R } = this; this.sides = this.o('sides', () => R.pick([0, 0, 0, 6, 5, 4, 8, 3])); this.C = 502; this.rim = new Rim(this.C, this.sides); this.rim.w = this.sides ? R.sign() * R.r(.16, .34) : 0; this.cy = -30;
     const area = this.sides ? .5 * this.sides * this.C ** 2 * Math.sin(TAU / this.sides) : PI * this.C ** 2;
     this.r0 = R.r(30, 36) * this.tb; this.r1 = this.o('size', () => R.r(12.5, 15)) * this.tb; this.N = Math.min(1700, Math.round(area * .82 / (PI * this.r1 ** 2))); this.rb = this.r0;
-    this.g = this.o('g', () => R.pick([1500, 1500, 1100, 700])); this.B = new Balls(this.N + 60); this.h0 = R.n(); this.hs = R.r(.03, .075) * R.sign(); this.T = R.r(32, 36);
+    this.B = new Balls(this.N + 60); this.h0 = R.n(); this.hs = R.r(.03, .075) * R.sign(); this.T = R.r(32, 36);
     const B = this.B, a = R.r(-.6, .6); B.add(a * 120, -210, R.sign() * R.r(260, 420), -R.r(120, 340), this.r0, this.h0); this.mode = 0; this.q = 0;
   }
   goal() { const t = this.t; return t < 9 ? Math.pow(2, t * .737) + 1 : 100 * Math.pow(this.N / 100, clamp((t - 9) / (this.T - 9))); }
@@ -18,15 +18,16 @@ SCENES.multiply = class extends Scene {
   update(dt) {
     const { B, rim, S, R } = this, H = B.n > 500 ? 8 : B.n > 220 ? 5 : 2, h = dt / H; rim.step(dt); B.save(); this.heat = Math.log(B.n) / Math.log(this.N);
     const want = lerp(this.r0, this.r1, clamp(Math.log2(B.n) / Math.log2(this.N))); this.rb += (want - this.rb) * Math.min(1, dt * 3); for (let i = 0; i < B.n; i++) { B.r[i] = this.rb; if (B.a[i] > 0) B.a[i] -= dt; if (B.b[i] > 0) B.b[i] -= dt * 4; }
-    const dens = B.n * this.rb ** 2 / (this.N * this.r1 ** 2), ew = lerp(1.0, .72, smooth(.12, .8, dens)), eb = lerp(.96, .35, smooth(.1, .7, dens)), n0 = B.n;
+    const dens = B.n * this.rb ** 2 / (this.N * this.r1 ** 2), ew = 1, eb = lerp(1, .8, smooth(.1, .7, dens)), n0 = B.n; if (!this.mode) B.ritmo(lerp(900, 420, smooth(.05, .8, dens)), Math.min(1, dt * 6));
     for (let s = 0; s < H; s++) {
-      B.move(h, this.g); if (n0 > 1) B.collide(eb, .95, null, this.rb);
+      B.move(h); if (n0 > 1) B.collide(eb, .95, null, this.rb);
       if (this.mode < 2) for (let i = 0; i < B.n; i++) {
         const x = B.x[i], y = B.y[i], d = Math.hypot(x, y); if (d < this.C * .3 && this.sides !== 3) continue; let nx, ny, pen, L = this.C;
         if (!this.sides) { pen = d + B.r[i] - L; nx = x / d; ny = y / d; }
         else { const k = PI / this.sides, a = Math.atan2(y, x) - rim.rot, j = Math.round((a - k) / (2 * k)) * 2 * k + k + rim.rot; nx = Math.cos(j); ny = Math.sin(j); pen = x * nx + y * ny + B.r[i] - L * Math.cos(k); }
         if (pen <= 0) continue; B.x[i] -= nx * pen; B.y[i] -= ny * pen; const wx = -rim.w * B.y[i], wy = rim.w * B.x[i], v = (B.vx[i] - wx) * nx + (B.vy[i] - wy) * ny; if (v <= 0) continue;
         B.vx[i] -= nx * v * (1 + ew); B.vy[i] -= ny * v * (1 + ew);
+        { const s = Math.hypot(B.vx[i], B.vy[i]), f = Math.max(0, s * R.r(.35, .75) - v); B.vx[i] -= nx * f; B.vy[i] -= ny * f; }   // que no se queden rodando por el borde
         if (v > 90) {
           const q = clamp(v / 1100);
           S.hit(clamp(1 - (B.y[i] + this.C) / (2 * this.C)) * .7 + R.r(.3), .25 + q * .6, B.x[i] / 500);
@@ -39,15 +40,15 @@ SCENES.multiply = class extends Scene {
       if (B.n >= this.N - 1 || this.t > this.T + 3) { this.mode = 1; this.q = this.t; S.fx('riser', .7); }
     } else if (this.mode === 1) {                       // ola de mosaico y tensión
       const u = this.t - this.q, f = u * 460; this.sh = Math.max(this.sh, 9 * u * u);
-      for (let i = 0; i < B.n; i++) { const d = Math.hypot(B.x[i], B.y[i]); if (d < f && B.m[i] === 1) { B.m[i] = 1.001; B.c[i] = d / 620 + Math.atan2(B.y[i], B.x[i]) / TAU * (this.sides || 0 ? 1 : 1) + this.h0; B.b[i] = 1; } B.vx[i] += R.r(-30, 30) * u; B.vy[i] += R.r(-60, 20) * u; }
+      for (let i = 0; i < B.n; i++) { const d = Math.hypot(B.x[i], B.y[i]); if (d < f && B.m[i] === 1) { B.m[i] = 1.001; B.c[i] = d / 620 + Math.atan2(B.y[i], B.x[i]) / TAU * (this.sides || 0 ? 1 : 1) + this.h0; B.b[i] = 1; } B.vx[i] += R.r(-30, 30) * u; B.vy[i] += R.r(-30, 30) * u; }
       if (Math.floor(u * 14) !== Math.floor((u - dt) * 14)) S.step(Math.floor(u * 14) - 2, .5, Math.sin(u * 20) * .6);
       if (u > 1.65) {
-        this.mode = 2; this.q = this.t; S.finale(); this.shake(46); this.fl = 1; this.slow = .3; this.g = 1500;
-        for (let i = 0; i < B.n; i++) { const d = Math.hypot(B.x[i], B.y[i]) || 1, v = R.r(260, 900) + d * 1.6; B.vx[i] = B.x[i] / d * v; B.vy[i] = B.y[i] / d * v - 260; }
+        this.mode = 2; this.q = this.t; S.finale(); this.shake(46); this.fl = 1; this.slow = .3;
+        for (let i = 0; i < B.n; i++) { const d = Math.hypot(B.x[i], B.y[i]) || 1, v = R.r(260, 900) + d * 1.6; B.vx[i] = B.x[i] / d * v; B.vy[i] = B.y[i] / d * v; }
         for (let i = 0; i < 90; i++) { const a = i / 90 * TAU, r = rim.rad(a), k = a + rim.rot; this.fx.shard(Math.cos(k) * r, this.cy + Math.sin(k) * r, Math.cos(k) * R.r(200, 700), Math.sin(k) * R.r(200, 700) - 100, R.r(18, 40), 8, this.L.ink, 1.6); }
         this.fx.wave(0, this.cy, 300, 1200, 30, this.L.ink, .9);
       }
-    } else { const u = this.t - this.q; this.slow = lerp(.3, 1, smooth(.35, .9, u)); if (u > 2.6) this.finish(.5); for (let i = B.n - 1; i >= 0; i--) if (B.y[i] > 1100 || Math.abs(B.x[i]) > 760) B.del(i); }
+    } else { const u = this.t - this.q; this.slow = lerp(.3, 1, smooth(.35, .9, u)); if (u > 2.6) this.finish(.5); for (let i = B.n - 1; i >= 0; i--) if (Math.abs(B.y[i]) > 1100 || Math.abs(B.x[i]) > 760) B.del(i); }
   }
   render(g) {
     const { B, L, cy } = this, A = g.a, k = this.in(.55); this.cam(g, 0, -cy, 1); if (this.fl) { g.flash([1, 1, 1], this.fl * .5); this.fl = Math.max(0, this.fl - .06); }
@@ -64,7 +65,7 @@ SCENES.escape = class extends Scene {
   init() {
     const { R } = this, n = this.n = this.o('n', () => R.i(16, 20)); this.cy = -30; const cnt = [1]; for (let i = 1; i < n; i++) cnt.push(i < 6 ? cnt[i - 1] + 2 : Math.ceil(cnt[i - 1] * 1.36)); this.cnt = cnt; this.rings = []; const w = R.sign(), style = R.i(0, 2), h = R.n(), sp = R.r(.7, 1.5);
     for (let i = 0; i < n; i++) { const u = i / (n - 1); const Q = lerp(112, 502, u), v = lerp(560, 960, u), Ti = lerp(1.8, .5, u ** 1.2), rb = lerp(15, 10, clamp(cnt[i] / 260)); this.rings.push({ R: Q, h: clamp(PI * (1.5 * Q / v) / (cnt[i] * Ti) + rb * .85 / Q, rb * 1.5 / Q, .62), a: style === 1 ? i * .5 + R.r(.1) : R.r(TAU), w: (style === 0 ? w * (i % 2 ? 1 : -1) : w) * (style === 2 ? lerp(1.6, .5, u) : 1) * sp * R.r(.75, 1.2), c: h + u * R.r(.8, 1), f: 0 }); }
-    this.k = 0; this.B = new Balls(560); this.r = 15 * this.tb; const a = R.r(TAU); this.B.add(0, 0, Math.cos(a) * 480, Math.sin(a) * 480, this.r, h); this.g = this.o('g', () => R.pick([300, 520, 760])); this.since = 0; this.v = 560; this.h0 = h; this.cap = this.o('cap', () => 520); this.fl = 0;
+    this.k = 0; this.B = new Balls(560); this.r = 15 * this.tb; const a = R.r(TAU); this.B.add(0, 0, Math.cos(a) * 480, Math.sin(a) * 480, this.r, h); this.since = 0; this.v = 560; this.h0 = h; this.cap = this.o('cap', () => 520); this.fl = 0;
   }
   smash(q, i) {
     const { R, S, B } = this, c = this.L.ramp.cy(q.c), m = Math.round(q.R * TAU / 22), k = this.k; this.k++; this.since = 0; this.v = lerp(560, 980, this.k / this.n);
@@ -72,13 +73,13 @@ SCENES.escape = class extends Scene {
     this.fx.wave(B.x[i], B.y[i], 10, 190, 14, c, .55); this.shake(10 + k * 1.4); this.fl = .10;
     S.fx('shatter', .42 + .03 * k, B.x[i] / 500, .85 + k * .045); S.step(k + 2, .85); S.step(k + 4, .6);
     const n = B.n, add = Math.min(this.cap - n, (this.cnt[this.k] || Math.round(n * 1.6)) - n); for (let j = 0; j < add; j++) { const s = j % n, a = Math.atan2(B.vy[s], B.vx[s]) + R.sign() * R.r(.4, 1.4), v = Math.hypot(B.vx[s], B.vy[s]); B.add(B.x[s] + R.r(-3, 3), B.y[s] + R.r(-3, 3), Math.cos(a) * v, Math.sin(a) * v, this.r, B.c[s] + R.r(.03, .1)); }
-    if (this.k >= this.n) { S.finale(); this.shake(50); this.fl = .5; this.fx.wave(0, 0, 200, 1300, 34, this.L.ink, 1); this.finish(3.1); for (let j = 0; j < B.n; j++) { const d = Math.hypot(B.x[j], B.y[j]) || 1, v = R.r(500, 1100); B.vx[j] += B.x[j] / d * v; B.vy[j] += B.y[j] / d * v - 200; } }
+    if (this.k >= this.n) { S.finale(); this.shake(50); this.fl = .5; this.fx.wave(0, 0, 200, 1300, 34, this.L.ink, 1); this.finish(3.1); for (let j = 0; j < B.n; j++) { const d = Math.hypot(B.x[j], B.y[j]) || 1, v = R.r(500, 1100); B.vx[j] += B.x[j] / d * v; B.vy[j] += B.y[j] / d * v; } }
   }
   update(dt) {
     const { B, S } = this, H = 3, h = dt / H; B.save(); this.since += dt; this.heat = this.k / this.n; const want = lerp(15, 10, clamp(B.n / 260)) * this.tb; this.r += (want - this.r) * dt * 3; for (let i = 0; i < B.n; i++) { B.r[i] = this.r; if (B.b[i] > 0) B.b[i] -= dt * 4; }
-    this.rings.forEach((q, i) => { q.a += q.w * dt; if (q.f > 0) q.f -= dt * 4; }); const q0 = this.rings[this.k]; if (q0 && this.since > 2.8) q0.h = Math.min(1.5, q0.h + dt * .20 * (this.since - 2.6));
+    this.rings.forEach((q, i) => { q.a += q.w * dt; if (q.f > 0) q.f -= dt * 4; }); const q0 = this.rings[this.k]; if (q0 && this.since > 1.8) q0.h = Math.min(1.5, q0.h + dt * .4 * (this.since - 1.6));
     for (let s = 0; s < H; s++) {
-      B.move(h, this.g); if (B.n > 1 && B.n < 540) B.collide(.98, .8, null, this.r);
+      B.move(h); if (B.n > 1 && B.n < 540) B.collide(.98, .8, null, this.r);
       for (let i = 0; i < B.n; i++) {
         const q = this.rings[this.k]; if (!q) break; const x = B.x[i], y = B.y[i], d = Math.hypot(x, y); if (d + B.r[i] < q.R - 5) continue;
         const a = Math.atan2(y, x), hb = B.r[i] * .8 / q.R; if (Math.abs(angDiff(a, q.a)) < q.h - hb) { if (d > q.R + 2) { this.smash(q, i); } continue; }
@@ -100,13 +101,13 @@ SCENES.escape = class extends Scene {
 /* ===== Crece: la bola engorda en cada rebote y deja un tubo de aros hasta llenar el círculo ===== */
 SCENES.grow = class extends Scene {
   init() {
-    const { R } = this; this.C = 502; this.cy = -30; this.rim = new Rim(this.C); this.r = R.r(15, 20) * this.tb; this.k = 1 + this.o('k', () => R.r(3.7, 4.4)) / 100; this.v = this.o('v', () => R.r(1150, 1300)); this.g = this.o('g', () => R.pick([0, 500, 900])); const a = R.r(TAU); this.x = Math.cos(a) * 120; this.y = Math.sin(a) * 120; const b = a + R.r(.9, 2.0) * R.sign(); this.vx = Math.cos(b) * this.v; this.vy = Math.sin(b) * this.v;
+    const { R } = this; this.C = 502; this.cy = -30; this.rim = new Rim(this.C); this.r = R.r(15, 20) * this.tb; this.k = 1 + this.o('k', () => R.r(3.7, 4.4)) / 100; this.v = this.o('v', () => R.r(1150, 1300)); const a = R.r(TAU); this.x = Math.cos(a) * 120; this.y = Math.sin(a) * 120; const b = a + R.r(.9, 2.0) * R.sign(); this.vx = Math.cos(b) * this.v; this.vy = Math.sin(b) * this.v;
     this.h = R.n(); this.dh = R.r(.0010, .0022); this.st = []; this.hits = 0; this.mode = 0; this.ox = this.x; this.oy = this.y; this.ad = 0; this.line = this.o('line', () => R.r(3.2, 5)); this.fl = 0;
   }
   update(dt) {
     const { S, R } = this, H = 4; this.rim.step(dt); this.ox = this.x; this.oy = this.y; this.heat = clamp(this.r / this.C);
     if (this.mode === 0) for (let s = 0; s < H; s++) {
-      const h = dt / H; this.vy += this.g * h; this.x += this.vx * h; this.y += this.vy * h; this.ad += Math.hypot(this.vx, this.vy) * h; const gap = 5 + this.r * .035; if (this.ad > gap) { this.ad = 0; this.h += this.dh * gap * .55; this.st.push(this.x, this.y, this.r, this.h); }
+      const h = dt / H; this.x += this.vx * h; this.y += this.vy * h; this.ad += Math.hypot(this.vx, this.vy) * h; const gap = 5 + this.r * .035; if (this.ad > gap) { this.ad = 0; this.h += this.dh * gap * .55; this.st.push(this.x, this.y, this.r, this.h); }
       const d = Math.hypot(this.x, this.y), lim = this.C - 5 - this.r;
       if (d > lim) {
         const nx = this.x / d, ny = this.y / d, v = this.vx * nx + this.vy * ny; this.x = nx * lim; this.y = ny * lim; if (v > 0) {

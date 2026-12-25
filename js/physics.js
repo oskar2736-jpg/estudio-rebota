@@ -13,9 +13,12 @@ class Balls {
   }
   del(i) { const j = --this.n; if (i !== j) for (const k of ['x', 'y', 'vx', 'vy', 'r', 'c', 'px', 'py', 'lx', 'ly', 'a', 'b', 'm', 'kt']) this[k][i] = this[k][j]; }
   save() { this.px.set(this.x.subarray(0, this.n)); this.py.set(this.y.subarray(0, this.n)); }
+  /* las lleva poco a poco a la rapidez v, sin cambiarles el rumbo; k: cuánto en este paso */
+  ritmo(v, k = .1) { const { vx, vy, n } = this; for (let i = 0; i < n; i++) { const s = Math.hypot(vx[i], vy[i]); if (s < 1) { const a = i * 2.4; vx[i] = Math.cos(a) * v * k; vy[i] = Math.sin(a) * v * k; continue; } const q = 1 + (v / s - 1) * k; vx[i] *= q; vy[i] *= q; } }
   gx(i, a) { return this.px[i] + (this.x[i] - this.px[i]) * a; }
   gy(i, a) { return this.py[i] + (this.y[i] - this.py[i]) * a; }
-  move(h, g = 0, drag = 0) { const { x, y, vx, vy, n } = this, k = drag ? Math.exp(-drag * h) : 1; for (let i = 0; i < n; i++) { vy[i] = (vy[i] + g * h) * k; vx[i] *= k; x[i] += vx[i] * h; y[i] += vy[i] * h; } }
+  /* sin gravedad en ningún modo: van en línea recta hasta que chocan */
+  move(h) { const { x, y, vx, vy, n } = this; for (let i = 0; i < n; i++) { x[i] += vx[i] * h; y[i] += vy[i] * h; } }
   hash(cell) {
     const { x, y, n, nx } = this; let a = 1e9, b = 1e9, c = -1e9, d = -1e9; for (let i = 0; i < n; i++) { if (x[i] < a) a = x[i]; if (x[i] > c) c = x[i]; if (y[i] < b) b = y[i]; if (y[i] > d) d = y[i]; }
     if (!n) { this.cols = this.rows = 0; return; } a = Math.max(a, -4e4); b = Math.max(b, -4e5);
@@ -63,12 +66,12 @@ class Rim {
 class FX {
   constructor(rng, m = 1) { this.R = rng; this.m = m; this.l = []; this.free = []; }
   /* off: no se dibuja ninguna */
-  add(k, x, y, vx, vy, w, h, ang, va, c, life, g = 0, drag = 0) { if (this.off || this.l.length > 2600) return; const o = this.free.pop() || {}; o.k = k; o.x = x; o.y = y; o.vx = vx; o.vy = vy; o.w = w; o.h = h; o.a = ang; o.va = va; o.c = c; o.t = 0; o.l = life; o.g = g; o.d = drag; this.l.push(o); return o; }
+  add(k, x, y, vx, vy, w, h, ang, va, c, life, g = 0, drag = 0) { if (this.off || this.l.length > 2600) return; const o = this.free.pop() || {}; o.k = k; o.x = x; o.y = y; o.vx = vx; o.vy = vy; o.w = w; o.h = h; o.a = ang; o.va = va; o.c = c; o.t = 0; o.l = life; o.d = drag; this.l.push(o); return o; }
   spark(x, y, sp, r, c, life = .6, g = 0, drag = 2.5) { const a = this.R.r(TAU), v = sp * Math.sqrt(this.R.n()); this.add(0, x, y, Math.cos(a) * v, Math.sin(a) * v, r, r, 0, 0, c, life * this.R.r(.6, 1.2), g, drag); }
   burst(x, y, n, sp, r, c, life, g, drag) { n = Math.round(n * this.m); for (let i = 0; i < n; i++) this.spark(x, y, sp, r * this.R.r(.5, 1.2), typeof c === 'function' ? c(i) : c, life, g, drag); }
   shard(x, y, vx, vy, w, h, c, life = 1, g = 900) { if (this.m < 1 && this.R.n() > this.m) return; this.add(1, x, y, vx, vy, w, h, this.R.r(TAU), this.R.r(-9, 9), c, life, g, .4); }
   wave(x, y, r0, r1, w, c, life = .6) { this.add(2, x, y, 0, 0, r0, r1, w, 0, c, life); }
-  step(dt) { const l = this.l; for (let i = l.length - 1; i >= 0; i--) { const o = l[i]; o.t += dt; if (o.t >= o.l) { this.free.push(o); l[i] = l[l.length - 1]; l.pop(); continue; } if (o.k < 2) { const k = o.d ? Math.exp(-o.d * dt) : 1; o.vx *= k; o.vy = (o.vy + o.g * dt) * k; o.x += o.vx * dt; o.y += o.vy * dt; o.a += o.va * dt; } } }
+  step(dt) { const l = this.l; for (let i = l.length - 1; i >= 0; i--) { const o = l[i]; o.t += dt; if (o.t >= o.l) { this.free.push(o); l[i] = l[l.length - 1]; l.pop(); continue; } if (o.k < 2) { const k = o.d ? Math.exp(-o.d * dt) : 1; o.vx *= k; o.vy *= k; o.x += o.vx * dt; o.y += o.vy * dt; o.a += o.va * dt; } } }
   draw(g) {
     for (const o of this.l) {
       const q = o.t / o.l; if (o.k === 0) { const r = o.w * (1 - q * q); g.disc(o.x, o.y, r, o.c, 1); if (o.w > 3) g.glow(o.x, o.y, r * 4, o.c, .22 * (1 - q)); }
