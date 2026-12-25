@@ -8,6 +8,6 @@
   await espera(800); input = sitio() || input; di('Poniendo el vídeo…'); mete(input, e.video); hecho();
   const caja = () => [...document.querySelectorAll('[contenteditable=true]')].find(visible), c = await hasta(caja, 90e3, 500);
   if (!c) return di('Si no ves el vídeo, guárdalo y arrástralo a mano. La descripción se pega con Ctrl + V.', true);
-  await espera(1500); const ok = await escribeConTurno(async () => await escribe(caja() || c, e.texto) || await escribe(caja() || c, e.texto));      // TikTok pone antes el nombre del archivo
+  await espera(1500); const ok = await conTurno(async () => await escribe(caja() || c, e.texto) || await escribe(caja() || c, e.texto));      // TikTok pone antes el nombre del archivo
   di(ok ? 'Todo listo. Revísalo y pulsa Publicar.' : 'El vídeo está puesto. Cambia la descripción pegándola con Ctrl + V y pulsa Publicar.', true);
 })();

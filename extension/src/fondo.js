@@ -8,8 +8,9 @@ const quita = id => enCola(async () => { const e = await lee(); if (!e || !e.tab
 let turno = null;
 /* dos ventanas, una a cada lado. Si no caben enteras se montan un poco: Chrome frena las que quedan tapadas del todo, e Instagram cambia de forma por debajo de unos 800 puntos */
 async function ventanas(pan) {
-  const [x, y, w, h] = pan.map(Math.round), an = Math.min(Math.max(Math.floor(w / 2), 1000), Math.max(w - 120, 500)), abre = left => chrome.windows.create({ url: 'about:blank', left, top: y, width: an, height: h, focused: true });
-  const a = await abre(x), b = await abre(x + w - an); return { Instagram: a.tabs[0].id, TikTok: b.tabs[0].id };
+  const [x, y, w, h] = pan.map(Math.round), an = Math.min(Math.max(Math.floor(w / 2), 1000), Math.max(w - 120, 500)), abre = left => chrome.windows.create({ url: 'about:blank', left, top: y, width: an, height: h, focused: true }).catch(() => chrome.windows.create({ url: 'about:blank', focused: true }));
+  const b = await abre(x + w - an), a = await abre(x);      // Instagram, la última: es la que necesita estar delante
+  return { Instagram: a.tabs[0].id, TikTok: b.tabs[0].id };
 }
 chrome.runtime.onMessage.addListener((m, de, resp) => {
   (async () => {

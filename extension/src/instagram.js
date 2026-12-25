@@ -26,7 +26,8 @@
   const en = f => { for (const d of dialogos()) { const r = f(d); if (r) return r; } return null; };
   const sig = () => en(d => conTexto(/^(siguiente|next)$/i, d)), apagado = b => b.disabled || b.getAttribute('aria-disabled') === 'true';
   const caja = () => en(d => { const l = [...d.querySelectorAll('[contenteditable=true],textarea')].filter(visible); return l.find(x => /pie de|descripci|caption/i.test((x.getAttribute('aria-label') || '') + (x.getAttribute('aria-placeholder') || '') + (x.placeholder || ''))) || l.find(x => x.isContentEditable); });
-  const aviso = () => { const d = dialogo(); if (d && /reel/i.test(d.textContent) && !sig()) { const o = conTexto(/^(aceptar|ok)$/i, d); if (o) o.click(); } };
+  /* «los vídeos ahora se comparten como reels»: sale en una ventanita encima y, hasta que se acepta, Siguiente no responde */
+  const aviso = () => { for (const d of dialogos()) { if (d.querySelector('[role=dialog]') || conTexto(/^(siguiente|next|compartir|share)$/i, d)) continue; const o = conTexto(/^(aceptar|ok|entendido|got it)$/i, d); if (o) { di.nota('acepto el aviso'); toca(o); return true; } } return false; };
   /* en qué paso está: cambia al avanzar */
   const paso = () => dialogos().map(d => (d.getAttribute('aria-label') || '') + '|' + [...d.querySelectorAll('h1,h2,[role=heading]')].map(h => h.textContent.trim()).join()).join('/');
   const PORT = /^(foto de portada|imagen de portada|portada|cover photo|cover)$/i;
@@ -41,22 +42,46 @@
     return true;
   };
 
-  let vertical = false, recorte = false, port = false, igual = 0; const fin = Date.now() + 5 * 60e3;
+  const botones = () => [...new Set(dialogos().flatMap(d => [...d.querySelectorAll('button,[role=button]')].filter(visible).map(b => (b.textContent.trim() || b.querySelector('[aria-label]')?.getAttribute('aria-label') || b.getAttribute('aria-label') || '').slice(0, 24) + (apagado(b) ? '(apagado)' : ''))))].filter(Boolean).slice(0, 12).join(', ');
+  /* Instagram se para si su ventana no está delante: se pone delante para cada paso, sin insistir sin fin por si la persona está en otra cosa */
+  let focos = 0, ultFoco = 0; const delante = async () => { if (document.hasFocus() || focos > 25 || Date.now() - ultFoco < 1500) return; ultFoco = Date.now(); focos++; await conTurno(() => espera(400), 300); };
+  const pulsa = [toca, b => b.click(), b => { b.focus(); for (const t of ['keydown', 'keyup']) b.dispatchEvent(new KeyboardEvent(t, { key: 'Enter', code: 'Enter', keyCode: 13, which: 13, bubbles: true, cancelable: true })); }];
+  /* sonido: si hay un interruptor de sonido apagado o un altavoz tachado, se enciende antes de seguir; si no, se publicaría mudo */
+  const SON = /sonido|audio|sound/i, MUDO = /silenciad|desactivad|muted|(^|\s)activar (el )?(sonido|audio)|turn on (sound|audio)|(sound|audio) (is )?off|unmute/i, tocados = new Set();
+  const sonido = async () => {
+    const l = new Set(), nom = (x, k) => (x.getAttribute('aria-label') || '') + ' ' + (k ? x.textContent.trim() : ''); let faltan = [];
+    for (const d of dialogos()) {
+      for (const x of d.querySelectorAll('[role=switch],[role=checkbox],input[type=checkbox]')) {
+        let z = x, t = nom(x, 1); for (let k = 0; k < 4 && !SON.test(t) && z.parentElement && z !== d; k++) { z = z.parentElement; if (z.querySelectorAll('[role=switch],[role=checkbox],input[type=checkbox]').length > 1 || z.textContent.length > 160) break; t = z.textContent.trim(); }
+        if (!SON.test(t)) continue; const si = x.matches('input') ? x.checked : x.getAttribute('aria-checked') === 'true'; l.add('interruptor «' + t.slice(0, 50) + '» ' + (si ? 'sí' : 'no')); if (!si && !apagado(x)) faltan.push(x);
+      }
+      for (const x of d.querySelectorAll('svg[aria-label],button[aria-label],[role=button][aria-label]')) { const t = nom(x); if (SON.test(t) || /unmute|silenci/i.test(t)) { l.add('altavoz «' + t.trim().slice(0, 50) + '»'); if (MUDO.test(t) && visible(x)) faltan.push(pulsable(x)); } }
+      for (const x of d.querySelectorAll('span,div')) if (!x.childElementCount && SON.test(x.textContent) && x.textContent.length < 90) l.add('texto «' + x.textContent.trim() + '»');
+    }
+    for (const x of new Set(faltan)) if (!tocados.has(x)) { tocados.add(x); di('Activando el sonido…'); x.click(); await espera(300); }
+    di.nota('sonido: ' + ([...l].slice(0, 8).join('; ') || 'nada que tocar'));
+  };
+  let sonPaso = null, vertical = false, recorte = false, port = false, igual = 0, visto = ''; const fin = Date.now() + 10 * 60e3;
   while (!caja() && Date.now() < fin) {
     if (!dialogos().length && !await hasta(() => dialogos().length, 5e3)) return di('Se ha cerrado la ventana de subir. Vuelve a pulsar Instagram en Estudio Rebota.', true);
-    aviso(); const s = sig(); if (!s) { di('Instagram está preparando el vídeo…'); await espera(200); continue; }
+    if (aviso()) { await espera(300); continue; }
+    if (paso() !== visto) { visto = paso(); di.nota('paso ' + visto + ' · ' + botones()); }
+    const s = sig(); if (!s) { di('Instagram está preparando el vídeo…'); await delante(); await espera(200); continue; }
     // recorte vertical: por defecto Instagram lo deja cuadrado y se comería la frase
     if (!recorte) {
-      recorte = true; const rec = await hasta(() => tituloPort() || en(d => conIcono(/recort|crop/i, d)), 2500, 150);
-      if (rec && !tituloPort()) { rec.click(); const f = await hasta(() => en(d => conTexto(/^9:16$/, d)), 2500, 100); if (f) { f.click(); vertical = true; await espera(300); } }
+      const rec = await hasta(() => tituloPort() || en(d => conIcono(/recort|crop/i, d)), 2500, 150); if (aviso()) { await espera(300); continue; } recorte = true;
+      if (rec && !tituloPort()) { const nueve = () => en(d => conTexto(/^9:16$/, d)); toca(rec); let f = await hasta(nueve, 1500, 100); if (!f) { rec.click(); f = await hasta(nueve, 1500, 100); } if (f) { toca(f); vertical = true; await espera(300); } di.nota('recorte ' + (vertical ? 'hecho' : 'no')); }
     }
     if (!port && tituloPort()) { di('Eligiendo la portada…'); port = await portada(); }
-    const b = sig(); if (!b || apagado(b)) { await espera(200); continue; }
-    di('Pasando a la descripción…'); const antes = paso(); if (igual % 2) toca(b); else b.click();
-    igual = await hasta(() => caja() || !b.isConnected || paso() !== antes, 2500, 100) ? 0 : igual + 1; await espera(250);
+    if (sonPaso !== paso()) { sonPaso = paso(); await espera(250); await sonido(); }
+    const b = sig(); if (!b || apagado(b)) { di.nota('Siguiente apagado'); await delante(); await espera(200); continue; }
+    if (igual < 4) di('Pasando a la descripción…'); else { di('Instagram no responde. Pulsa tú Siguiente y yo pongo la descripción.', true); di.nota('botones ' + botones()); }
+    const antes = paso(), ido = () => caja() || !b.isConnected || paso() !== antes || !sig();
+    const ok = await conTurno(async () => { if (aviso()) return true; const c = sig(); if (!c) return true; pulsa[igual % 3](c); return hasta(ido, igual < 4 ? 1500 : 3000, 80); }, 6e3);
+    di.nota(ok ? 'Siguiente responde' : 'Siguiente no responde (' + igual + ')'); igual = ok ? 0 : igual + 1; if (ok) sonPaso = null; await espera(200);
   }
   const forma = vertical ? '' : ' Comprueba que el recorte sea vertical (9:16).';
   if (!caja()) return di('No he podido llegar a la descripción. Pulsa Siguiente y pégala con Ctrl + V.' + forma + ' Paso: ' + paso().slice(0, 80) + '.', true);
-  di('Escribiendo la descripción…'); await espera(300); const ok = await escribeConTurno(async () => { let ok = false; for (let k = 0; k < 3 && !ok; k++) { const c = await hasta(caja, 3e3); if (c) ok = await escribe(c, e.texto); } return ok; });
+  di('Escribiendo la descripción…'); await espera(300); const ok = await conTurno(async () => { let ok = false; for (let k = 0; k < 3 && !ok; k++) { const c = await hasta(caja, 3e3); if (c) ok = await escribe(c, e.texto); } return ok; });
   di((ok ? 'Todo listo. Revísalo y pulsa Compartir.' : 'El vídeo está puesto. Pega la descripción con Ctrl + V y pulsa Compartir.') + forma, true);
 })();
