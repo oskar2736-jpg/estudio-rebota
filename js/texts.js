@@ -11,7 +11,7 @@ const TEXTS = {
   gymcross: ['Four presses. One target 🎯', 'The core takes every hit 💥', 'Wait until the bass drops 🔥', 'Unbreakable 💪'],
   gymwoof: ['Feel the bass 🔊', 'Wait for the bass drop 🔥', 'Turn it up 🔊', 'Every kick makes more 🤯'],
   gymeq: ['You can see the music 🎶', 'Wait for the drop 🔥', 'Volume to the max 🔊', 'The beat makes more balls 🤯'],
-  duroconos: ['Wait for the drop 😈', 'Two cones. Zero mercy 🔥', 'Turn it ALL the way up 🔊', 'They never miss a beat 🤯'],
+  duroconos: ['Wait for the drop 😈', 'Two maces. Zero mercy 🔥', 'Turn it ALL the way up 🔊', 'They never miss a beat 🤯'],
   duroiris: ['Do not blink 👁️', 'Six blades. One beat 🔪', 'Wait until it closes 😳', 'Turn it ALL the way up 🔊'],
   durotriple: ['Three presses. No escape 😈', 'Wait for the last hit 💥', 'Heaviest beat ever 🔊', 'Crushed on every beat 🤯'],
   gymbar: ['One more rep 💪', 'Every rep makes more 🏋️', 'Reps until it is full 😮‍💨', 'Do not drop the bar 🏋️'],

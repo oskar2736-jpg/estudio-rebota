@@ -4,21 +4,23 @@
 
 const RE = 1.8;                                            // hueco, en radios de bola, que dejan las piezas de acero al cerrarse
 class Acero extends Prensa {
+  static looks = 'd';                                      // al azar, siempre fondo oscuro: el acero y las estelas lucen más
   arranca(o) {
-    const { R, S } = this; this.caja({ v: 880, r: 32, ...o }); this.N = this.O.N ?? Math.round(R.i(680, 820) / this.tb ** 2); this.den = o.llena; this.rfijo = true; this.H = S.golpes; this.hi = 0; this.nh = this.H.length - 1; this.gr = this.o('gr', () => 0) * 1900; this.golpe = -1; this.blanca = new Uint8Array(1300).map(() => R.chance(.24) ? 2 : R.chance(.22) ? 1 : 0); this.tono = this.h0; this.st = mixL([.5, .53, .58], this.L.ramp.cy(this.pc), .1);
+    const { R, S } = this; this.caja({ v: 880, r: 32, ...o }); {      // las bolas no cambian de tamaño en todo el vídeo: su radio dice cuántas caben, o al revés si se elige cuántas
+      const s = o.llena * o.area0 / PI, q = R.r(19.5, 22.5) * this.tb; this.rb = this.r0 = this.O.N ? Math.min(34, Math.sqrt(s / this.O.N)) : q; this.N = Math.round(s / this.rb ** 2);
+    } this.rfijo = true; if (this.o('es', () => 1)) this.L.trail = Math.max(1, this.L.trail ?? 1); this.H = S.golpes; this.hi = 0; this.nh = this.H.length - 1; this.gr = this.o('gr', () => 0) * 1900; this.golpe = -1; this.blanca = new Uint8Array(1300).map(() => R.chance(.24) ? 2 : R.chance(.22) ? 1 : 0); this.tono = this.h0; this.st = mixL([.5, .53, .58], this.L.ramp.cy(this.pc), .1);
   }
   lleno() { return false; }
   suena() { this.nue = this.sx = 0; }
   /* bolas que debería haber tras el golpe k para llegar llena al final */
-  meta(k) { return Math.pow(this.N, Math.pow(clamp((k + 1) / this.nh), .45)); }
+  meta(k) { return Math.pow(this.N, Math.pow(clamp((k + 1) / this.nh), this.ex || .45)); }
   /* de 0 a 1, cuánto va por delante de ese plan: entonces las piezas cierran un poco menos */
   sobra() { const m = this.meta(this.hi); return this.B.n < 30 ? 0 : clamp((this.B.n / m - .95) / .35); }
   update(dt) {
-    const { B } = this, r = Math.min(this.r0, Math.sqrt(this.den * this.area / PI / Math.max(1, B.n)) * this.tb); this.rb += (r - this.rb) * Math.min(1, dt * 4); for (let i = 0; i < B.n; i++) B.r[i] = this.rb;
-    this.golpe = -1; if (!this.mode) { B.ritmo(this.v0, dt * (this.gr ? 0 : 1.6)); if (this.gr) for (let i = 0; i < B.n; i++) B.vy[i] += this.gr * dt; }
+    const { B } = this; this.golpe = -1; if (!this.mode) { B.ritmo(this.v0, dt * (this.gr ? 0 : 1.6)); if (this.gr) for (let i = 0; i < B.n; i++) B.vy[i] += this.gr * dt; }
     super.update(dt); if (this.mode || this.golpe < 0) return; const k = this.golpe, h = this.H[k]; if (h.k === 3) return this.revienta();
     const l = this.pilladas(k), hijas = clamp(Math.ceil((this.meta(k) - B.n) / Math.max(1, l.length)) + 1, 2, 5); for (const i of l) this.parte(i, hijas); this.lanza(h.k > 1 ? 1 : .6);
-    if (B.n > this.N * 1.12 && k < this.nh - 1) this.H = [...this.H.slice(0, k + 1), { t: this.H.slice(k + 1).find(x => x.t > h.t + .3).t, k: 3 }];      // llena antes de tiempo: el siguiente golpe es el último
+    if (B.n >= this.N && k < this.nh - 1) this.H = [...this.H.slice(0, k + 1), { t: this.H.slice(k + 1).find(x => x.t > h.t + .3).t, k: 3 }];      // ya no caben más: el siguiente golpe es el último
     this.sale(k);
   }
   /* reloj: avanza al golpe que toque */
@@ -40,10 +42,10 @@ class Acero extends Prensa {
   falta() { const h = this.H[this.hi]; return h ? h.t - this.t : 9; }
 
   /* --- dibujo --- */
-  shine(k) { return k < .5 ? mixL([.02, .022, .028], this.st, k * 2) : mixL(this.st, [1, 1, 1], (k - .5) * 1.7); }
+  shine(k) { if (this.L.dark) k *= .66; return k < .5 ? mixL([.02, .022, .028], this.st, k * 2) : mixL(this.st, [1, 1, 1], (k - .5) * 1.7); }
   balls(g) {
     const { B, L } = this, A = g.a, n = B.n, e = this.in(.35), S = this.S, p = S.plan ? S.plan[Math.min(S.n - 1, Math.floor(this.t / S.bar))] : 'D', to = this.h0 + (p === 'E' ? .42 : p === 'b' ? .2 : 0); this.tono += (to - this.tono) * (1 - Math.exp(-this.fd * 7));
-    if ((L.trail ?? 1) > .01) { for (let i = 0; i < n; i++) B.c[i] = this.tono; this.tails(g, B, .12, .85, .4); }
+    if ((L.trail ?? 1) > .01) { for (let i = 0; i < n; i++) B.c[i] = this.tono; const k = smooth(15, 150, n); this.tails(g, B, lerp(.6, .2, k), 1.5, lerp(1, .62, k)); }
     const c = [L.ramp.cy(this.tono), L.ramp.cy(this.tono + .3), L.light ? mixL(L.ink, L.ramp.cy(this.tono), .2) : [.93, .94, .97]]; if (n < 140) for (let i = 0; i < n; i++) { g.shadow(B.gx(i, A), B.gy(i, A), B.r[i], .22); g.glow(B.gx(i, A), B.gy(i, A), B.r[i] * 3, c[this.blanca[i]], lerp(.34, .06, n / 140)); }
     for (let i = 0; i < n; i++) g.ball(B.gx(i, A), B.gy(i, A), B.r[i] * e, c[i ? this.blanca[i] : 0]);
   }
@@ -54,19 +56,23 @@ class Acero extends Prensa {
     const f = this.L.ramp.cy(this.pc), X = x + dx * (hw - 7), Y = y + dy * (hh - 7), b = this.shine(.12); g.line(X - (v ? 0 : a), Y - (v ? a : 0), X + (v ? 0 : a), Y + (v ? a : 0), 14, f, 1); for (const s of [-1, 1]) for (const q of [-.8, 0, .8]) { const m = v ? hw * .1 * s - dx * hw * .2 : a * q, z = v ? a * q : hh * .1 * s - dy * hh * .2; if (s > 0) { g.disc(x + m, y + z, 11, b); g.disc(x + m - 2, y + z - 2, 6, this.shine(.75)); } }
   }
   vastago(g, x0, y0, x1, y1, w) { const h = x0 === x1, n = 6; for (let j = 0; j < n; j++) { const u = (j / n * 2 - 1) * w / 2, z = u + w / n, c = this.shine(luz(j / n * 2 - 1) * .8), d = this.shine(luz((j + 1) / n * 2 - 1) * .8); if (h) g.quad(x0 + u, y0, x1 + u, y1, x1 + z, y1, x0 + z, y0, c, 1, 0, d); else g.quad(x0, y0 + u, x1, y1 + u, x1, y1 + z, x0, y0 + z, c, 1, 0, d); } }
-  aro(g, r, w) { const e = this.in(.45); g.disc(0, 0, r * e, this.L.pane, this.L.paneA * .6); this.ring(g, r * e + w / 2 + 1, 0, TAU, w, true, 1, 0); }
+  aro(g, r, w) { const e = this.in(.45); g.disc(0, 0, r * e, this.L.pane, this.L.paneA * .6); this.ring(g, r * e + w / 2 + 1, 0, TAU, w * .6, true, .8, 0);
+    /* un tramo encendido da vueltas al aro, sin prisa */
+    const a = this.h0 * TAU + this.t * 1.3, c = this.L.light ? this.L.ink : mixL(this.L.ramp.cy(this.tono), [1, 1, 1], .7), n = 24, R = r * e + w / 2 + 1; for (let i = 1; i < n; i++) { const u = i / n * 2 - 1, t = a + u * .62; g.glow(Math.cos(t) * R, Math.sin(t) * R, 105, this.L.ramp.cy(this.tono), .22 * (1 - u * u)); }
+    g.rb(); for (let i = 0; i <= n; i++) { const u = i / n * 2 - 1, t = a + u * .62; g.rp(Math.cos(t) * R, Math.sin(t) * R, w * lerp(.6, 1.2, 1 - u * u), c, 1 - u * u * u * u); } g.re(false, 0);
+  }
 }
 /* brillo de un cilindro de acero, u de -1 a 1 */
 const luz = u => clamp(.1 + .62 * Math.pow(Math.max(0, 1 - Math.pow((u + .3) * .85, 2)), 1.6) + .16 * Math.exp(-Math.pow((u - .72) / .16, 2)));
 
-/* ===== Conos: dos cuñas de acero clavadas a un eje corren por el anillo en sentidos contrarios y chocan en cada golpe ===== */
+/* ===== Mazas de acero: dos cuñas de acero clavadas a un eje corren por el anillo en sentidos contrarios y chocan en cada golpe ===== */
 SCENES.duroconos = class extends Acero {
   init() {
-    const { R } = this, Rw = this.Rw = 490; this.arranca({ llena: .46, area: PI * Rw * Rw }); this.hx = this.hy = Rw; this.R0 = 205; this.w0 = 9; this.sl = (47 - this.w0) / (Rw - this.R0); this.iv = 1 / Math.hypot(1, this.sl);
+    const { R } = this, Rw = this.Rw = 490; this.arranca({ llena: .54, area0: PI * Rw * Rw }); this.hx = this.hy = Rw; this.R0 = 205; this.w0 = 9; this.sl = (47 - this.w0) / (Rw - this.R0); this.iv = 1 / Math.hypot(1, this.sl);
     this.fi = PI / 2 + R.r(-.5, .5); const g = this.junta() / 2, s = 1.9; this.P = [{ a: this.fi - g - s, d: s }, { a: this.fi + g + s, d: -s }].map(p => ({ ...p, x: p.a, px: p.a, y: 0, py: 0, vx: 0, vy: 0, f: 0, b: 0 })); this.t0 = 0; this.t1 = this.H[0].t; this.mas = 1; this.suelta(Math.cos(this.fi) * 300, Math.sin(this.fi) * 300, R.r(TAU), this.h0);
   }
-  /* ángulo entre los dos ejes al chocar: casi se tocan por el borde y en medio cabe una fila de bolas, apretada */
-  junta() { const r = .8 * this.Rw; return (2 * (this.w0 + this.sl * (r - this.R0)) + (RE + 1.1 * this.sobra()) * this.rb) / r; }
+  /* ángulo entre las dos ejes al chocar: casi se tocan por el borde y en medio cabe una fila de bolas, apretada */
+  junta() { const r = .8 * this.Rw; return (2 * (this.w0 + this.sl * (r - this.R0)) + RE * this.rb + Math.max(1.1 * this.rb, 46 - this.rb) * this.sobra()) / r; }
   /* viaje hasta el golpe que viene. mas: cuál va por delante, girando a favor del reloj */
   sale(k) {
     const { P, H, R } = this, h = H[k + 1]; this.t0 = H[k].t; this.t1 = h.t; const T = h.t - H[k].t, a = P[this.mas], b = P[1 - this.mas], g = this.junta(); a.a = a.x; b.a = b.x;
@@ -82,7 +88,7 @@ SCENES.duroconos = class extends Acero {
     const lado = a >= b, n = lado ? -sl * iv : -1, o = lado ? (q < 0 ? -iv : iv) : 0; this.choca(i, n * c - o * s, n * s + o * c, r - m, -y * p.vx, x * p.vx);
   }
   paredes(i) { const { B } = this, d = Math.hypot(B.x[i], B.y[i]), m = this.Rw - B.r[i]; if (d > m) this.choca(i, -B.x[i] / d, -B.y[i] / d, d - m); }
-  /* las que se han quedado entre los dos conos, sin sitio */
+  /* las que se han quedado entre las dos mazas, sin sitio */
   pilladas() { const { B, P } = this, a = P[this.mas].x, b = P[1 - this.mas].x, m = (a + b) / 2, g = Math.abs(a - b) / 2, l = []; for (let i = 0; i < B.n; i++) { const d = Math.hypot(B.x[i], B.y[i]); if (d > this.R0 && Math.abs(angDiff(Math.atan2(B.y[i], B.x[i]), m)) < g && 2 * d * g - 2 * (this.w0 + this.sl * (d - this.R0)) < 2 * B.r[i] + HOLGURA) l.push(i); } this.cm = m; return l; }
   lanza(k) { const m = this.cm; this.onda(Math.cos(m) * 400, Math.sin(m) * 400, 420, 1500 * k); }
   revienta() { this.P.forEach(p => { const a = p.x; p.x = p.px = Math.cos(a) * 340; p.y = p.py = Math.sin(a) * 340; p.hw = p.hh = 70; }); super.revienta(); }
@@ -97,7 +103,7 @@ SCENES.duroconos = class extends Acero {
 
 /* ===== Diafragma: seis cuchillas que se cierran a la vez, girando, y se abren de golpe ===== */
 SCENES.duroiris = class extends Acero {
-  init() { const { R } = this; this.A = 412; this.Rw = 500; this.arranca({ llena: .46, area: 2 * Math.sqrt(3) * this.A ** 2 }); this.hx = this.hy = 480; this.giro = R.r(TAU); this.sg = R.sign(); this.P = [{ x: this.A, px: this.A, y: this.giro, py: this.giro, vx: 0, vy: 0, f: 0, hw: 60, hh: 60 }]; this.t0 = 0; this.a0 = this.A; this.apunta(0); this.suelta(R.r(-160, 160), R.r(-160, 160), R.r(TAU), this.h0); }
+  init() { const { R } = this; this.A = 412; this.Rw = 500; this.arranca({ llena: .56, area0: 2 * Math.sqrt(3) * this.A ** 2 }); this.hx = this.hy = 480; this.giro = R.r(TAU); this.sg = R.sign(); this.P = [{ x: this.A, px: this.A, y: this.giro, py: this.giro, vx: 0, vy: 0, f: 0, hw: 60, hh: 60 }]; this.t0 = 0; this.a0 = this.A; this.apunta(0); this.suelta(R.r(-160, 160), R.r(-160, 160), R.r(TAU), this.h0); }
   /* abertura en la que las bolas que hay quedan apretadas unas contra otras */
   justa() { return Math.max(1.02 * this.rb, Math.sqrt(this.B.n * PI * this.rb ** 2 / (.8 * 2 * Math.sqrt(3)))); }
   /* entre golpe y golpe: se abre deprisa hasta donde dé tiempo y se cierra acelerando */
@@ -129,13 +135,13 @@ SCENES.duroiris = class extends Acero {
 /* ===== Triple prensa: los dos lados a la vez, luego el techo, y en el último golpe los tres ===== */
 SCENES.durotriple = class extends Acero {
   init() {
-    const { R, hx } = this; this.arranca({ llena: .5 }); const hw = 52, X = this.hx - hw - 3, Y = -this.hy + hw + 3, ls = this.hy * .4, lt = this.hx * .42; this.P = []; this.placa(-X, 0, hw, ls, { x0: -X, y0: 0, nx: 1, ny: 0, q: 0 }); this.placa(X, 0, hw, ls, { x0: X, y0: 0, nx: -1, ny: 0, q: 0 }); this.placa(0, Y, lt, hw, { x0: 0, y0: Y, nx: 0, ny: 1, q: 1 });
+    const { R, hx } = this; this.ex = .33; this.arranca({ llena: .56, area0: 984 * 1010 }); const hw = 52, X = this.hx - hw - 3, Y = -this.hy + hw + 3, ls = this.hy * .4, lt = this.hx * .42; this.P = []; this.placa(-X, 0, hw, ls, { x0: -X, y0: 0, nx: 1, ny: 0, q: 0 }); this.placa(X, 0, hw, ls, { x0: X, y0: 0, nx: -1, ny: 0, q: 0 }); this.placa(0, Y, lt, hw, { x0: 0, y0: Y, nx: 0, ny: 1, q: 1 });
     let q = 0; this.quien = this.H.map((h, i) => { if (!i || h.t - this.H[i - 1].t > .2) q = 1 - q; return h.k === 3 ? 2 : q; }); this.my = this.mx = 0; this.dest = [0, 0]; this.suelta(R.r(-120, 120), R.r(-120, 120), R.r(TAU), this.h0);
   }
   /* 0 recogida, 1 en el golpe */
   avance_(q, t) { const { H, quien: Q } = this; let e = 0; for (let k = Math.max(0, this.hi - 1); k <= Math.min(H.length - 1, this.hi); k++) { if (Q[k] !== q && Q[k] !== 2) continue; const a = H[k].t - t; if (a >= 0) { const T = H[k].t - (k ? H[k - 1].t : 0), s = Math.min(.24, T * .46); e = Math.max(e, Math.pow(clamp(1 - a / s), 1.8)); } else { const T = (H[k + 1] ? H[k + 1].t : 1e9) - H[k].t; e = Math.max(e, 1 - easeIO(-a / Math.min(.34, T * .5))); } } return e; }
   coloca(t) {
-    const { P, B, hx, hy } = this, a = this.falta(), q = this.quien[this.hi], dt = 1 / 120, L = 1 - .3 * smooth(.5, 1, B.n / this.N), e0 = this.avance_(0, t), e1 = this.avance_(1, t), h = this.rb * (RE + 2.2 * this.sobra());
+    const { P, B, hx, hy } = this, a = this.falta(), q = this.quien[this.hi], dt = 1 / 120, L = 1 - .3 * this.sobra(), e0 = this.avance_(0, t), e1 = this.avance_(1, t), h = this.rb * (RE + 2.2 * this.sobra());
     /* mientras está recogida, cada una busca dónde hay bolas */
     if (e0 < .02) this.my += clamp(this.dest[0] - this.my, -800 * dt, 800 * dt); if (e1 < .02) this.mx += clamp(this.dest[1] - this.mx, -800 * dt, 800 * dt); const ult = q === 2 && this.H[this.hi] && a < .3 ? .62 : 1;
     for (const p of P) if (p.nx) { p.y = this.my; p.x = p.x0 + p.nx * e0 * (hx - 2 * p.hw - 3 - h / 2) * L * ult; } else { p.x = this.mx; p.y = p.y0 + e1 * (2 * hy - 2 * p.hh - 3 - h) * L * ult; }
