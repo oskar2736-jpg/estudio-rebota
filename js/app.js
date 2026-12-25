@@ -172,7 +172,7 @@ let listo = null, listoUrl = '';
 const GUIA = 'Elige Instagram o TikTok en el menú que se abre. Si no aparecen, elige Guardar vídeo.';      // qué apps salen lo decide el móvil
 /* en el ordenador el menú de compartir del sistema no conoce Instagram ni TikTok: en su lugar, un botón por red que descarga el vídeo, copia la descripción y abre su página de subida */
 const TEL = /iPhone|iPad|iPod|Android/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1), PC = !TEL;
-const RED = { Instagram: ['https://www.instagram.com/', 'En Instagram, pulsa Crear (+), arrastra ahí el vídeo desde Descargas y pega la descripción'], TikTok: ['https://www.tiktok.com/tiktokstudio/upload', 'En TikTok, arrastra el vídeo desde Descargas y pega la descripción'] }; let bajado = null;
+const RED = { Instagram: ['https://www.instagram.com/', 'En Instagram, pulsa Publicación, arrastra ahí el vídeo desde Descargas y pega la descripción'], TikTok: ['https://www.tiktok.com/tiktokstudio/upload', 'En TikTok, arrastra el vídeo desde Descargas y pega la descripción'] }; let bajado = null;
 if (PC) { $('#listo').classList.add('pc'); $('#lAbreT').textContent = 'Descarga el vídeo, copia la descripción y abre la web para subirlo:'; $('#lDescT').textContent = 'se copia sola al elegir la red'; for (const a of document.querySelectorAll('#lAbre a')) { a.href = RED[a.dataset.red][0]; a.target = '_blank'; a.rel = 'noopener'; } }
 const descarga = () => { const a = el('a', { href: listoUrl, download: listo.name }); $('#listo').append(a); a.click(); a.remove(); bajado = listo; };
 /* ninguna de las dos apps deja que una web rellene su descripción: se copia sola en el mismo toque de compartir y allí sólo hay que pegarla */
