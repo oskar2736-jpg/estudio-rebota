@@ -177,7 +177,12 @@ class Ritmo extends Score {
     let n = dur ? Math.max(6, Math.round((dur - 2.3) / this.bar)) : Math.round(43 / this.bar / 4) * 4; const P = n < 10 ? 'bb' + 'D'.repeat(n - 2) : n < 16 ? 'iibb' + 'D'.repeat(n - 4) : (d => 'iibb' + 'D'.repeat(d) + 'rrbb' + 'E'.repeat(n - 8 - d))(Math.floor((n - 8) / 8) * 4);
     this.plan = P; this.n = P.length; this.fin = this.n * this.bar; this.drops = [...P].flatMap((c, i) => /[DE]/.test(c) && c !== P[i - 1] ? [i * this.bar] : []); this.s = 0;
   }
-  out() { return true; } fx() { } finale() { } suelta() { }
+  out() { return true; } fx() { } suelta() { }
+  /* cada cuántos tiempos golpea la prensa: 1, 2 o 4 */
+  cada(k) { this.pu = this.spb * k; }
+  /* la caja se ha llenado antes de que acabe la canción: sube y remata en la explosión, dentro de `d` segundos */
+  cierra(d) { this.ac(this.t, 'sube', .5, { r: 4 / d }); }
+  finale() { if (this.t > this.fin - .1 || this.s > 1e8) return; this.s = 1e9; this.gan = 1; this.corta(this.t); this.remate(this.t); }
   ac(t, b, v, o) { if (b === this.tema.kick) (this.kk || (this.kk = [])).push(t); this.sink({ t, k: 'b', b, v: b === 'f' ? v : v * this.gan, ...o }); }
   /* latido suave de la imagen en el instante t: igual con cada bombo, también en los drops, y se apaga antes del siguiente */
   latido(t) { const l = this.kk || []; for (let i = l.length - 1; i >= 0; i--) if (l[i] <= t) return .25 * Math.exp((l[i] - t) / this.spb * 4.2); return 0; }
@@ -194,7 +199,7 @@ class Ritmo extends Score {
   corta(t) { this.kk = (this.kk || []).filter(x => x < t); this.sink({ t, k: 'b', b: 'corta' }); }
   toca(s) {
     const T = this.tema, t = s * this.paso, b = Math.floor(s / 16), q = s % 16, beat = q % 4 === 0, d = this.paso; this.gan = 1; if (b >= this.n) return this.remate(t);
-    const c = this.plan[b], prev = this.plan[b - 1], sig = this.plan[b + 1], drop = c === 'D' || c === 'E', E = c === 'E', nuevo = q === 0 && c !== prev, fin = b === this.n - 1, golpe = s > 0 && q % (T.pu * 4) === 0, B = b - (drop ? this.plan.indexOf(c) : 0), callar = (c === 'b' && sig !== 'b') && q >= 12, fill = drop && !fin && B % 4 === 3 && q >= 12, on = (p, i = q) => p[i] === 'x';
+    const c = this.plan[b], prev = this.plan[b - 1], sig = this.plan[b + 1], drop = c === 'D' || c === 'E', E = c === 'E', nuevo = q === 0 && c !== prev, fin = b === this.n - 1, golpe = s > 0 && s % Math.round(this.pu / this.paso) === 0, B = b - (drop ? this.plan.indexOf(c) : 0), callar = (c === 'b' && sig !== 'b') && q >= 12, fill = drop && !fin && B % 4 === 3 && q >= 12, on = (p, i = q) => p[i] === 'x';
     this.gan = drop ? 1 : c === 'b' ? (sig === 'b' ? .5 : .66) : .48;      // lo de antes suena más bajo para que el drop pegue de verdad
     if (golpe && !fin) this.ac(t, 'metal', drop ? .5 : c === 'b' ? .62 : .72);
     const ch = this.ac3(b);

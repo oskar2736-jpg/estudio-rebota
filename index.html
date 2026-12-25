@@ -23,6 +23,7 @@ svg.i{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-widt
 [hidden]{display:none!important}
 .wrap{max-width:1320px;margin:auto;padding-inline:max(20px,env(safe-area-inset-left))}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+.listo:has(.abre:not([hidden])) video{height:min(13dvh,300px)}.abre p{margin:0 0 8px;font-size:13px;line-height:1.4}.abre div{display:grid;grid-template-columns:1fr 1fr;gap:8px}.abre .btn{display:flex;justify-content:center;align-items:center;text-decoration:none}
 </style>
 </head>
 <body>
@@ -326,13 +327,17 @@ kbd{display:inline-block;min-width:26px;padding:2px 8px;border-radius:8px;backgr
 .listo header{display:flex;align-items:center;justify-content:space-between}
 .listo h2{font-size:20px}
 .listo .x{display:grid}
-.listo video{display:block;justify-self:center;height:min(46dvh,460px);aspect-ratio:9/16;border-radius:16px;background:#000}
+.listo video{display:block;justify-self:center;height:min(24dvh,300px);aspect-ratio:9/16;border-radius:16px;background:#000}
 .listo .btn{width:100%;min-height:52px}
+.desc{display:grid;gap:8px}.desc[hidden]{display:none}.desc label{font-weight:600}.desc small{font-weight:400;color:var(--mu);margin-left:4px}.desc div{display:grid;grid-template-columns:1fr 1fr;gap:8px}.listo .desc .btn{min-height:44px}
+.desc textarea{width:100%;box-sizing:border-box;padding:12px 14px;border:1px solid var(--s3,rgb(255 255 255/.14));border-radius:16px;background:var(--s2);color:var(--tx);font:inherit;font-size:16px;line-height:1.4;resize:none;-webkit-user-select:text;user-select:text}
 </style>
 <dialog class="listo" id="listo" aria-labelledby="listoT">
   <header><h2 id="listoT">Vídeo listo</h2><button class="x" id="lX" aria-label="Cerrar"><svg class="i"><use href="#x"/></svg></button></header>
   <video id="lV" playsinline controls loop></video>
+  <div class="desc" id="lDesc"><label for="lTexto">Descripción <small>se copia sola al compartir</small></label><textarea id="lTexto" rows="5" spellcheck="false"></textarea><div><button class="btn" id="lOtra"><svg class="i"><use href="#dado"/></svg>Otra</button><button class="btn" id="lCopia">Copiar</button></div></div>
   <button class="cta" id="lComp"><svg class="i"><use href="#comp"/></svg>Compartir</button>
+  <div class="abre" id="lAbre" hidden><p>¿No salen Instagram o TikTok? Pulsa Compartir, elige <b>Guardar vídeo</b> y abre la app desde aquí:</p><div><a class="btn" href="instagram://camera">Instagram</a><a class="btn" href="snssdk1233://">TikTok</a></div></div>
   <button class="btn" id="lBaja"><svg class="i"><use href="#baja"/></svg>Guardar en el dispositivo</button>
   <p class="note" id="lNota" role="status"></p>
 </dialog>
@@ -361,23 +366,23 @@ kbd{display:inline-block;min-width:26px;padding:2px 8px;border-radius:8px;backgr
 </defs></svg>
 
 <script src="js/core.js"></script>
-<script src="js/texts.js"></script>
+<script src="js/texts.js?v=2"></script>
 <script src="js/gfx.js?v=6"></script>
 <script src="js/sound.js?v=9"></script>
-<script src="js/beats.js?v=9"></script><script src="js/songs.js"></script>
-<script src="js/physics.js?v=8"></script>
-<script src="js/scenes1.js?v=6"></script>
+<script src="js/beats.js?v=10"></script><script src="js/songs.js"></script>
+<script src="js/physics.js?v=9"></script>
+<script src="js/scenes1.js?v=7"></script>
 <script src="js/scenes2.js"></script>
 <script src="js/scenes3.js"></script>
 <script src="js/scenes4.js?v=6"></script>
-<script src="js/scenes5.js"></script>
-<script src="js/scenes6.js"></script>
-<script src="js/scenes7.js"></script>
+<script src="js/scenes5.js?v=2"></script>
+<script src="js/scenes6.js?v=2"></script>
+<script src="js/scenes7.js?v=2"></script>
 <script src="js/scenes8.js"></script>
-<script src="js/scenes9.js?v=8"></script><script src="js/scenes10.js?v=8"></script><script src="js/scenes11.js?v=8"></script>
-<script src="js/catalog.js"></script><script src="js/fight.js?v=9"></script>
+<script src="js/scenes9.js?v=9"></script><script src="js/scenes10.js?v=9"></script><script src="js/scenes11.js?v=9"></script>
+<script src="js/catalog.js?v=2"></script><script src="js/fight.js?v=9"></script>
 <script src="js/mp4-muxer.js"></script>
 <script src="js/export.js?v=6"></script>
-<script src="js/app.js?v=10"></script>
+<script src="js/app.js?v=12"></script>
 </body>
 </html>

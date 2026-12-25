@@ -22,7 +22,7 @@ class Rara extends Prensa {
     const mx = hx - r, my = hy - r; if (Math.abs(X) > mx) { X = Math.sign(X) * mx; Y = cy + (Math.sign(Math.abs(dy) > 4 ? dy : -cy) || 1) * Math.sqrt(Math.max(0, l * l - (X - cx) ** 2)); } if (Math.abs(Y) > my) { Y = Math.sign(Y) * my; X = clamp(cx + (Math.sign(Math.abs(dx) > 4 ? dx : -cx) || 1) * Math.sqrt(Math.max(0, l * l - (Y - cy) ** 2)), -mx, mx); }
     this.empuja(i, { vx, vy }, X, Y, nx, ny);
   }
-  golpe(p, k = .6) { p.f = 1; this.S.fx('thud', k, p.x / 500); this.shake(4); }
+  golpe(p, k = .6) { this.S.fx('thud', k, p.x / 500); }
   /* bola más cercana a (x, y) */
   cerca(x, y) { const { B } = this; let b = -1, m = 1e9; for (let i = 0; i < B.n; i++) { const d = Math.hypot(B.x[i] - x, B.y[i] - y); if (d < m) { m = d; b = i; } } return b; }
   empieza(x, y) { this.suelta(x, y, this.R.r(TAU), this.h0); }
@@ -82,7 +82,7 @@ SCENES.flail = class extends Rara {
 SCENES.slam = class extends Rara {
   init() { const { R } = this; this.caja({ g: 900, r: 36, v: 820, T: 28 }); this.K = this.o('rd', () => 62); this.H = this.K * 1.75; this.u = R.r(.3, .7) + R.i(0, 1); this.D = this.cosa(0, 0, this.K, { L: this.H, a0: -this.H }); this.pon(); this.D.px = this.D.x; this.D.py = this.D.y; this.D.pg = this.D.g; this.empieza(R.sign() * R.r(200, 380), R.r(100, 380)); }
   pon() { const p = this.D, L = 470, e = this.H + this.K; let A = 1; for (let k = 0; k < 4; k++) A = Math.acos(clamp((e * Math.sin(A) + this.aire) / L, .2, .95)); const a = A * vaiven(this.u); p.x = L * Math.sin(a); p.y = this.hy - L * Math.cos(a); p.g = a; }
-  anda(dt) { const u = this.u, p = this.D; this.u += dt * this.vel / .62; this.pon(); if (Math.floor(u) !== Math.floor(this.u)) { this.golpe(p, .8); this.wf[2] = 1; } }
+  anda(dt) { const u = this.u, p = this.D; this.u += dt * this.vel / .62; this.pon(); if (Math.floor(u) !== Math.floor(this.u)) this.golpe(p, .8); }
   dibuja(g) { const [x, y] = this.en(g, this.D); this.barra(g, 0, this.hy, x, y, 44); g.disc(0, this.hy, 36, this.colP()); }
   pinta(g, p) { const [x, y, a] = this.en(g, p), f = Math.max(0, p.f), w = 2 * (p.L + p.R), h = 2 * p.R, c = Math.cos(a), s = Math.sin(a); g.glow(x, y, w * .7, this.hot(f), .1 + f * .3); g.box(x, y, w, h, a, 34, this.colP()); g.box(x, y, w - 20, h - 20, a, 26, this.fondo()); for (const k of [-1, 1]) g.box(x + c * k * (w / 2 - 34), y + s * k * (w / 2 - 34), 22, h - 20, a, 6, this.hot(f)); g.box(x, y, 60, h + 16, a, 10, this.colP()); }
 };

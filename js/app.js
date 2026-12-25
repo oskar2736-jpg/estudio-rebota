@@ -169,20 +169,31 @@ let toT = 0; function toast(t, b, f) { const o = $('#toast'), [s, k] = o.childre
 /* ---------- vídeo ---------- */
 /* con el vídeo hecho se abre una ventana: compartir exige un toque reciente, y crear el vídeo tarda más de lo que el navegador lo recuerda */
 let listo = null, listoUrl = '';
-const GUIA = 'Elige Instagram o TikTok en el menú que se abre. Si no aparecen, guarda el vídeo y súbelo desde la app.';
+const GUIA = 'Elige Instagram o TikTok en el menú que se abre. Si no aparecen, elige Guardar vídeo.';      // qué apps salen lo decide el móvil
+/* ninguna de las dos apps deja que una web rellene su descripción: se copia sola en el mismo toque de compartir y allí sólo hay que pegarla */
+let otraD = 0, descDe = null; const PEGA = 'Descripción copiada: en la app, mantén pulsado el hueco del texto y elige Pegar.';
+const ponDesc = () => { $('#lTexto').value = descripcion(serie ? { ...run, id: serie.l[0].id, sc: null } : run, otraD, cfg.fr); };
+async function copiaDesc() {
+  const t = $('#lTexto'); if ($('#lDesc').hidden || !t.value.trim()) return false; try { await navigator.clipboard.writeText(t.value); return true; } catch (e) { }
+  try { t.focus(); t.select(); const ok = document.execCommand('copy'); t.blur(); return ok; } catch (e) { return false; }
+}
+$('#lOtra').onclick = () => { otraD++; ponDesc(); }; $('#lCopia').onclick = async () => { $('#lNota').textContent = await copiaDesc() ? PEGA : 'El navegador no ha dejado copiar. Mantén pulsado el texto y elige Copiar.'; };
 function bajar(name, blob, msg) {
   const video = blob.type.startsWith('video/'), file = new File([blob], name, { type: blob.type.split(';')[0] }); let puede = false; try { puede = video && !!navigator.canShare && navigator.canShare({ files: [file] }); } catch (e) { }
   if (listoUrl) URL.revokeObjectURL(listoUrl); listoUrl = URL.createObjectURL(blob); listo = file; const v = $('#lV'); v.hidden = !video; if (video) v.src = listoUrl;
-  $('#lComp').hidden = !puede; $('#listoT').textContent = video ? 'Vídeo listo' : 'Vídeos listos'; $('#lNota').textContent = [msg, puede ? GUIA : video ? 'Este navegador no puede compartir vídeos directamente. Guárdalo y súbelo desde la app.' : 'Se guardan juntos en un .zip.'].filter(Boolean).join(' ');
+  $('#lDesc').hidden = !video; if (video && run && descDe !== blob) { descDe = blob; otraD = 0; ponDesc(); }      // si ya la había retocado para este vídeo, se queda
+  $('#lAbre').hidden = !(puede && /iPhone|iPad|iPod|Android/.test(navigator.userAgent)); $('#lComp').hidden = !puede; $('#listoT').textContent = video ? 'Vídeo listo' : 'Vídeos listos'; $('#lNota').textContent = [msg, puede ? GUIA : video ? 'Este navegador no puede compartir vídeos directamente. Guárdalo y súbelo desde la app.' : 'Se guardan juntos en un .zip.'].filter(Boolean).join(' ');
   if (run && !ended && !paused) pausar(true); if (!$('#listo').open) $('#listo').showModal(); cta();
 }
 $('#lComp').onclick = async () => {
   const b = $('#lComp'); b.disabled = true; $('#lV').pause();
-  try { await navigator.share({ files: [listo] }); $('#lNota').textContent = 'Enviado a la app que has elegido. Termina de publicarlo allí.'; }
+  const cop = copiaDesc();      // sin esperar: compartir tiene que ir en el mismo toque
+  try { const s = navigator.share({ files: [listo] }); if (await cop) $('#lNota').textContent = PEGA; await s; $('#lNota').textContent = await cop ? PEGA : 'Enviado a la app que has elegido. Si quieres la descripción, cópiala con el botón Copiar.'; }
   catch (e) { $('#lNota').textContent = e && e.name === 'AbortError' ? GUIA : 'El móvil no ha dejado compartir este vídeo. Guárdalo y súbelo desde la app.'; }
-  finally { b.disabled = false; }
+  finally { b.disabled = false; $('#lNota').scrollIntoView({ block: 'nearest' }); }
 };
-$('#lBaja').onclick = () => { const a = el('a', { href: listoUrl, download: listo.name }); $('#listo').append(a); a.click(); a.remove(); $('#lNota').textContent = 'Descarga iniciada. Búscalo en Descargas o en Archivos.'; };
+for (const a of document.querySelectorAll('#lAbre a')) a.addEventListener('click', () => { copiaDesc(); });
+$('#lBaja').onclick = async () => { const cop = copiaDesc(), a = el('a', { href: listoUrl, download: listo.name }); $('#listo').append(a); a.click(); a.remove(); $('#lNota').textContent = 'Descarga iniciada. Búscalo en Descargas o en Archivos.' + (await cop ? ' La descripción ya está copiada, lista para pegar.' : ''); };
 $('#lX').onclick = () => $('#listo').close(); $('#listo').addEventListener('close', () => $('#lV').pause());
 function cta() { const s = $('#bSave span'); s.textContent = lastBlob ? 'Compartir vídeo' : cfg.many > 1 ? 'Crear ' + cfg.many + ' vídeos' : 'Crear vídeo'; $('#saveHint').textContent = (cfg.many > 1 ? cfg.many + ' animaciones distintas en un .zip, cada una en ' : '') + 'MP4 vertical de ' + cfg.res + ' × ' + cfg.res * 16 / 9 + ' a ' + cfg.fps + ' fps, con sonido.'; }
 function progreso(p, t) { $('#prog').hidden = p === null; if (p === null) return; $('#dial').style.setProperty('--p', p * 100); $('#dial').textContent = Math.round(p * 100) + '%'; if (t) $('#progT').textContent = t; }

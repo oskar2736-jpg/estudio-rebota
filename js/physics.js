@@ -62,7 +62,8 @@ class Rim {
 /* chispas, trozos y ondas */
 class FX {
   constructor(rng, m = 1) { this.R = rng; this.m = m; this.l = []; this.free = []; }
-  add(k, x, y, vx, vy, w, h, ang, va, c, life, g = 0, drag = 0) { if (this.l.length > 2600) return; const o = this.free.pop() || {}; o.k = k; o.x = x; o.y = y; o.vx = vx; o.vy = vy; o.w = w; o.h = h; o.a = ang; o.va = va; o.c = c; o.t = 0; o.l = life; o.g = g; o.d = drag; this.l.push(o); return o; }
+  /* off: no se dibuja ninguna */
+  add(k, x, y, vx, vy, w, h, ang, va, c, life, g = 0, drag = 0) { if (this.off || this.l.length > 2600) return; const o = this.free.pop() || {}; o.k = k; o.x = x; o.y = y; o.vx = vx; o.vy = vy; o.w = w; o.h = h; o.a = ang; o.va = va; o.c = c; o.t = 0; o.l = life; o.g = g; o.d = drag; this.l.push(o); return o; }
   spark(x, y, sp, r, c, life = .6, g = 0, drag = 2.5) { const a = this.R.r(TAU), v = sp * Math.sqrt(this.R.n()); this.add(0, x, y, Math.cos(a) * v, Math.sin(a) * v, r, r, 0, 0, c, life * this.R.r(.6, 1.2), g, drag); }
   burst(x, y, n, sp, r, c, life, g, drag) { n = Math.round(n * this.m); for (let i = 0; i < n; i++) this.spark(x, y, sp, r * this.R.r(.5, 1.2), typeof c === 'function' ? c(i) : c, life, g, drag); }
   shard(x, y, vx, vy, w, h, c, life = 1, g = 900) { if (this.m < 1 && this.R.n() > this.m) return; this.add(1, x, y, vx, vy, w, h, this.R.r(TAU), this.R.r(-9, 9), c, life, g, .4); }
@@ -83,7 +84,7 @@ class Scene {
   constructor(o) { this.R = o.rng; this.L = o.look; this.S = o.snd; this.O = o.opt || {}; this.kSh = o.shake ?? 1; this.tb = o.tam || 1; this.t = 0; this.done = false; this.fx = new FX(new RNG(o.rng.i(1, 1e9)), o.parts ?? 1); this.sh = 0; this.endT = 1e9; this.fadeT = .7; this.slow = 1; this.heat = 0; this.init(); }
   step(dt) { this.t += dt; this.S.t = this.t; this.sh *= Math.exp(-dt * 7); this.update(dt * this.slow); this.fx.step(dt * this.slow); this.S.pad(this.t > this.endT - 1 ? 0 : .22 + .78 * clamp(this.heat)); if (this.t > 100) this.finish(1); if (this.t >= this.endT) this.done = true; }
   /* fd: segundos de animación desde el dibujo anterior; k60: lo mismo en fotogramas de 60 por segundo */
-  draw(g) { const t = this.t - DT * (1 - g.a); this.fd = clamp(t - (this.ld ?? t - 1 / 60), 0, .15); this.ld = t; this.k60 = this.fd * 60; this.render(g); g.out = smooth(this.endT - this.fadeT, this.endT - .02, this.t); g.lat = this.S.late ? this.S.late(t) * Math.min(1.5, this.kSh) : 0; }
+  draw(g) { const t = this.t - DT * (1 - g.a); this.fd = clamp(t - (this.ld ?? t - 1 / 60), 0, .15); this.ld = t; this.k60 = this.fd * 60; this.render(g); g.out = smooth(this.endT - this.fadeT, this.endT - .02, this.t); }
   finish(d) { if (this.endT > 1e8) this.endT = this.t + d; }
   shake(k) { this.sh = Math.min(60, Math.max(this.sh, k * this.kSh)); }
   /* ajuste k: el que fijó la persona o uno al azar (el azar se gasta siempre, para no cambiar el resto) */

@@ -28,8 +28,8 @@ SCENES.multiply = class extends Scene {
         if (pen <= 0) continue; B.x[i] -= nx * pen; B.y[i] -= ny * pen; const wx = -rim.w * B.y[i], wy = rim.w * B.x[i], v = (B.vx[i] - wx) * nx + (B.vy[i] - wy) * ny; if (v <= 0) continue;
         B.vx[i] -= nx * v * (1 + ew); B.vy[i] -= ny * v * (1 + ew);
         if (v > 90) {
-          const a = Math.atan2(ny, nx), q = clamp(v / 1100); rim.hit(Math.atan2(B.y[i], B.x[i]), v * (n0 < 30 ? .42 : .16) * (1 - dens * .6)); B.b[i] = 1;
-          S.hit(clamp(1 - (B.y[i] + this.C) / (2 * this.C)) * .7 + R.r(.3), .25 + q * .6, B.x[i] / 500); if (n0 < 90) this.fx.wave(B.x[i] + nx * B.r[i], this.cy + B.y[i] + ny * B.r[i], 4, 46 + q * 50, 5, this.L.ramp.cy(B.c[i]), .4);
+          const q = clamp(v / 1100);
+          S.hit(clamp(1 - (B.y[i] + this.C) / (2 * this.C)) * .7 + R.r(.3), .25 + q * .6, B.x[i] / 500);
           if (B.a[i] <= 0) this.spawn(i);
         }
       }

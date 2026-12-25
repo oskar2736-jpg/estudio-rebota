@@ -91,6 +91,16 @@ const TEXTS = {
 };
 function fraseDe(id, seed, sc, fr = 0) { const l = (sc && sc.frases && sc.frases()) || (id === 'classic' && sc && sc.nb > 1 && TEXTS.classic2) || TEXTS[id]; return l ? l[((seed >>> 3) % l.length + fr) % l.length] : null; }
 
+/* descripción para publicar: una frase del modo (otra que la del vídeo), una llamada y cinco hashtags, que es el máximo que
+   admiten Instagram y TikTok. k: cuántas veces se ha pedido otra */
+const LLAMA = ['Follow for a new one every day 🔁', 'Send this to someone who needs it 😌', 'Save it for later 🔖', 'Did you watch until the end? 👀', 'Rate it from 1 to 10 👇'];
+const TAGS = [['bouncingball', 'ballescape'], ['multiply', 'bouncingball'], ['simulation', 'marblerun'], ['visualart', 'loop'], ['space', 'visualart'], ['bouncingball', 'ballescape'], ['hydraulicpress', 'multiply'], ['multiply', 'chaos'], ['gymmotivation', 'workoutmusic']];
+function descripcion(r, k = 0, fr = 0) {
+  const m = MODE[r.id], x = (r.seed >>> 5) + k, frase = fraseDe(r.id, r.seed, r.sc, fr + 1 + k) || 'So satisfying 😌', ll = LLAMA.filter(l => !(/👇|\?/.test(frase) && /👇|\?/.test(l))), T = r.snd.tema;
+  const son = T ? T.li === 'cow' ? 'phonk' : T.kick === 'hard' ? 'hardstyle' : 'edm' : r.snd.song ? 'pianomusic' : 'asmr', modo = m.lucha ? ['ballfight', 'whowillwin'] : TAGS[m.g] || TAGS[0];
+  return frase + '\n' + ll[x % ll.length] + '\n\n' + ['satisfying', ...modo, son, ['oddlysatisfying', 'physics', 'animation', 'fyp'][x % 4]].map(t => '#' + t).join(' ');
+}
+
 /* la frase, dibujada una vez en un lienzo que Gfx pone encima de cada fotograma. Medidas en unidades del lienzo lógico
    de 1080 × 1920: queda bajo las pestañas de TikTok y por encima de la animación */
 /* sitio para la frase: [tamaño, cuánto baja, alto del desvanecido]. Casi todos van a tamaño completo y sólo bajan lo justo;
