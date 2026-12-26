@@ -677,6 +677,29 @@ Gato | Cat
 Vela | Candle
 Sol | Sun
 Pelotas | Balls
+Un pato, un robot o un dinosaurio de cubitos caen entre dos rodillos de dientes y se deshacen a bocados. | A duck, a robot or a dinosaur made of tiny cubes drops between two toothed rollers and gets chewed to bits.
+Qué se tritura | What gets shredded
+Pato | Duck
+Osito | Gummy bear
+Cohete | Rocket
+Coche | Car
+Dado | Dice
+Pingüino | Penguin
+Dinosaurio | Dinosaur
+A cucharadas | Scoop by scoop
+Dos cucharas de bolas vacían un bloque liso: cada bocado deja un hoyo con anillos de colores. | Two ice cream scoops empty a smooth block: every bite leaves a hole with rings of color.
+Hélice de formas | Shape propeller
+Una hélice va cortando corazones, estrellas y caritas que asoman por un plato y cambian de color en cada vuelta. | A propeller slices hearts, stars and smileys as they push out of a plate, with a new color every time it passes.
+Carita | Smiley
+Diamante | Diamond
+Manzana | Apple
+Bola de demolición | Wrecking ball
+Una bola de acero derriba una torre de animales, un edificio, un castillo o un faro, piso a piso. | A steel ball knocks down a tower of animals, a building, a castle or a lighthouse, floor by floor.
+Qué se derriba | What gets smashed
+Animales | Animals
+Edificio | Building
+Castillo | Castle
+Faro | Lighthouse
 Forma de la caja | Box shape
 Cuadrada | Square
 Vida de cada bola | Health of each ball
