@@ -51,13 +51,15 @@ void main(){ vec3 N=normalize(vN), V=normalize(E-vP), P=vP; if(!gl_FrontFacing) 
   if(m==14){ float nv=abs(dot(N,V)), f=.05+.95*pow(1.-nv,4.); vec3 c=estudio(reflect(-V,N),.06)*(.35+.65*f); float a=clamp(.05+f*.75,0.,.9)*al; o=vec4(mix(aces(b),aces(c),clamp(f*1.6+.25,0.,1.))*a,a); return; }
   if(m==9){ float s=sombra(P,vec3(0.,1.,0.),1.), a=cielo(P,vec3(0.,1.,0.),A.x); vec3 c=bg(gl_FragCoord.xy); c*=mix(vec3(1.),mix(C2,vec3(1.),s),A.y)*mix(1.,a,A.z); vec3 R=reflect(-V,vec3(0.,1.,0.)); o=vec4(aces(c),1.); return; }
 MATSRC
+  /* acabado mate: colores empolvados, sin brillo en la arena y satinado en plásticos y maderas; el metal y el cristal siguen brillando */
+  bool ter=m==3||m>14; if(ter){ b=mix(vec3(dot(b,vec3(.30,.59,.11))),b,.90); b=b*.95+.010; sp*=.4; } else if((m==0||m==4)&&me<.5&&al>=.999) r=mix(r,.80,.62);
   if(K.w!=0.){ g-=N*dot(g,N); N=normalize(N-g*K.w); }
   float nv=max(dot(N,V),.001), nl=dot(N,Lk), s=m!=11&&nl>-.3?sombra(P,normalize(vN)*(gl_FrontFacing?1.:-1.),nl):1., oc=m==11?1.:cielo(P,N,A2.z)*ao; 
   vec3 F0=mix(vec3(.04)*sp,b,me), F=F0+(max(vec3(1.-r),F0)-F0)*pow(1.-nv,5.);
   float w=ss*.5, d=max(0.,(nl+w)/(1.+w)); vec3 amb=.8*mix(Gnd,Sky,N.y*.5+.5)*mix(oc,1.,ss*.2); vec3 dif=b*(1.-me)*(Kc*d*mix(s,1.,ss*.08)+amb*.92);
   dif+=b*(1.-me)*Gnd*.22*max(0.,-N.y)*oc;
   vec3 R=reflect(-V,N), H=normalize(Lk+V); float a=max(r*r,.003), so=clamp(oc*1.15-.05,0.,1.); vec3 sv=estudio(R,r)*F*mix(so,1.,.12);
-  sv*=mix(.35,1.,mix(s,1.,smoothstep(.9,.2,max(0.,dot(R,Lk))))); if(r>.25) sv+=F*Kc*dgx(max(0.,dot(N,H)),a)*max(0.,nl)*s*.22;
+  sv*=mix(.35,1.,mix(s,1.,smoothstep(.9,.2,max(0.,dot(R,Lk))))); if(r>.25) sv+=F*Kc*dgx(max(0.,dot(N,H)),a)*max(0.,nl)*s*.22; if(ter) sv*=.38;
   vec3 c=dif+sv+em; if(fog>0.) c=mix(c,bg(gl_FragCoord.xy),smoothstep(A.w,A.w*1.8,length(E-P))*fog);
   c=aces(c*expo); o=vec4(c,1.)*alfa; }`;
 
@@ -77,7 +79,7 @@ const MATSRC = `
     if(vW!=0.) b=mix(b,vU,smoothstep(.30,.70,vW+(nz(q*15.)-.5)*.5));      // manto suelto: lleva su propio color
     float e=A.w>0.?A.w:38.; vec4 z=n4(q*e), y=n4(q*e*2.3+1.7); float t=z.x*.55+y.x*.45, bo=0.; if(B>0.){ vec3 h=abs(vU); bo=max(min(h.x,h.y),min(max(h.x,h.y),h.z)); bo=smoothstep(.84,1.,bo+(nz(q*17.)-.5)*.22); }
     /* nieve: grano fino y blando, huecos azulados, la luz la atraviesa y algún cristal brilla */
-    if(m==15){ float f=fbm(q*4.6+3.); b=mix(b,vec3(1.),.08); b*=(.90+.17*smoothstep(.2,.8,t))*mix(vec3(.86,.93,1.),vec3(1.),smoothstep(.24,.50,f)); b=mix(b,vec3(1.),.22*bo); g=(z.yzw-.5)*.75+(y.yzw-.5)*.55+GRAD(nz,q*8.,.2)*.42; vec4 h=texture(N3,(floor(q*e*1.7)+.5)/64.); em+=Kc*pow(max(0.,dot(normalize(N+(h.xyz-.5)*1.5),normalize(Lk+V))),160.)*step(.90,h.w)*.55; ss=1.2; sp=.5; }
+    if(m==15){ float f=fbm(q*4.6+3.); b=mix(b,vec3(1.),.08); b*=(.90+.17*smoothstep(.2,.8,t))*mix(vec3(.86,.93,1.),vec3(1.),smoothstep(.24,.50,f)); b=mix(b,vec3(1.),.22*bo); g=(z.yzw-.5)*.75+(y.yzw-.5)*.55+GRAD(nz,q*8.,.2)*.42; vec4 h=texture(N3,(floor(q*e*1.7)+.5)/64.); em+=Kc*pow(max(0.,dot(normalize(N+(h.xyz-.5)*1.5),normalize(Lk+V))),160.)*step(.90,h.w)*.22; ss=1.2; sp=.5; }
     /* tiza: polvo mate, poros sueltos y cantos blanquecinos */
     else if(m==16){ float f=fbm(q*5.+1.), po=max(hoyos(q*e*.30),hoyos(q*e*.62+3.7)); b=mix(b,vec3(.95,.94,.92),.03+.17*smoothstep(.45,.78,f)); b*=(.92+.12*t)*(1.-.30*po); b=mix(b,vec3(.97,.96,.94),.30*bo); g=(y.yzw-.5)*.5+GRAD(nz,q*11.,.2)*.30; ss=.45; sp=.2; }
     /* arena con foto: el grano, los huecos y las grietas salen de una foto de arena, puesta por las tres caras */

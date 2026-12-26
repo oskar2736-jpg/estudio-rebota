@@ -142,19 +142,26 @@ class Score {
      para el contacto. Avisando antes, la toma entra suave y su momento fuerte cae justo en el corte */
   fx(n, v = .6, pan = 0, r = 1, d = 0, en = 0, su = 0) {
     if (this.asmr && !ASMR[n]) return;
-    if (ASMR[n]) { const u = this.ra || (this.ra = {}); const t = this.t + en, h = t - (u[n] ?? -9); if (h < .07 || (n.startsWith('pof') && h < .2 && v < 1.3 * u[n + 'v'])) return; u[n] = t; u[n + 'v'] = v; return this.sink({ t, k: 'f', n, v, p: clamp(pan, -1, 1) * .6, r, d, su, i: mod(Math.floor(this.t * 977), FXN[n] || 1) }); }
+    if (ASMR[n]) { const u = this.ra || (this.ra = {}); const t = this.t + en, h = t - (u[n] ?? -9), pof = n.startsWith('pof'); if (h < .07 || (pof && Math.abs(t - (this.tco ?? -9)) < .06 && v < .6) || (pof && h < .2 && v < 1.3 * u[n + 'v'])) return; u[n] = t; u[n + 'v'] = v; if (n.startsWith('rebana')) this.tco = t; return this.sink({ t, k: 'f', n, v, p: clamp(pan, -1, 1) * .6, r, d, su, i: mod(Math.floor(this.t * 977), FXN[n] || 1) }); }
     const f = { n, v, p: pan, r }; if (n === 'boom' || n === 'snap') return this.emite(f, .8);
     if (n === 'riser' || n === 'whoosh') { if (this.t - this.lgT > 1) { this.lgT = this.t; this.emite(f, .6); } return; }
     if (!this.qf || (n === 'shatter') > (this.qf.n === 'shatter') || (n === this.qf.n && v > this.qf.v)) this.qf = f;
   }
   /* colchón de fondo: crece con la tensión de la escena */
   /* sonido continuo: tramos que se pisan, con el volumen v pegado a la velocidad de lo que se mueve; el paso en que nadie lo pide, se calla */
-  cama(n, v, cada, pan = 0, r = 1) {
-    if (!this.asmr) return; if (cada > 1.5) cada = Score.tramo; const c = this.cm || (this.cm = {}), q = c[n] || (c[n] = { l: 0, e: -9, p: 0 }), t = this.t, a = q.l === 0; q.s = t; v = Math.max(.001, v);
+  cama(n, v, cada, pan = 0, r = 1) { if (this.asmr) (this.pide || (this.pide = {}))[n] = [Math.max(.001, v), cada, pan, r]; }
+  /* al final del paso se decide qué se oye. Dos roces sonando juntos se emborronan: manda el más fuerte y el otro se aparta, y el cambio de
+     uno a otro es un fundido. Mientras la hoja corta, el roce le deja sitio */
+  mezcla() {
+    const P = this.pide; if (!P) return; this.pide = null; let s = 0, m = 0; for (const n in P) { const v = P[n][0]; s += v ** 16; m = Math.max(m, v); }
+    const k = m / Math.sqrt(s), d = this.t - (this.tco ?? -9), c = 1 - .38 * Math.exp(-(d * d) / (d < 0 ? .003 : .012)); for (const n in P) { const [v, cada, pan, r] = P[n]; this.capa(n, v ** 8 * k * c, cada, pan, r); }
+  }
+  capa(n, v, cada, pan, r) {
+    if (cada > 1.5) cada = Score.tramo; const c = this.cm || (this.cm = {}), q = c[n] || (c[n] = { l: 0, e: -9, p: 0 }), t = this.t, a = q.l === 0; q.s = t; v = Math.max(.001, a ? v : q.v + (v - q.v) * .22); q.v = v;
     if (a || (t - q.e > .025 && Math.abs(v - q.l) > .02)) { q.l = v; q.e = t; this.sink({ t, k: 'f', n, q: v }); }
     if (a || t >= q.p) { const d = !a ? 0 : cada > 1.5 ? .2 + mod(t * 613.7, 1) * (cada - .7) : .2; q.p = t + (cada > 1.5 ? (cada - d) / r : cada); this.sink({ t, k: 'f', n, c: 1, a: d, v: 1, p: clamp(pan, -1, 1) * .6, r, i: mod(Math.floor(t * 977), FXN[n] || 1) }); }
   }
-  cierra() { for (const n in this.cm) { const q = this.cm[n]; if (q.l && q.s < this.t - 1e-6) { q.l = 0; this.sink({ t: this.t, k: 'f', n, q: 0 }); } } }
+  cierra() { this.mezcla(); for (const n in this.cm) { const q = this.cm[n]; if (q.l && q.s < this.t - 1e-6) { q.l = 0; this.sink({ t: this.t, k: 'f', n, q: 0 }); } } }
   pad(l) { if (this.asmr) return this.cierra(); this.suelta(); if (this.noPad || this.song) return; const i = Math.floor(this.t / this.bar); if (i !== this.ci || Math.abs(l - this.lvl) > .06 || this.t - this.padT > 1) { this.ci = i; this.lvl = l; this.padT = this.t; this.sink({ t: this.t, k: 'p', l, c: this.chord().map(x => x + this.root + 12) }); } }
   finale(v = 1) {
     if (this.asmr) return;
@@ -187,7 +194,7 @@ class Player {
   static buf(key, make) { const m = Player._b || (Player._b = new Map()); let b = m.get(key); if (!b) { const q = make(), d = Array.isArray(q) ? q : [q]; b = new AudioBuffer({ length: d[0].length, sampleRate: SR, numberOfChannels: d.length }); d.forEach((x, i) => b.copyToChannel(x, i)); m.set(key, b); } return b; }
   static note(ins, m) { let i = 0; for (let k = 0; k < BASES.length; k++) if (Math.abs(BASES[k] - m) < Math.abs(BASES[i] - m)) i = k; return [Player.buf('n' + ins + '_' + i, () => synth(INSTR[ins], BASES[i])), Math.pow(2, (m - BASES[i]) / 12)]; }
   /* prepara todos los sonidos en otro hilo (js/warm.js); si no se puede, se calculan al usarlos */
-  static warm(order) { try { const w = new Worker('js/warm.js?v=20'); w.onmessage = ({ data: [k, a, b, r] }) => { if (k === 'fin') w.terminate(); else if (k === 'ir') Player.ir(r, [a, b]); else Player.buf(k, () => b ? [a, b] : a); }; w.onerror = () => w.terminate(); w.postMessage(order); } catch (e) { } }
+  static warm(order) { try { const w = new Worker('js/warm.js?v=22'); w.onmessage = ({ data: [k, a, b, r] }) => { if (k === 'fin') w.terminate(); else if (k === 'ir') Player.ir(r, [a, b]); else Player.buf(k, () => b ? [a, b] : a); }; w.onerror = () => w.terminate(); w.postMessage(order); } catch (e) { } }
   /* grabaciones de Relax: se piden una vez y sustituyen a lo calculado */
   static graba() {
     return Player._g || (Player._g = (async () => {
