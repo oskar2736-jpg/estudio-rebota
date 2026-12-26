@@ -26,9 +26,9 @@ SCENES.lluvia = class extends Calma {
   hojaX(t) { const X = this.A / 2 + .62; let x = X; for (const B of this.B) B.c.forEach((c, j) => { if (t > c) x = lerp(X, -X, easeIO((t - c) * this.v / .27)) * B.dir[j]; }); return x; }
   update(dt) {
     const { M, G, A, R, Gy } = this, t = this.t, B = this.B[this.k], { n, s } = B; this.heat = this.k / 4; const d = this.baja(B, t), v = (d - this.baja(B, t - dt)) / dt;
-    if (v > .02) { this.cama('roce', .32 + .6 * Math.min(1, v / 1.2), 2, 0, .97 + .02 * this.k); this.mg = (this.mg || 0) + dt * v * (20 + 9 * n); while (this.mg > 1) { this.mg--; G.echa(R.r(-A / 2, A / 2), Gy - .03, R.r(-A / 2, A / 2), R.r(-.15, .15), R.r(-.6, 0), R.r(-.15, .15), R.r(.009, .02), this.C[this.k]); } }
-    const c = B.c[B.j]; if (c != null && t >= c) {
-      const q = B.dir[B.j], X = this.hojaX(t); if (!B['s' + B.j]) { B['s' + B.j] = 1; this.suena('rebana', .82, .25 * q, .95 + .12 * R.n()); }
+    if (v > .02) { this.cama('roce', .22 + .46 * Math.min(1, v / 1.2), 2, 0, .97 + .02 * this.k); this.mg = (this.mg || 0) + dt * v * (20 + 9 * n); while (this.mg > 1) { this.mg--; G.echa(R.r(-A / 2, A / 2), Gy - .03, R.r(-A / 2, A / 2), R.r(-.15, .15), R.r(-.6, 0), R.r(-.15, .15), R.r(.009, .02), this.C[this.k]); } }
+    const c = B.c[B.j], en = c == null ? 0 : this.avisa(this.k + '_' + B.j, c + .080 / this.v); if (en) this.suena('rebana', 1, .25 * B.dir[B.j], .95 + .12 * R.n(), en); if (c != null && t >= c) {
+      const q = B.dir[B.j], X = this.hojaX(t);
       for (let i = 0; i < n; i++) { const x = (i + .5) * s - A / 2; if (B.co[i] === B.j && (X - x) * q < 0) { B.co[i]++; const h = s / 2 * .985; for (let a = 0; a < n; a++) { const z = (a + .5) * s - A / 2; M.mete(x, Gy - s / 2 - .02, z, s * .485, -q * R.r(.1, .5) + x * .2, -.5 - .7 * R.n(), z * .25 + R.r(-.1, .1), [h, h, h], [x, this.rx + this.k * 9 + (B.j + .5) * s, z], this.C[this.k]); this.nu++; } for (let a = 0; a < 3; a++) G.echa(x, Gy - s * R.n(), R.r(-A / 2, A / 2), -q * R.r(.1, .7), R.r(-1, 0), R.r(-.2, .2), R.r(.009, .022), this.C[this.k]); } }
       if (B.co.every(x => x > B.j)) { B.j++; this.tc = t; }
     }
@@ -75,9 +75,10 @@ SCENES.galletas = class extends Calma {
   update(dt) {
     const { G, R, e } = this, t = this.t, A = this.K.find(k => t < k.b); this.heat = t / this.fi; for (let i = 0; i < G.n; i++) if (G.q[i]) G.x[i] += this.vc * dt;
     const n = this.K.length; for (const k of this.K) {
-      if (t > k.a && t < k.b) { const u = (t - k.a) / (k.b - k.a), v = suave3(u) - suave3(u - dt / (k.b - k.a)); if (v > 0) this.cama('roce', .3 + .55 * clamp(v / dt * .25), 2); if (R.chance(dt * 26)) { const i = R.i(0, 2); G.echa(this.X0 + .03, this.hy + R.r(-.4, -.1), (i - 1) * 1.16 + R.r(-.35, .35), R.r(0, .3), 0, 0, R.r(.01, .022), this.C[k.i % this.C.length]); } }
-      if (t >= k.c && !k.s) { k.s = 1; this.suena('rebana', .70, 0, .95 + .12 * R.n()); for (let j = 0; j < 14; j++) G.echa(this.X0 + .04, this.hy + R.r(-.5, .4), R.r(-1.6, 1.6), R.r(.1, .8), R.r(-1, .2), R.r(-.2, .2), R.r(.009, .024), this.C[(k.i + (j & 1)) % this.C.length]); }
-      if (k.s) for (let i = 0; i < 3; i++) { const p = this.pose(k, i, t); if (!p) continue; if (p.u > p.T1 && !k['a' + i]) { k['a' + i] = 1; this.suena('pof', .30, (1 - i) * .4, 1.0 + .1 * R.n()); } if (p.u > p.T3 && !k['b' + i]) { k['b' + i] = 1; this.nu = (this.nu || 0) + 1; this.tc = t; this.suena('pof', .75, (1 - i) * .4, .80 + .12 * R.n()); for (let j = 0; j < 5; j++) { const a = R.r(TAU); G.echa(p.x + Math.cos(a) * .5, .03, (i - 1) * 1.16 + Math.sin(a) * .5, Math.cos(a) * .5 + this.vc, R.r(.2, .7), Math.sin(a) * .5, R.r(.01, .02), this.C[k.i % this.C.length]); } } }
+      if (t > k.a && t < k.b) { const u = (t - k.a) / (k.b - k.a), v = suave3(u) - suave3(u - dt / (k.b - k.a)); if (v > 0) this.cama('roce', .18 + .38 * clamp(v / dt * .25), 2); if (R.chance(dt * 26)) { const i = R.i(0, 2); G.echa(this.X0 + .03, this.hy + R.r(-.4, -.1), (i - 1) * 1.16 + R.r(-.35, .35), R.r(0, .3), 0, 0, R.r(.01, .022), this.C[k.i % this.C.length]); } }
+      { const h = this.avisa(k, k.c + .050 / this.v); if (h) this.suena('rebana', this.sx === 'T' ? .92 : 1.15, 0, .95 + .12 * R.n(), h); }
+      if (t >= k.c && !k.s) { k.s = 1; for (let j = 0; j < 14; j++) G.echa(this.X0 + .04, this.hy + R.r(-.5, .4), R.r(-1.6, 1.6), R.r(.1, .8), R.r(-1, .2), R.r(-.2, .2), R.r(.009, .024), this.C[(k.i + (j & 1)) % this.C.length]); }
+      if (k.s) for (let i = 0; i < 3; i++) { const p = this.pose(k, i, t); if (!p) continue; if (p.u > p.T1 - .08 && !k['a' + i]) { k['a' + i] = 1; this.suena('pof', .30, (1 - i) * .4, 1.0 + .1 * R.n(), Math.max(0, p.T1 - p.u)); } if (p.u > p.T3 - .08 && !k['z' + i]) { k['z' + i] = 1; this.suena('pof', .92, (1 - i) * .4, .80 + .12 * R.n(), p.T3 - p.u); } if (p.u > p.T3 && !k['b' + i]) { k['b' + i] = 1; this.nu = (this.nu || 0) + 1; this.tc = t; for (let j = 0; j < 5; j++) { const a = R.r(TAU); G.echa(p.x + Math.cos(a) * .5, .03, (i - 1) * 1.16 + Math.sin(a) * .5, Math.cos(a) * .5 + this.vc, R.r(.2, .7), Math.sin(a) * .5, R.r(.01, .02), this.C[k.i % this.C.length]); } } }
     }
     G.paso(dt); if (t > this.fi + 1.1) this.acaba(2.4);
   }
@@ -122,9 +123,9 @@ SCENES.vivo = class extends Calma {
   update(dt) {
     const { G, R, A, X0, Yt } = this, t = this.t; this.heat = t / this.fi; const dv = this.d * (this.cu(t) - this.cu(t - dt)); for (let i = 0; i < G.n; i++) if (G.q[i] && G.x[i] > X0) G.x[i] += dv;
     this.K.forEach((k, i) => {
-      if (t > k.a && t < k.b) { this.cama('roce', .30 + .45 * Math.sin((t - k.a) / (k.b - k.a) * PI), 2); if (R.chance(dt * 30)) G.echa(X0 + .04, Yt + R.r(A), R.r(-A / 2, A / 2), R.r(.1, .5), 0, 0, R.r(.01, .022), this.rim); }
-      if (t >= k.c && !k.s) { k.s = 1; this.suena('rebana', .85, 0, .94 + .12 * R.n()); for (let j = 0; j < 14; j++) G.echa(X0 + .03, Yt + R.r(A), R.r(-A / 2, A / 2), R.r(.2, 1.1), R.r(-1.2, .2), R.r(-.3, .3), R.r(.010, .026), j & 1 ? this.rim : [.95, .92, .86]); }
-      if (k.s && !k.z) { const p = this.pose(i, t); if (p && p.u > p.T2) { k.z = 1; this.suena('pof', .85, 0, .76 + .10 * R.n()); for (let j = 0; j < 8; j++) G.echa(p.px + R.r(A), .1, R.pick([-1, 1]) * A * .5, R.r(.4, 1.6), R.r(.3, 1), R.r(-.6, .6), R.r(.01, .022), this.rim); } }
+      if (t > k.a && t < k.b) { this.cama('roce', .20 + .34 * Math.sin((t - k.a) / (k.b - k.a) * PI), 2); if (R.chance(dt * 30)) G.echa(X0 + .04, Yt + R.r(A), R.r(-A / 2, A / 2), R.r(.1, .5), 0, 0, R.r(.01, .022), this.rim); }
+      const h = this.avisa(k, k.c + .038 / this.v); if (h) this.suena('rebana', 1, 0, .94 + .12 * R.n(), h); if (t >= k.c && !k.s) { k.s = 1; for (let j = 0; j < 14; j++) G.echa(X0 + .03, Yt + R.r(A), R.r(-A / 2, A / 2), R.r(.2, 1.1), R.r(-1.2, .2), R.r(-.3, .3), R.r(.010, .026), j & 1 ? this.rim : [.95, .92, .86]); }
+      if (k.s && !k.z) { const p = this.pose(i, t); if (p && p.u > p.T2 - .09 && !k.y) { k.y = 1; this.suena('pof', .85, 0, .76 + .10 * R.n(), p.T2 - p.u); } if (p && p.u > p.T2) { k.z = 1; for (let j = 0; j < 8; j++) G.echa(p.px + R.r(A), .1, R.pick([-1, 1]) * A * .5, R.r(.4, 1.6), R.r(.3, 1), R.r(-.6, .6), R.r(.01, .022), this.rim); } }
     }); G.paso(dt); if (t > this.fi + 1.5) this.acaba(1.9);
   }
   render(g) {

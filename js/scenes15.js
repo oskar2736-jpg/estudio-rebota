@@ -37,25 +37,25 @@ SCENES.milcortes = class extends Calma {
   update(dt) {
     const { R, G } = this, t = this.t, P = this.E[this.k]; this.heat = Math.min(1, t / this.tf) * .6;
     /* los bloques caen a la tabla por diagonales: un golpe suave por cada una */
-    const k0 = this.k0 || 0; if (k0 < this.NX + this.NZ - 1 && t >= .05 + .8 * (1 + k0 * .13) / 1.9) { this.k0 = k0 + 1; this.suena('pof', .34 + .04 * R.n(), (k0 / 6 - .5) * .7, .80 + .16 * R.n()); }
+    const k0 = this.k0 || 0; if (k0 < this.NX + this.NZ - 1 && t >= .05 + .8 * (1 + k0 * .13) / 1.9 - .05) { this.k0 = k0 + 1; this.suena('pof', .34 + .04 * R.n(), (k0 / 6 - .5) * .7, .80 + .16 * R.n(), .05); }
     if (P) {
       if (P.e === 'y') { if (t > P.t0 && t < P.t1) { const z = lerp(-2.95, 2.95, (t - P.t0) / P.T), d = Math.min(...this.cz.map(c => Math.abs(c - z))); this.cama('roce', .28 + .52 * (1 - smooth(this.A / 2 - .06, this.A / 2 + .04, d)), 2, 0, 1.02); if (R.chance(dt * 60)) G.echa(R.r(-1.4, 1.4), this.H * R.pick(P.f), z + .03, R.r(-.2, .2), R.r(0, .3), R.r(.1, .7), R.r(.008, .017), R.pick(this.C)); } }
       else {
-        const c = P.c[this.i], an = Math.min(.055, P.T * .22); if (c != null && !P['s' + this.i] && t >= c - an) { P['s' + this.i] = 1; const f = P.T * this.v; this.suena1('rebana', lerp(.52, .86, clamp((f - .12) / .25)), P.e === 'x' ? clamp(P.p[this.i] / 2.2, -.7, .7) : 0, .96 + .14 * R.n(), clamp(P.T * .72, .085, .34)); }
-        if (c != null && t >= c) { this.S.fx('tabla', lerp(.26, .44, clamp((P.T * this.v - .12) / .25)), P.e === 'x' ? clamp(P.p[this.i] / 2.2, -.7, .7) : 0, .94 + .14 * R.n()); this.nc++; this.tc = t; const x = P.p[this.i]; for (let k = 0; k < 5; k++) { const w = R.r(-1, 1), s = R.pick([-1, 1]), col = R.pick(this.C); P.e === 'x' ? G.echa(x + s * .03, this.H + .01, w * 2.4, s * R.r(.1, .7), R.r(.3, 1.2), R.r(-.2, .2), R.r(.008, .019), col) : G.echa(w * 1.45, this.H + .01, x + s * .03, R.r(-.2, .2), R.r(.3, 1.2), s * R.r(.1, .7), R.r(.008, .019), col); } this.i++; }
+        const c = P.c[this.i], f = clamp((P.T * this.v - .12) / .25), pn = P.e === 'x' ? clamp(P.p[this.i] / 2.2, -.7, .7) : 0, h = c == null ? 0 : this.avisa(this.k + '_' + this.i, c - Math.min(.05, P.T * .25)); if (h) { this.suena1('rebana', lerp(.56, .86, f), pn, .96 + .14 * R.n(), f < .3 ? .02 : 0, h); this.S.fx('tabla', lerp(.26, .44, f), pn, .94 + .14 * R.n(), 0, c - t); }
+        if (c != null && t >= c) { this.nc++; this.tc = t; const x = P.p[this.i]; for (let k = 0; k < 5; k++) { const w = R.r(-1, 1), s = R.pick([-1, 1]), col = R.pick(this.C); P.e === 'x' ? G.echa(x + s * .03, this.H + .01, w * 2.4, s * R.r(.1, .7), R.r(.3, 1.2), R.r(-.2, .2), R.r(.008, .019), col) : G.echa(w * 1.45, this.H + .01, x + s * .03, R.r(-.2, .2), R.r(.3, 1.2), s * R.r(.1, .7), R.r(.008, .019), col); } this.i++; }
       }
       if (t > P.t1 + .02) { this.k++; this.i = 0; }
     }
     if (t >= this.tf && !this.M) this.suelta(t);
     if (this.M) {
       const M = this.M, B = this.B = this.bola(t), Rb = this.Rb, w2 = (Rb + .42) ** 2, u = t - this.tf, v = (B[3] - (this.d0 || 0)) / dt; this.d0 = B[3]; if (u > this.TB - .12) for (let i = 0; i < M.n; i++) if (M.du[i]) { const x = M.x[i] - B[0], z = M.z[i] - B[2]; if (x * x + z * z < w2) { M.du[i] = 0; M.qu[i] = M.so[i] = 0; } }
-      if (u > this.TB - .03 && !this.ip) { this.ip = 1; this.suena('derrumbe', .95, 0, .92); this.suena('pof', .9, 0, .74); this.ug = t; } if (v > .03 && B[2] < 3) this.cama('roce', .30 + .52 * clamp(v / 1.75), 2, clamp(B[0] / 2, -.5, .5), .94);
+      if (u > this.TB - .15 && !this.ip) { this.ip = 1; this.suena('derrumbe', .95, 0, .92, this.TB - u + .05); this.suena('pof', .9, 0, .74, this.TB - u); this.ug = t + .15; } if (v > .03 && B[2] < 3) this.cama('roce', .30 + .52 * clamp(v / 1.75), 2, clamp(B[0] / 2, -.5, .5), .94);
       this.en *= Math.exp(-dt * 7); M.paso(dt); if (this.en > .02) this.cama('reguero', Math.min(.5, this.en * .4), 2, clamp(B[0] / 2, -.5, .5), 1.05); if (M.golpes > 1.6 && t > (this.ug || 0) + .09 + .08 * R.n()) { this.ug = t; this.suena('pof', clamp(M.golpes / 9, .14, .55), clamp(M.gx / 2, -.5, .5), .92 + R.r(.25)); }
       if (t > this.tf + this.TB + 4.3) this.acaba(2.4);
     }
     G.paso(dt);
   }
-  suena1(n, v, p, r, d) { if (this.S.asmr) this.so(n, v, p, r, d); else this.S.next(v, p); }
+  suena1(n, v, p, r, d, en) { if (this.S.asmr) this.so(n, v, p, r, d, en); else this.S.next(v, p); }
   /* todo lo cortado pasa a ser cubos sueltos; duermen hasta que llega la bola */
   suelta(t) {
     const { A, H, NX, NZ, X, Z, Y, cx, cz, R } = this, M = this.M = new Monton(NX * NZ * 256), s = A / 8, r = s * .5 * .97, h = s / 2 * .985; M.roz = .08; for (let i = 0; i < NX; i++) for (let j = 0; j < NZ; j++) { const [x, gx] = this.trozos(X[i], A, t, .011), [z, gz] = this.trozos(Z[j], A, t, .011), [y] = this.trozos(Y[j], H, t, .004), k = i * NZ + j, o = this.oo[k]; for (const a of x) for (const b of z) for (const c of y) { const q = M.mete(cx[i] - A / 2 + a[0] - gx / 2, c[0], cz[j] - A / 2 + b[0] - gz / 2, r, 0, 0, 0, [h, h, h], [o[0] + a[2], o[1] + c[2], o[2] + b[2]], this.cb[k]); M.du[q] = 1; } }
@@ -98,16 +98,19 @@ SCENES.rodillo = class extends Calma {
   update(dt) {
     const { R, G, M, D } = this, t = this.t, q = this.N[this.k], { n, s, A } = q; this.heat = this.k / 4; let din = (c, x, h) => { for (let i = 0; i < c.length; i++) if (Math.abs(c[i] - x) < h) return i; return -1; };
     if (!this.k && t > q.t0 + .05 && t < q.a[0] - .25 / this.v) this.cama('roce', .26 * (1 - (t - q.t0) / (q.a[0] - q.t0)), 2, 0, .9);
-    for (const [f, c, m, fn] of [['a', q.cz, q.nx, 'zr'], ['b', q.cx, q.nz, 'xr']]) if (t > q[f][0] && t < q[f][1]) {
-      const x = this[fn](q, t), i = din(c, x, A / 2), v = Math.abs(x - this[fn](q, t - dt)) / dt; if (i >= 0 && q['u' + f] !== i) { q['u' + f] = i; q.tb = t; const l = A / Math.max(.3, v); this.suena1('rebana', .58 + .06 * (2 - this.k), f === 'b' ? clamp(x / 2.4, -.6, .6) : 0, .95 + .14 * R.n(), clamp(l * .75, .10, .42)); } if (q['u' + f] != null && q['n' + f] !== q['u' + f] && (i < 0 || Math.abs(x - c[i]) < A * .1)) { q['n' + f] = q['u' + f]; this.nc += m * (n - 1); this.tc = t; }
-      this.cama('roce', (i >= 0 ? .62 : .12) * clamp(.4 + v / 4), 2, f === 'b' ? clamp(x / 2.4, -.6, .6) : 0, 1.0 + .03 * this.k); if (i >= 0) { this.mg = (this.mg || 0) + dt * 90; while (this.mg > 1) { this.mg--; const w = R.r(-1, 1), z = f === 'a' ? w * this.W / 2 : x, y = f === 'a' ? x : w * D / 2; G.echa(z, s + .01, y, R.r(-.4, .4), R.r(.3, 1.1), R.r(-.4, .4), R.r(.007, .016), R.pick(this.C)); } }
+    for (const [f, c, m, fn] of [['a', q.cz, q.nx, 'zr'], ['b', q.cx, q.nz, 'xr']]) {
+      /* se mira .15 s por delante qué fila va a morder el rodillo, para que el crujido entre justo al tocarla */
+      const y = this[fn](q, t + .15), j = t + .15 > q[f][0] && t < q[f][1] ? din(c, y, A / 2) : -1; if (j >= 0 && q['o' + f] !== j) { q['o' + f] = j; const l = A / Math.max(.3, Math.abs(y - this[fn](q, t + .15 - dt)) / dt); this.suena1('rebana', .80 + .04 * (2 - this.k), f === 'b' ? clamp(y / 2.4, -.6, .6) : 0, .95 + .14 * R.n(), Math.max(.03, l * .45), .15 + Math.min(.02, l * .15)); }
+      if (!(t > q[f][0] && t < q[f][1])) continue;
+      const x = this[fn](q, t), i = din(c, x, A / 2), v = Math.abs(x - this[fn](q, t - dt)) / dt; if (i >= 0 && q['u' + f] !== i) { q['u' + f] = i; q.tb = t; } if (q['u' + f] != null && q['n' + f] !== q['u' + f] && (i < 0 || Math.abs(x - c[i]) < A * .1)) { q['n' + f] = q['u' + f]; this.nc += m * (n - 1); this.tc = t; }
+      this.cama('roce', (i >= 0 ? .30 : .05) * clamp(.4 + v / 4), 2, f === 'b' ? clamp(x / 2.4, -.6, .6) : 0, 1.0 + .03 * this.k); if (i >= 0) { this.mg = (this.mg || 0) + dt * 90; while (this.mg > 1) { this.mg--; const w = R.r(-1, 1), z = f === 'a' ? w * this.W / 2 : x, y = f === 'a' ? x : w * D / 2; G.echa(z, s + .01, y, R.r(-.4, .4), R.r(.3, 1.1), R.r(-.4, .4), R.r(.007, .016), R.pick(this.C)); } }
     }
     if (t > q.c[0] && t < q.c[1] + .05) { const z = this.zp(q, t), m = q.nz * n, E = this.Ez, v = (z - this.zp(q, t - dt)) / dt; this.fr = t < q.c[1] - .02 ? E - s * .3 : E + .02; if (v > .05) this.cama('roce', .22 + .30 * clamp(v / 3), 2, 0, .92); for (let a = 0; a < q.nx * n; a++) while (q.sal[a] > 0) { const k = q.sal[a] - 1, w = a * m + k, p = this.sitio(q, a, k, z); if (p[2] < E - q.th[w] + s * .4 && t < q.c[1]) break; q.sal[a]--; const j = Math.floor(k / n), i = Math.floor(a / n), b = i * q.nz + j, o = q.oo[b], h = s / 2 * .985; if (M.mete(p[0], s / 2 + .004, Math.max(p[2], E - s * .3), s * .5 * .97, R.r(-.10, .10), 0, v * .85 + R.r(-.2, .2), [h, h, h], [o[0] + (a % n + .5) * s, o[1] + s / 2, o[2] + (k % n + .5) * s], q.cb[b]) < 0) break; } }
     if (t > q.c[0]) for (let i = q.i0 || 0; i < M.n; i++) if (M.y[i] > -.1 && M.z[i] < this.Z0 + .1) { M.du[i] = 0; M.qu[i] = M.so[i] = 0; }
     this.en *= Math.exp(-dt * 7); M.paso(dt); G.paso(dt); if (this.en > .02) this.cama('reguero', Math.min(.6, this.en * .6), 2, 0, 1 + .06 * this.k); if (M.golpes > 1.2 && t > (this.ug || 0) + .07 + .07 * (this.fz || 0)) { this.ug = t; this.fz = R.n(); this.suena('pof', clamp(M.golpes / 8, .16, .8) * (1.02 - .2 * this.k), clamp(M.gx / 2, -.5, .5), .84 + .12 * this.k + R.r(.2)); }
     if (t > q.c[1] + .04) { if (this.k < this.N.length - 1) { this.k++; this.N[this.k].i0 = M.n; } else if (t > this.fi + 1.3) this.acaba(2.6); }
   }
-  suena1(n, v, p, r, d) { if (this.S.asmr) this.so(n, v, p, r, d); else this.S.next(v, p); }
+  suena1(n, v, p, r, d, en) { if (this.S.asmr) this.so(n, v, p, r, d, en); else this.S.next(v, p); }
   /* cubito k (de atrás adelante) de la columna a, con la pala en z: sitio y giro */
   sitio(q, a, k, z) { const { n, s, A, e, nz } = q, i = Math.floor(a / n), j = Math.floor(k / n), x = q.cx[i] + (a % n - (n - 1) / 2) * (s + e), z0 = q.cz[j] + (k % n - (n - 1) / 2) * (s + e), z1 = Math.max(z0, z + (k + .5) * s * 1.012), d = clamp((z1 - z0) / (s * 3)), w = q.ji[a * nz * n + k]; return [x + w * d * s * .06, s / 2, z1, w * d * .13]; }
   render(g) {
