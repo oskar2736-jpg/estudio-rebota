@@ -25,11 +25,11 @@ SCENES.fabrica = class extends Calma {
     const { R, G, M, F, n, s, A, za, zb, E0: E, vb } = this, t = this.t; this.heat = Math.min(1, t / this.fi) * .6; let da = 0;
     for (let j = this.j0; j < F; j++) {
       const z = this.zf(j, t); if (z < za - .5) break; if (z > za && z - A < za) da = 1;
-      if (z > zb && z - A < zb) { const m = Math.floor((z - zb) / s); if (m !== this['m' + j]) { this['m' + j] = m; if (t > (this.uc ?? -1) + .19) { this.uc = t; this.so('rebana', .60 + .14 * R.n(), 0, .94 + .12 * R.n()); } for (let k = 0; k < 4; k++) G.echa(R.r(-1.6, 1.6), s + .01, zb + .03, R.r(-.3, .3), R.r(.3, 1), R.r(.3, 1.2), R.r(.007, .016), this.fc[j]); } }
+      if (z > zb && z - A < zb) { const m = Math.floor((z - zb) / s); if (m !== this['m' + j]) { this['m' + j] = m; if (t > (this.uc ?? -1) + .31) { this.uc = t; this.so('rebana', .60 + .14 * R.n(), 0, .94 + .12 * R.n()); } for (let k = 0; k < 4; k++) G.echa(R.r(-1.6, 1.6), s + .01, zb + .03, R.r(-.3, .3), R.r(.3, 1), R.r(.3, 1.2), R.r(.007, .016), this.fc[j]); } }
       if (z > E - s) { let q = 0; for (let a = 0; a < 3 * n; a++) { while (this.sal[j][a] < n) { const m = this.sal[j][a], w = (j * 3 * n + a) * n + m, c = z - (m + .5) * s; if (c < E - .02 + this.th[w]) break; const i = Math.floor(a / n), h = s / 2 * .985, o = this.oo[j * 3 + i]; M.mete((i - 1) * 1.1 + (a % n - (n - 1) / 2) * s, s / 2, c, s * .485, R.r(-.10, .10), 0, vb * .9 + R.r(-.15, .15), [h, h, h], [o[0] + (a % n + .5) * s, o[1] + s / 2, o[2] - (m + .5) * s], this.fc[j]); this.sal[j][a]++; } q += this.sal[j][a]; } if (q === 3 * n * n && j === this.j0) this.j0++; }
     }
     const an = this.j0 < F; if (an) { const q = this.zf(this.j0, t) > za; this.cama('roce', q ? .28 + .14 * da : .14, 2, 0, 1); } if (da) { this.mg = (this.mg || 0) + dt * 70; while (this.mg > 1) { this.mg--; G.echa(R.r(-1.6, 1.6), s + .01, za + .02, R.r(-.3, .3), R.r(.3, 1), R.r(-.4, .4), R.r(.007, .015), this.fc[Math.min(F - 1, this.j0 + 2)]); } }
-    this.en *= Math.exp(-dt * 7); M.paso(dt); G.paso(dt); caen(this, M, .9); if (M.golpes > 1.2 && t > (this.ug || 0) + .11 + .09 * R.n()) { this.ug = t; this.suena('pof', clamp(M.golpes / 10, .12, .45), clamp(M.gx / 2, -.5, .5), .86 + R.r(.25)); }
+    this.en *= Math.exp(-dt * 7); M.paso(dt); G.paso(dt); caen(this, M, .9); if (M.golpes > 1.2 && t > (this.ug || 0) + .11 + .09 * R.n()) { this.ug = t; this.suena('pof', clamp(M.golpes / 12, .10, .32), clamp(M.gx / 2, -.5, .5), .86 + R.r(.25)); }
     if (this.j0 >= F && !this.tf) this.tf = t; if (this.tf && t > this.tf + 1.5) this.acaba(2.6);
   }
   render(g) {
