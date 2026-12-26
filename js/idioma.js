@@ -609,6 +609,39 @@ Fuente de cubos | Cube fountain
 Los cubitos rebosan de plato en plato, como en una fuente, hasta llenar el tanque. | Cubes spill from dish to dish, like a fountain, until the tank is full.
 Torre de trampillas | Trapdoor tower
 Una hoja ancha corta filas enteras y cada color va bajando de piso en piso. | One wide blade cuts whole rows and each color drops floor by floor.
+Fruta a cubitos | Fruit in cubes
+Sandías, kiwis, naranjas o aguacates hechos de cubitos: el cuchillo los rebana y se ve lo que tienen dentro. | Watermelons, kiwis, oranges or avocados made of tiny cubes: the knife slices them and shows what is inside.
+Qué se corta | What gets cut
+Sandía | Watermelon
+Cítricos | Citrus
+Aguacate | Avocado
+Fruta del dragón | Dragon fruit
+Fresa | Strawberry
+Coco | Coconut
+Comida a cubitos | Food in cubes
+Hamburguesas, sushi, tartas o dónuts de cubitos que se cortan capa a capa. | Burgers, sushi, cakes or donuts made of tiny cubes, sliced layer by layer.
+Hamburguesa | Burger
+Tarta | Cake
+Dónuts | Donuts
+Perrito | Hot dog
+Huevo | Egg
+¿Qué hay dentro? | What's inside?
+Un planeta, una geoda, un regalo o un cofre: un alambre los rebana y va saliendo lo que esconden. | A planet, a geode, a gift or a chest: a wire slices them and what they hide comes out.
+Planeta | Planet
+Geoda | Geode
+Caramelo | Candy
+Regalo | Gift
+Volcán | Volcano
+Luna de queso | Cheese moon
+Cofre del tesoro | Treasure chest
+Rondas de cortes | Rounds of cuts
+El mismo bloque en cinco rondas de 3, 9, 18, 27 y 39 cortes: de 8 cubos enormes a 2.744 diminutos. | The same block in five rounds of 3, 9, 18, 27 and 39 cuts: from 8 huge cubes to 2,744 tiny ones.
+Vaso de capas | Layered glass
+Los cubitos llenan un vaso de cristal y un mazo de madera los aplasta: quedan capas de arena de colores. | Tiny cubes fill a glass and a wooden tamper crushes them into layers of colored sand.
+Columna pelada | Peeled column
+Un anillo de cuchillas pela una columna de cubitos, y debajo de cada capa hay otro dibujo. | A ring of blades peels a column of tiny cubes, and there is another pattern under every layer.
+Dibujo escondido | Hidden picture
+Un cuadro hecho de cubitos: la cuchilla se lleva una capa entera y va apareciendo el dibujo siguiente. | A picture made of tiny cubes: the blade takes a whole layer and the next picture appears.
 Forma de la caja | Box shape
 Cuadrada | Square
 Vida de cada bola | Health of each ball
