@@ -71,8 +71,8 @@ SCENES.cascada = class extends Calma {
     const { R, G, M, s, ny, nz, X0, Yt, T } = this, t = this.t; this.heat = Math.min(1, t / this.tf) * .6;
     if (t < this.tf) { const w = (this.av(t) - this.av(t - dt)) / dt * T; if (w > .02) this.cama('roce', t < this.t0 - T ? .40 : Math.min(.30, .16 * w), 2, -.25, 1); }      // roza cuando la barra avanza, calla cuando baja la hoja
     while (this.k < this.NB && t >= this.t0 + this.k * T - .006) { const k = this.k++, c = this.color(k), h = s / 2 * .985; this.tc = t; for (let b = 0; b < ny; b++) for (let a = 0; a < nz; a++) { const y = Yt + (b + .5) * s, z = (a - (nz - 1) / 2) * s; M.mete(X0 + s / 2 + .012, y, z, s * .485, .25 + .5 * b / ny + R.r(-.1, .15), -.4 - .4 * R.n(), z * .08 + R.r(-.06, .06), [h, h, h], [this.rx - (k + .5) * s, y, z], c); } for (let a = 0; a < 3; a++) G.echa(X0 + .02, Yt + R.r(ny * s), R.r(-.7, .7), R.r(.1, .7), R.r(-1, 0), 0, R.r(.008, .018), c); }
-    while (this.ks < this.NB && t >= this.t0 + this.ks * T - .15) { const c = this.t0 + this.ks++ * T - .035; this.so('rebana', .60 + .12 * R.n(), -.2, .95 + .12 * R.n(), .09, Math.max(0, c - t), 2); }
-    this.en *= Math.exp(-dt * 7); M.paso(dt); G.paso(dt); this.llueve(M, .30);
+    while (this.ks < this.NB && t >= this.t0 + this.ks * T - .15) { const c = this.t0 + this.ks++ * T - .035; this.so('rebana', .72 + .12 * R.n(), -.2, .95 + .12 * R.n(), .09, Math.max(0, c - t), 2); }
+    this.en *= Math.exp(-dt * 13); M.paso(dt); G.paso(dt); this.llueve(M, .16);
     if (t > this.tf + 3.4) this.acaba(2.8);
   }
   render(g) {
@@ -159,8 +159,8 @@ SCENES.torre = class extends Calma {
     const { R, G, M, s, ny, nz, X0, Yt, T } = this, t = this.t; this.heat = Math.min(1, t / this.tf) * .6; if (t < this.tf) { const w = (this.av(t, 0) - this.av(t - dt, 0) + this.av(t, 2) - this.av(t - dt, 2)) / dt * T; if (w > .02) this.cama('roce', t < this.t0 - T ? .38 : .10, 2, 0, 1); }
     for (let b = 0; b < 4; b++) while (this.k[b] < this.NB && t >= this.t0 + (this.k[b] + this.des[b]) * T - .006) { const k = this.k[b]++, c = this.color(k), h = s / 2 * .985, [dx, dz] = this.dir[b]; for (let i = 0; i < ny; i++) for (let a = 0; a < nz; a++) { const y = Yt + (i + .5) * s, w = (a - (nz - 1) / 2) * s, q = X0 - s / 2 - .012, vi = .35 + R.r(.75); M.mete(dx * q + dz * w, y, dz * q + dx * w, s * .485, -dx * vi + dz * R.r(-.1, .1), -.3 - .5 * R.n(), -dz * vi + dx * R.r(-.1, .1), [h, h, h], dx ? [this.rx - (k + .5) * s, y, w] : [w, y, this.rx - (k + .5) * s], c); } for (let a = 0; a < 3; a++) { const w = R.r(-.7, .7), q = X0 - .02; G.echa(dx * q + dz * w, Yt + R.r(ny * s), dz * q + dx * w, -dx * R.r(.1, .6), R.r(-1, 0), -dz * R.r(.1, .6), R.r(.008, .016), c); } }
     /* las cuchillas cortan de dos en dos, cada media vuelta */
-    while (this.ks < this.NB * 2 && t >= this.t0 + this.ks * T / 2 - .15) { const c = this.t0 + this.ks * T / 2 - .07; this.so('rebana', .78 + .12 * R.n(), this.ks++ & 1 ? .12 : -.12, .94 + .12 * R.n(), .09, Math.max(0, c - t), 2); }
-    this.en *= Math.exp(-dt * (14)); M.paso(dt); G.paso(dt); this.llueve(M, .42); if (t > this.tf + 2.6) this.acaba(2.8);
+    while (this.ks < this.NB * 2 && t >= this.t0 + this.ks * T / 2 - .15) { const c = this.t0 + this.ks * T / 2 - .07; this.so('rebana', .90 + .12 * R.n(), this.ks++ & 1 ? .12 : -.12, .94 + .12 * R.n(), .09, Math.max(0, c - t), 2); }
+    this.en *= Math.exp(-dt * 14); M.paso(dt); G.paso(dt); this.llueve(M, .27); if (t > this.tf + 2.6) this.acaba(2.8);
   }
   render(g) {
     const t3 = Tres.de(g), t = this.td(g), { s, ny, nz, X0, xr, Yt, Yb, A, M, C } = this, z1 = smooth(1.0, 3.8, t - this.tf), an = this.gi * (.42 + t * .022 + z1 * .16), el = .36 - z1 * .06, DD = 20.8 - z1 * 3.6, cy = lerp(-.02, -.75, z1); this.cam(g); const [cj, c1] = mallas(t3), H = ny * s, Z = nz * s / 2, dor = METAL.oro[0], Q = [Q0, qEje(0, 1, 0, PI), qEje(0, 1, 0, -PI / 2), qEje(0, 1, 0, PI / 2)];
