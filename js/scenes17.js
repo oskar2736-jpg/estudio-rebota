@@ -66,7 +66,7 @@ SCENES.cascada = class extends Calma {
   color(k) { const C = this.C; return C[clamp(Math.floor(k / this.Lb), 0, C.length - 1)]; }
   /* cuánto ha avanzado la barra (en rodajas) y altura del filo, de 0 a 1 */
   av(t) { const u = (t - this.t0) / this.T; if (u < -1) return -Math.pow(-1 - u, 1) * .9 * (1 - .0) + 0; const k = Math.min(this.NB, Math.floor(u) + 1), f = u - Math.floor(u); return k > this.NB - 1 && u >= this.NB ? this.NB : k + (k < this.NB ? smooth(.26, .84, f) : 0); }
-  filo(t) { const u = (t - this.t0) / this.T; if (u < -1) return 1; if (u > this.NB - .5) return easeOut((u - this.NB + 1) / 2.4); const f = u - Math.floor(u); return 1 - Math.pow(Math.abs(2 * f - 1), 2.2); }
+  filo(t) { const u = (t - this.t0) / this.T; if (u < -.5) return 1; if (u > this.NB - 1) return easeOut((u - this.NB + 1) / 2.4); const f = u - Math.floor(u); return 1 - Math.pow(Math.abs(2 * f - 1), 2.2); }
   update(dt) {
     const { R, G, M, s, ny, nz, X0, Yt, T } = this, t = this.t; this.heat = Math.min(1, t / this.tf) * .6;
     if (t < this.tf) { const w = (this.av(t) - this.av(t - dt)) / dt * T; if (w > .02) this.cama('roce', t < this.t0 - T ? .40 : Math.min(.30, .16 * w), 2, -.25, 1); }      // roza cuando la barra avanza, calla cuando baja la hoja

@@ -19,14 +19,17 @@ class Caudal extends Calma {
   color(k, b) { const n = this.C.length; return this.C[(Math.floor(clamp(k, 0, this.NB - 1) / this.Lb) + b.giro) % n]; }
   /* sitio y tamaño en el espacio de la barra (x hacia donde avanza, desde el filo) → pieza para dibujar */
   pz(b, x, y, z, a, h, d, c, o) { const u = qRot(b.q, [x, 0, z]); return { x: b.x + u[0], y, z: b.z + u[2], q: b.q, s: [a, h, d], c, o }; }
-  av(t, b) { const u = (t - this.t0) / this.T - b.des; if (u < -1) return (u + 1) * .9; const k = Math.min(this.NB, Math.floor(u) + 1), f = u - Math.floor(u); return k + (k < this.NB ? smooth(.26, .84, f) : 0); }
-  filo(t, b) { const u = (t - this.t0) / this.T - b.des; if (u < -1) return 1; if (u > this.NB - .5) return easeOut((u - this.NB + 1) / 2.4); const f = u - Math.floor(u); return 1 - Math.pow(Math.abs(2 * f - 1), 2.2); }
+  /* compás: a qué corte va cada momento, y al revés. Un modo puede meter pausas */
+  co(t) { return (t - this.t0) / this.T; }
+  tc(k) { return this.t0 + k * this.T; }
+  av(t, b) { const u = this.co(t) - b.des; if (u < -1) return (u + 1) * .9; const k = Math.min(this.NB, Math.floor(u) + 1), f = u - Math.floor(u); return k + (k < this.NB ? smooth(.26, .84, f) : 0); }
+  filo(t, b) { const u = this.co(t) - b.des; if (u < -.5) return 1; if (u > this.NB - 1) return easeOut((u - this.NB + 1) / 2.4); const f = u - Math.floor(u); return 1 - Math.pow(Math.abs(2 * f - 1), 2.2); }
   update(dt) {
     const { R, G, M, s, ny, nz, Yt, T, NB } = this, t = this.t; this.heat = Math.min(1, t / this.tf) * .6; let w = 0;
     for (const b of this.bs) {
       w = Math.max(w, (this.av(t, b) - this.av(t - dt, b)) / dt * T);
-      while (b.k < NB && t >= this.t0 + (b.k + b.des) * T - .006) { const k = b.k++, c = this.color(k, b), h = s / 2 * .985; for (let i = 0; i < ny; i++) for (let a = 0; a < nz; a++) { const y = Yt + (i + .5) * s, z = (a - (nz - 1) / 2) * s, p = qRot(b.q, [s / 2 + .012, 0, z]), e = qRot(b.q, [.25 + .5 * i / ny + R.r(-.1, .15), 0, z * .08 + R.r(-.06, .06)]), j = M.mete(b.x + p[0], y, b.z + p[2], s * .485, e[0], -.4 - .4 * R.n(), e[2], [h, h, h], [b.rx - (k + .5) * s, y, z], c); if (j >= 0) for (let m = 0; m < 4; m++) M.Q[j * 4 + m] = b.q[m]; } for (let a = 0; a < 3; a++) { const p = qRot(b.q, [.02, 0, R.r(-.5, .5) * nz * s]), e = qRot(b.q, [R.r(.1, .7), 0, 0]); G.echa(b.x + p[0], Yt + R.r(ny * s), b.z + p[2], e[0], R.r(-1, 0), e[2], R.r(.008, .018), c); } }
-      while (b.ks < NB && t >= this.t0 + (b.ks + b.des) * T - .18 * T - .11) { const c = this.t0 + (b.ks++ + b.des) * T - .18 * T; if (!b.mudo) this.so('rebana', this.vc + .12 * R.n(), clamp(b.x * .22, -.4, .4), .95 + .12 * R.n(), .09, Math.max(0, c - t), 2); }
+      while (b.k < NB && t >= this.tc(b.k + b.des) - .006) { const k = b.k++, c = this.color(k, b), h = s / 2 * .985; for (let i = 0; i < ny; i++) for (let a = 0; a < nz; a++) { const y = Yt + (i + .5) * s, z = (a - (nz - 1) / 2) * s, p = qRot(b.q, [s / 2 + .012, 0, z]), e = qRot(b.q, [.25 + .5 * i / ny + R.r(-.1, .15), 0, z * .08 + R.r(-.06, .06)]), j = M.mete(b.x + p[0], y, b.z + p[2], s * .485, e[0], -.4 - .4 * R.n(), e[2], [h, h, h], [b.rx - (k + .5) * s, y, z], c); if (j >= 0) for (let m = 0; m < 4; m++) M.Q[j * 4 + m] = b.q[m]; } for (let a = 0; a < 3; a++) { const p = qRot(b.q, [.02, 0, R.r(-.5, .5) * nz * s]), e = qRot(b.q, [R.r(.1, .7), 0, 0]); G.echa(b.x + p[0], Yt + R.r(ny * s), b.z + p[2], e[0], R.r(-1, 0), e[2], R.r(.008, .018), c); } }
+      while (b.ks < NB && t >= this.tc(b.ks + b.des) - .18 * T - .11) { const c = this.tc(b.ks++ + b.des) - .18 * T; if (!b.mudo) this.so('rebana', this.vc + .12 * R.n(), clamp(b.x * .22, -.4, .4), .95 + .12 * R.n(), .09, Math.max(0, c - t), 2); }
     }
     if (t < this.tf && w > .02) this.cama('roce', t < this.t0 - T ? .40 : Math.min(.24, .13 * w), 2, 0, 1);
     this.en *= Math.exp(-dt * this.vd); M.paso(dt); G.paso(dt); this.llueve(M, this.kl); if (t > this.tf + this.cola) this.acaba(2.8);

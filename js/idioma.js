@@ -601,6 +601,14 @@ Lluvia de palitos | Through the pegs
 Un bloque enorme rebanado de lado a lado y miles de cubitos cayendo entre los palitos. | A huge block sliced from side to side and thousands of tiny cubes falling through the pegs.
 Tobogán de caracol | Spiral slide
 Los cubitos recién cortados bajan dando vueltas y llenan una torre de cristal. | Freshly cut cubes spiral down and fill a glass tower.
+Molinos de arena | Sand wheels
+Dos ruedas de palas recogen los cubitos, los vuelcan de una a otra y llenan la caja. | Two paddle wheels catch the cubes, tip them from one to the other and fill the box.
+Reloj de arena | Hourglass
+Tres guillotinas llenan el cristal por capas. Se abre el cuello y cae todo. | Three guillotines fill the glass in layers. The neck opens and everything falls.
+Fuente de cubos | Cube fountain
+Los cubitos rebosan de plato en plato, como en una fuente, hasta llenar el tanque. | Cubes spill from dish to dish, like a fountain, until the tank is full.
+Torre de trampillas | Trapdoor tower
+Una hoja ancha corta filas enteras y cada color va bajando de piso en piso. | One wide blade cuts whole rows and each color drops floor by floor.
 Forma de la caja | Box shape
 Cuadrada | Square
 Vida de cada bola | Health of each ball
