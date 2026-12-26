@@ -28,7 +28,7 @@ SCENES.molinos = class extends Caudal {
       barra(t3, [w.x, w.y, -Z - .30], [w.x, w.y, Z + .10], .07); t3.pon(t3.malla('cubo19', () => Malla.torno([[0, 1, 1], [hb, 1], [hb, -1], [0, -1, 1]], 40)), [{ x: w.x, y: w.y, q: qEje(1, 0, 0, PI / 2), s: [1, Z, 1], c: BLANCO }], { r: .35 }); }
     t3.pon(cj, P, { B: .02, mat: 'madera', r: .5, rel: .4 }); t3.pon(cj, K, { B: .02, r: .3 }); t3.pon(aroFino(t3, 'aro19', Rr, .035), A, { r: .28 });
     t3.pon(cj, [-1, 1].map(k => ({ x: k * 2.06, y: (Yb + 2.5) / 2 - .1, z: -Z - .24, s: [.08, (2.5 - Yb) / 2 + .1, .08], c: PLATA })), { B: .05, me: 1, r: .18 }); t3.pon(cj, this.W.map(w => ({ x: 0, y: w.y, z: -Z - .26, s: [2.06, .07, .05], c: PLATA })), { B: .04, me: 1, r: .2 });
-    this.dibBarra(t3, this.bs[0], t); this.cubos(t3, g); vitrina(t3, X, -Z - .02, Z + .02, Yb, 1.9); t3.acaba(); this.letrero(g, this.M.n + ' CUBES', -735, 100);
+    this.dibBarra(t3, this.bs[0], t); this.cubos(t3, g); vitrina(t3, X, -Z - .02, Z + .02, Yb, 1.9); t3.acaba(); this.letrero(g, this.M.n + ' CUBES', -770, 86);
   }
 };
 
@@ -54,7 +54,7 @@ SCENES.reloj = class extends Caudal {
     const x = this.puerta(t); if (x < rn + .49) { const o = x < -8 ? 0 : x + rn + .06; t3.pon(DISCO(t3), [{ x: o, y: yn - .025, s: [rn + .10, .022, rn + .10], c: ACERO }], { me: 1, r: .2 }); t3.pon(cj, [{ x: o + rn + .34, y: yn - .025, s: [.26, .05, .09], c: this.ac }], { B: .03, r: .3 }); }
     for (const b of this.bs) this.dibBarra(t3, b, t); this.cubos(t3, g);
     t3.pon(t3.malla('vidrio19', () => { const P = [[Rb + .03, top]], N = 26; for (let i = 0; i <= N * 2; i++) { const y = lerp(yn + h, yn - h, i / N / 2), u = Math.abs(y - yn) / h; P.push([rn + .03 + (Rb - rn) * u * u * (3 - 2 * u), y]); } P.push([Rb + .03, Yb]); return Malla.torno(P, 96); }), [{ y: 0, c: [.90, .97, 1] }], { mat: 'cristal', al: .999, sin: 1, nz: 1 }); t3.pon(aroFino(t3, 'cuello19', rn + .06, .035), [{ y: yn + .05, c: dor }, { y: yn - .10, c: dor }], { me: 1, r: .2 });
-    t3.acaba(); this.letrero(g, this.M.n + ' CUBES', -735, 100);
+    t3.acaba(); this.letrero(g, this.M.n + ' CUBES', -770, 86);
   }
 };
 
@@ -74,7 +74,7 @@ SCENES.fuente = class extends Caudal {
     /* plato: cuenco bajo de borde redondo */
     D.forEach((p, j) => { const R = p.R, h = p.h; t3.pon(t3.malla('plato19' + j, () => Malla.torno([[0, 0, 1], [R - .05, 0], [R - .03, .03], [R - .03, h], [R, h + .03], [R + .03, h], [R + .03, -.02], [R - .02, -.07], [R * .4, -.10], [.13, -.20], [0, -.20, 1]], 96)), [{ y: p.y, c: j & 1 ? BLANCO : this.ac }], { r: .32 }); });
     for (const b of this.bs) this.dibBarra(t3, b, t); this.cubos(t3, g); t3.pon(t3.malla('tanquef', () => Malla.torno([[Ro + .03, 1], [Ro + .03, 0]], 96)), [{ y: Yb, s: [1, 2.3, 1], c: [.90, .97, 1] }], { mat: 'cristal', al: .999, sin: 1, nz: 1 }); t3.pon(aroFino(t3, 'bocaf', Ro + .03, .03), [{ y: Yb + 2.3, c: METAL.oro[0] }], { me: 1, r: .2 });
-    t3.acaba(); this.letrero(g, this.M.n + ' CUBES', -735, 100);
+    t3.acaba(); this.letrero(g, this.M.n + ' CUBES', -770, 86);
   }
 };
 
@@ -98,6 +98,6 @@ SCENES.trampillas = class extends Caudal {
     const t3 = Tres.de(g), t = this.td(g), { Z, X, Yb, P, nf, wf: w, lh: L } = this; this.cam(g); this.mira3(t3, g, { an: .27, el: .20, D: 21.4, cy: .0, da: .05, de: .03, dD: 4.6, dy: -1.6, R: 8.6 }); this.base(t3, X, Z); const [cj] = mallas(t3), F = [], K = [];
     P.forEach((y, k) => { for (let j = 0; j < nf; j++) { const a = this.abre(t, k, j), c = Math.cos(a), s = -Math.sin(a), x = j * w - X, q = qEje(0, 0, 1, -a); F.push({ x: x + c * L / 2 + s * .022, y: y + s * L / 2 - c * .022, q, s: [L / 2, .022, Z - .01], c: hex('#e4bd8b'), o: [this.rx + j * 3, k, 0] }); K.push({ x, y: y - .02, q: qEje(1, 0, 0, PI / 2), s: [.5, Z + .06, .5], c: ACERO }); } });
     t3.pon(cj, F, { B: .014, mat: 'madera', r: .5, rel: .4 }); t3.pon(t3.malla('vast', () => Malla.torno([[0, 1], [.06, 1], [.06, -1], [0, -1]], 20)), K, { me: 1, r: .2 }); t3.pon(cj, P.map(y => ({ y: y - .06, z: -Z - .10, s: [X + .1, .07, .04], c: this.ac })), { B: .03, r: .3 });
-    this.dibBarra(t3, this.bs[0], t); this.cubos(t3, g); vitrina(t3, X, -Z - .02, Z + .02, Yb, 5.9); t3.acaba(); this.letrero(g, this.M.n + ' CUBES', -735, 100);
+    this.dibBarra(t3, this.bs[0], t); this.cubos(t3, g); vitrina(t3, X, -Z - .02, Z + .02, Yb, 5.9); t3.acaba(); this.letrero(g, this.M.n + ' CUBES', -770, 86);
   }
 };

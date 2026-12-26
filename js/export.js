@@ -95,7 +95,7 @@ async function montarVideo({ pedir, w, h, fps, sound, on, stop }, V, A) {
   let err = null, salen = 0; const enc = new VideoEncoder({ output: (c, m) => { salen++; try { mux.addVideoChunk(c, m); } catch (e) { err = err || e; } }, error: e => err = e }); enc.configure(V.cfg); const us = 1e6 / fps; let k = 0;
   try {
     for (const { make, nf } of tramos) {
-      const run = make(() => { }), per = run.speed / fps / DT; let acc = 1; g.reset(); g.marco(run.texto ? MARCO[run.id] : undefined); g.text(run.texto ? lienzoFrase(run.texto) : null);
+      const run = make(() => { }), per = run.speed / fps / DT; let acc = 1; g.reset(); g.marco(marcoDe(run.id, run.texto)); g.text(run.texto ? lienzoFrase(run.texto, MODE[run.id].cae) : null);
       for (let q = 0; q < nf; q++) {
         while (acc >= 1 - 1e-7 && !run.sc.done) { run.step(); acc -= 1; }
         g.begin(run.look, clamp(acc)); run.sc.draw(g); g.end();

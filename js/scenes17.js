@@ -48,7 +48,7 @@ SCENES.fabrica = class extends Calma {
     const ej = qEje(0, 0, 1, PI / 2), D = []; for (let i = 0; i < 3; i++) for (let q = 1; q < n; q++) D.push({ x: (i - 1) * 1.1 + (q - n / 2) * s, y: Rd, z: za, q: ej, s: [Rd, .008, Rd], c: ACERO }); t3.pon(DISCO(t3), D, { me: 1, r: .20 });
     const N = 18, r0 = .20, K = [], gi = -(d - (zb - this.z0)) / Rt; for (let k = 0; k < N; k++) { const a = gi + k * TAU / N, m = (r0 + Rt) / 2; K.push({ y: Rt - Math.cos(a) * m, z: zb - Math.sin(a) * m, q: qEje(1, 0, 0, a), s: [W / 2 + .02, (Rt - r0) / 2, .007], c: ACERO }); } t3.pon(c1, K, { me: 1, r: .20, B: .005 }); t3.pon(vastago(t3), [{ y: Rt, z: zb, q: ej, s: [3.6, W / 2 + .02, 3.6], c: PLATA }], { me: 1, r: .22 });
     for (const [z, y] of [[za, Rd], [zb, Rt]]) { t3.pon(vastago(t3), [{ y, z, q: ej, s: [1.1, W / 2 + .30, 1.1], c: PLATA }], { me: 1, r: .16 }); t3.pon(cj, [...[-1, 1].map(k => ({ x: k * (W / 2 + .27), y: y * .5 + .16, z, s: [.055, y * .5 + .30, .13], c: BLANCO })), { y: Rd * 2 + .16, z, s: [W / 2 + .33, .075, .12], c: this.ac }], { B: .045, r: .28 }); }
-    vitrina(t3, X1, Z0, Z1, Yb, 1.98); t3.acaba(); this.letrero(g, M.n + ' CUBES', -735, 104);
+    vitrina(t3, X1, Z0, Z1, Yb, 1.98); t3.acaba(); this.letrero(g, M.n + ' CUBES', -770, 86);
   }
 };
 
@@ -86,7 +86,7 @@ SCENES.cascada = class extends Calma {
     const x = this.av(t), C = this.C, ar = this.mate(ARENA1), B = [], J = [], ini = X0 + x * s; C.forEach((c, i) => { const a = ini - (i === C.length - 1 ? this.NB + 40 : (i + 1) * this.Lb) * s, b = Math.min(ini - i * this.Lb * s, X0), b1 = Math.min(b, xr); if (a < b1 - .003 && b1 > -7) { const a1 = Math.max(a, -7.2); B.push({ x: (a1 + b1) / 2, y: Yt + H / 2, s: [(b1 - a1) / 2, H / 2 * .995, Z * .995], c, o: [this.rx + (a1 + b1) / 2 - ini, Yt + H / 2, 0] }); } const a2 = Math.max(a, xr); if (b > a2 + .003) for (let p = 0; p < ny; p++) for (let q = 0; q < nz; q++) { const y = Yt + (p + .5) * s, z = (q - (nz - 1) / 2) * s; J.push({ x: (a2 + b) / 2, y, z, s: [(b - a2) / 2, s / 2 * .972, s / 2 * .972], c, o: [this.rx + (a2 + b) / 2 - ini, y, z] }); } }); t3.pon(cj, B, { ...ar, B: .03 }); t3.pon(c1, J, { ...ar, B: .013 });
     t3.lote(c1, M, 0, M.n, g.a, { ...ar, B: .015 }); this.G.pinta(t3); const f = .06, l = []; for (const q of [-1, 1]) l.push({ x: xr, y: Yt + H / 2 + .02, z: q * (Z + f), s: [.07, H / 2 + f, f], c: dor }); l.push({ x: xr, y: Yt + H + f, s: [.07, f, Z + f * 2], c: dor }); t3.pon(cj, l, { B: .025, me: 1, r: .2 }); const m = []; for (let i = 1; i < nz; i++) m.push({ x: xr, y: Yt + H / 2, z: i * s - Z, s: [.05, H / 2, .008], c: ACERO }); for (let i = 1; i < ny; i++) m.push({ x: xr, y: Yt + i * s, s: [.05, .008, Z], c: ACERO }); t3.pon(c1, m, { me: 1, r: .24, B: .006 });
     marcoHoja(t3, X0 + .012, Yt - .05 + this.filo(t) * (H + .16), Yt + 2.0, Zm + .30, this.ac, Yt - .3);
-    vitrina(t3, XL, -Zm - .02, Zm + .02, Yb, 1.80); t3.acaba(); this.letrero(g, M.n + ' CUBES', -735, 100);
+    vitrina(t3, XL, -Zm - .02, Zm + .02, Yb, 1.80); t3.acaba(); this.letrero(g, M.n + ' CUBES', -770, 86);
   }
 };
 
@@ -140,7 +140,7 @@ SCENES.tarros = class extends Calma {
       t3.pon(t3.malla('aro', () => Malla.torno([[re[1] + .03, ye[1] + .03], [re[1] + .03, ye[1] - .03], [re[1], ye[1] - .03], [re[1], ye[1] + .03], [re[1] + .03, ye[1] + .03]].map(p => [p[0], p[1], 1]), 72)), [{ y: Y, z: Rc, c: dor }], { me: 1, r: .18 }); t3.pon(t3.malla('emb', () => Malla.torno([[re[1] + .01, ye[1]], [re[0] + .01, ye[0]], [re[0] + .01, ye[0] - .12]], 72)), [{ y: Y, z: Rc, c: [.90, .97, 1] }], { mat: 'cristal', al: .999, sin: 1, nz: 1 });
     }
     t3.pon(t3.malla('tarro', () => Malla.torno([[Rj + .022, hj], [Rj + .022, 0]], 72)), V, { mat: 'cristal', al: .999, sin: 1, nz: 1 }); t3.pon(t3.malla('boca', () => Malla.torno([...Array(9)].map((_, i) => [Rj + .022 + .022 * Math.cos(i * TAU / 8), hj + .022 * Math.sin(-i * TAU / 8)]), 64)), V, { r: .08, al: .55, sin: 1 });
-    t3.acaba(); this.letrero(g, J.reduce((a, M) => a + M.n, 0) + ' CUBES', -735, 104);
+    t3.acaba(); this.letrero(g, J.reduce((a, M) => a + M.n, 0) + ' CUBES', -770, 86);
   }
 };
 
@@ -173,6 +173,6 @@ SCENES.torre = class extends Calma {
       const y = Yt - .04 + this.filo(t, b) * (H + .10); P.push(p(-X0 + .008, y, 0, .016, .62, Z + .06, ACERO)); O.push(p(-X0 + .008, y + .66, 0, .07, .08, Z + .10, this.ac)); V.push(p(-X0 + .008, (y + .7 + Yt + 1.45) / 2, 0, 1.1, Math.max(.02, (Yt + 1.45 - y - .7) / 2), 1.1, PLATA)); O.push(p(-e, Yt + 1.45, 0, .10, .09, e + .12, this.ac));
     }
     t3.pon(cj, W, { B: .05, r: .34 }); t3.pon(cj, O, { B: .04, r: .3 }); t3.pon(cj, B, { ...ar, B: .03 }); t3.pon(c1, J, { ...ar, B: .013 }); t3.pon(cj, F, { B: .025, me: 1, r: .2 }); t3.pon(c1, K, { me: 1, r: .24, B: .006 }); t3.pon(t3.malla('hoja', guillotina), P, { mat: 'acero', A: [2, 60, 2], r: .16, me: 1, B: 0 }); t3.pon(vastago(t3), V, { me: 1, r: .14 });
-    t3.lote(c1, M, 0, M.n, g.a, { ...ar, B: .015 }); this.G.pinta(t3); vitrina(t3, A, -A, A, Yb, this.hc); t3.acaba(); this.letrero(g, M.n + ' CUBES', -735, 104);
+    t3.lote(c1, M, 0, M.n, g.a, { ...ar, B: .015 }); this.G.pinta(t3); vitrina(t3, A, -A, A, Yb, this.hc); t3.acaba(); this.letrero(g, M.n + ' CUBES', -770, 86);
   }
 };

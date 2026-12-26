@@ -37,7 +37,7 @@ class Calma extends Scene {
   /* decorado: el fondo del estudio manda también en el fundido final */
   fondo(f) { const L = this.L; L.bg0 = f.a; L.bg1 = f.b; L.bloom = f.bloom || 0; L.dark = !!f.osc; L.light = !f.osc; L.mid = false; return this.F0 = { bg0: f.a, bg1: f.b, cielo: f.cielo || mixL(f.b, [1, 1, 1], .25), tierra: f.tierra || mul(f.b, .55), kc: f.kc || [2.1, 2.02, 1.9] }; }
   /* el contador, siempre por debajo de la frase de arriba */
-  letrero(g, s, y, z = 120, a = 1) { if (g.tc) y = Math.max(y, (g.tc.bajo - 960 + 22 + z * .42 * g.s - g.oy) / g.s); g.txt(s, 0, y, z, [1, 1, 1], a); }
+  letrero(g, s, y, z = 120, a = 1) { if (g.tc) { const una = g.tc.una; if (una) z *= .76; const q = (g.tc.bajo - 960 + (una ? 6 : 22) + z * .42 * g.s - g.oy) / g.s; y = una ? q : Math.max(y, q); } else if (g.s < 1) y = (-794 - g.oy) / g.s; g.txt(s, 0, y, z, [1, 1, 1], a); }
 }
 const CON = new Set(['arena', 'roce', 'rebana', 'pof', 'reguero', 'derrumbe', 'cruje']);      // sonidos que tienen toma de nieve y de tiza
 const FRIOS = ['#4f7fb5', '#5a6fb0', '#3f8fa8', '#7a6bb0', '#c77a96', '#3d5f8f', '#5fa39c'], PIZARRAS = ['#3f5a50', '#48566a', '#5f5470', '#6e5049', '#2f4a5c', '#7d8a6a'];
