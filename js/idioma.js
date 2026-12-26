@@ -687,7 +687,7 @@ Dado | Dice
 Pingüino | Penguin
 Dinosaurio | Dinosaur
 A cucharadas | Scoop by scoop
-Dos cucharas de helado vacían un bloque liso: cavan, se llenan de arena y la vuelcan en el tanque. | Two ice cream scoops empty a smooth block: they dig in, fill up with sand and tip it into the tank.
+Dos cucharas de helado vacían dos bloques lisos: cavan, se llenan de arena y la vuelcan en el tanque. | Two ice cream scoops empty two smooth blocks: they dig in, fill up with sand and tip it into the tank.
 Hélice de formas | Shape propeller
 Una hélice va cortando corazones, estrellas y caritas que asoman por un plato y cambian de color en cada vuelta. | A propeller slices hearts, stars and smileys as they push out of a plate, with a new color every time it passes.
 Carita | Smiley
