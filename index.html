@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Estudio Rebota</title>
-<meta name="description" content="Crea vídeos satisfactorios verticales con bolas que rebotan, pelean y siguen el ritmo, y compártelos en Instagram o TikTok.">
+<title>One More Bounce</title>
+<meta name="description" content="Crea vídeos verticales satisfactorios de arena ASMR y de bolas que rebotan, listos para TikTok, Instagram y YouTube.">
 <meta name="theme-color" content="#0b0b0e">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -25,26 +25,143 @@ svg.i{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-widt
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 .listo:has(.abre:not([hidden])) video{height:min(13dvh,300px)}.listo.pc .abre .btn{background:linear-gradient(100deg,#ff7a63,#ffbf4d);color:#120d0a;font-weight:700;min-height:60px}.listo.pc .abre div{grid-template-columns:1fr 1fr 1fr}.listo.pc .abre .btn{min-height:52px;padding-inline:6px}.abre p{margin:0 0 8px;font-size:13px;line-height:1.4}.abre div{display:grid;grid-template-columns:1fr 1fr;gap:8px}.abre .btn[hidden]{display:none!important}.abre .btn{display:flex;justify-content:center;align-items:center;text-decoration:none}
 </style>
+<script src="js/idioma.js?v=1"></script>
 </head>
 <body>
 
 <style>
-claude-header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:22px;padding:14px max(20px,calc((100vw - 1320px)/2 + 20px));margin-bottom:-14px;padding-bottom:28px;background:linear-gradient(var(--bg) 64%,transparent)}
-.logo{display:inline-flex;align-items:center;font:700 23px/1 Unbounded,sans-serif;color:var(--tx);text-decoration:none;letter-spacing:-.03em}
-.logo i{width:.74em;height:.74em;margin:0 .05em;border-radius:50%;background:radial-gradient(circle at 34% 28%,color-mix(in oklab,var(--a),white 55%),var(--a) 58%);animation:bote 1.15s cubic-bezier(.3,.0,.7,1) infinite alternate}
-@keyframes bote{from{transform:translateY(.10em) scale(1.06,.92)}22%{transform:none}to{transform:translateY(-.42em)}}
-claude-header nav{display:flex;gap:4px;margin-left:auto}
-claude-header nav a{padding:10px 14px;border-radius:12px;color:var(--mu);font-weight:600;text-decoration:none}
+claude-header{position:sticky;top:0;z-index:20;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px 22px;padding:14px max(20px,calc((100vw - 1320px)/2 + 20px));margin-bottom:-14px;padding-bottom:28px;background:linear-gradient(var(--bg) 64%,transparent)}
+.logo{display:inline-flex;align-items:center;justify-self:start;font:700 20px/1 Unbounded,sans-serif;color:var(--tx);text-decoration:none;letter-spacing:-.035em;white-space:pre}
+.logo i{width:.72em;height:.72em;margin:.06em .06em 0;border-radius:50%;background:radial-gradient(circle at 34% 28%,color-mix(in oklab,var(--a),white 55%),var(--a) 58%);animation:bote 1.15s cubic-bezier(.3,.0,.7,1) infinite alternate}
+@keyframes bote{from{transform:translateY(.06em) scale(1.06,.92)}22%{transform:none}to{transform:translateY(-.46em)}}
+claude-header nav{display:flex;gap:4px}
+claude-header nav a{padding:10px 15px;border-radius:12px;color:var(--mu);font-weight:600;text-decoration:none}
 claude-header nav a:hover{color:var(--tx);background:var(--s2)}
 claude-header nav a[aria-current]{color:var(--on);background:linear-gradient(120deg,var(--a),var(--b))}
-@media(max-width:760px){claude-header{gap:8px}claude-header nav{gap:0}claude-header nav a{padding:10px 9px;font-size:15px}}
+.idi{position:relative;justify-self:end;display:flex;align-items:center}
+.idi svg{position:absolute;left:12px;width:19px;height:19px;pointer-events:none;color:var(--mu)}
+.idi select{width:auto;min-height:44px;padding:8px 36px 8px 40px;background-position:right 13px center}
+@media(max-width:940px){claude-header{grid-template-columns:1fr auto}claude-header nav{grid-row:2;grid-column:1/-1;overflow-x:auto;scrollbar-width:none}html{scroll-padding-top:120px}}
 </style>
 <claude-header>
-  <a class="logo" href="#simulador" aria-label="Rebota">Reb<i></i>ta</a>
-  <nav aria-label="Secciones"><a href="#simulador" data-p="">Simulador</a><a href="#modos" data-p="modos">Modos</a><a href="#lucha" data-p="lucha">Lucha</a><a href="#favoritas">Favoritas</a></nav>
+  <a class="logo" href="#inicio" aria-label="One More Bounce">One More B<i></i>unce</a>
+  <nav aria-label="Secciones"><a href="#inicio">Inicio</a><a href="#asmr">ASMR</a><a href="#bolas">Bolas</a><a href="#lucha">Lucha</a><a href="#favoritas">Favoritas</a></nav>
+  <label class="idi" translate="no"><svg class="i"><use href="#mundo"/></svg><select class="btn" id="idi" aria-label="Idioma · Language"><option value="es">Español</option><option value="en">English</option></select></label>
 </claude-header>
 
 <main>
+<style>
+#inicio{padding-block:26px 40px}
+#inicio h1{font-size:clamp(33px,4.1vw,56px);line-height:1.08;letter-spacing:-.025em;text-wrap:balance}
+#inicio h2{font-size:clamp(25px,2.7vw,36px);text-wrap:balance}
+.portada{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.06fr);gap:40px;align-items:center;min-height:min(720px,calc(100dvh - 120px))}
+.portada .lema{margin:20px 0 28px;max-width:46ch;font-size:19px;color:var(--mu)}
+.portada h2.q{font:600 16px/1.3 Figtree,sans-serif!important;letter-spacing:0;margin-bottom:10px}
+.vias{display:grid;gap:9px;max-width:540px}
+.via{display:grid;grid-template-columns:52px 1fr auto;align-items:center;gap:2px 16px;padding:14px 18px 14px 14px;border-radius:20px;background:var(--s1);color:var(--tx);text-decoration:none;transition:background .18s,color .18s}
+.via .ic{grid-row:span 2;display:grid;place-items:center;width:52px;height:52px;border-radius:14px;background:var(--s3)}.via .ic svg{width:27px;height:27px}
+.via b{font:700 17.5px/1.2 Unbounded,sans-serif;align-self:end}.via small{font-size:15px;line-height:1.35;color:var(--mu);align-self:start}
+.via .fl{grid-area:1/3/3/4;width:20px;height:20px}
+.via.on{background:linear-gradient(100deg,var(--a),var(--b));color:var(--on)}.via.on small{color:inherit}.via.on .ic{background:rgb(11 11 14/.16)}
+.pie{margin:18px 0 0;font-size:15px;color:var(--mu)}
+.trio{position:relative;height:clamp(480px,calc(100dvh - 150px),680px);--w:calc(clamp(480px,100dvh - 150px,680px)*9/16)}
+.clip{position:absolute;left:50%;top:0;width:var(--w);height:100%;margin-left:calc(var(--w)/-2);padding:0;border-radius:24px;overflow:hidden;background:var(--s2);transition:transform .5s cubic-bezier(.3,1.3,.5,1),filter .4s;transform:translateX(var(--x,0)) scale(var(--e,1));filter:brightness(var(--l,1));z-index:var(--z,3);box-shadow:0 30px 80px -20px #000}
+.clip video{display:block;width:100%;height:100%;object-fit:cover}
+.clip[data-s="0"]{cursor:default}.clip[data-s="1"]{--x:58%;--e:.76;--l:.5;--z:2}.clip[data-s="2"]{--x:-58%;--e:.76;--l:.5;--z:1}
+.clip:not([data-s="0"]):hover{--l:.75}
+.oir{position:absolute;z-index:5;left:50%;bottom:18px;translate:-50% 0;display:flex;align-items:center;gap:9px;min-height:46px;padding:10px 18px;border-radius:15px;background:rgb(14 14 18/.88);color:#fff;font-weight:600;white-space:nowrap}
+.oir:hover{background:#0e0e12}
+.tramo{padding-top:88px}
+.tramo>.cab{display:grid;grid-template-columns:1fr auto;align-items:end;gap:8px 24px;margin-bottom:22px}
+.cab p{margin:0;max-width:60ch;color:var(--mu);font-size:17px}.cab a{grid-area:1/2/3/3;color:var(--tx);text-decoration:none}
+.tira{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px}
+.mini{display:block;color:var(--tx);text-decoration:none;font-weight:600;line-height:1.25}
+.mini .th{position:relative;overflow:hidden;margin-bottom:10px;border-radius:20px;transition:transform .25s cubic-bezier(.3,1.5,.5,1)}.mini:hover .th{transform:translateY(-6px)}
+.mini .th canvas{position:absolute;inset:0;width:100%;height:100%}
+.tira+.tira{margin-top:14px}
+.pasos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:26px 0 0;padding:0;list-style:none}
+.pasos li{padding:14px 14px 24px;border-radius:26px;background:var(--s1)}
+.pasos .dib{display:grid;height:190px;margin-bottom:20px;padding:16px;border-radius:17px;background:var(--s2);overflow:hidden}
+.pasos h3,.planes h3{font-size:19px;padding-inline:8px}.pasos p{margin:8px 0 0;padding-inline:8px;color:var(--mu)}
+.d1{grid-template-columns:repeat(4,1fr);gap:8px;padding:8px!important}.d1 .th{height:100%;aspect-ratio:auto;border-radius:12px;background-size:auto 101.4%!important}
+.d2{align-content:center;gap:17px}.d2 .cs{display:flex;gap:8px}.d2 .cs i{flex:1;height:40px;border-radius:12px;background:var(--c)}.d2 .cs i:nth-child(2){outline:3px solid var(--tx);outline-offset:2px}
+.d2 .ba{height:8px;border-radius:9px;background:linear-gradient(90deg,var(--a) var(--v),var(--s3) 0);position:relative}.d2 .ba::after{content:"";position:absolute;left:var(--v);top:-8px;width:24px;height:24px;margin-left:-12px;border-radius:50%;background:#fff}
+.d3{grid-template-columns:1fr auto;gap:18px;align-items:center}.d3 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.d3 .cal i{aspect-ratio:1;border-radius:7px;background:var(--s3)}.d3 .cal i.si{background:linear-gradient(140deg,var(--a),var(--b))}
+.d3 ul{margin:0;padding:0;list-style:none;display:grid;gap:8px;font-weight:600;font-size:15px}.d3 li{padding:7px 12px!important;border-radius:11px!important;background:var(--s3)!important}
+.planes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:26px}
+.plan{display:flex;flex-direction:column;padding:24px 18px 22px;border-radius:26px;background:var(--s1)}
+.plan.on{background:var(--s1);box-shadow:inset 0 0 0 2px var(--a)}
+.plan header{display:flex;align-items:center;justify-content:space-between;gap:10px}.plan em{padding:5px 11px;border-radius:99px;background:var(--s3);font:600 14px/1.3 Figtree,sans-serif}.plan.on em{background:var(--a);color:var(--on)}
+.plan .pre{margin:20px 8px 2px;font:700 42px/1 Unbounded,sans-serif;letter-spacing:-.03em}.plan .pre small{font:500 16px Figtree,sans-serif;letter-spacing:0;color:var(--mu)}
+.plan p{margin:8px 8px 16px;color:var(--mu)}.plan ul{margin:0 8px 22px;padding:0;list-style:none;display:grid;gap:9px}.plan li{display:flex;gap:10px}.plan li svg{width:19px;height:19px;margin-top:2px;color:var(--a);stroke-width:2.6}.plan .cta,.plan .btn{margin-top:auto;text-decoration:none}
+.dudas{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:20px 60px}
+.dudas summary{font-size:17.5px;padding-block:19px}.dudas details p{margin:0;padding:0 40px 22px 2px;color:var(--mu);max-width:64ch}
+.final{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:24px;margin-top:88px;padding:46px 44px;border-radius:30px;background:linear-gradient(110deg,var(--a),var(--b));color:var(--on)}
+.final h2{font-size:clamp(28px,3.6vw,48px)!important}.final a{display:inline-flex;align-items:center;min-height:58px;padding:14px 28px;border-radius:17px;background:var(--on);color:#fff;font-weight:700;font-size:18px;text-decoration:none}
+@media(max-width:1000px){.portada{grid-template-columns:1fr;gap:34px}.trio{order:-1;height:520px;--w:292px}.tira{grid-template-columns:repeat(3,minmax(0,1fr))}.pasos,.planes,.dudas{grid-template-columns:1fr}.pasos .dib{height:170px}.vias{max-width:none}}
+@media(max-width:620px){#inicio{padding-block:4px 20px;overflow-x:clip}.portada{gap:26px;min-height:0}.trio{height:min(58dvh,460px);--w:calc(min(58dvh,460px)*9/16)}.portada .lema{font-size:17px;margin:14px 0 22px}.tramo{padding-top:62px}.tramo>.cab{grid-template-columns:1fr}.cab a{grid-area:auto;justify-self:start}.tira{display:flex;overflow-x:auto;gap:12px;margin-inline:-20px;padding-inline:20px;scrollbar-width:none;scroll-snap-type:x proximity;scroll-padding:20px}.mini{flex:0 0 146px;scroll-snap-align:start}.final{padding:34px 24px;margin-top:62px}.final a{width:100%;justify-content:center}}
+</style>
+<section class="wrap" id="inicio" aria-label="Inicio">
+  <div class="portada">
+    <div>
+      <h1>Vídeos que se ven hasta el último rebote</h1>
+      <p class="lema">Elige una animación, hazla tuya y descárgala en vertical y con sonido, lista para TikTok, Instagram y YouTube.</p>
+      <h2 class="q">¿Por dónde empiezas?</h2>
+      <div class="vias" id="vias">
+        <a class="via on" href="#asmr" data-c="asmr"><span class="ic"><svg class="i"><use href="#cubo"/></svg></span><b>Arena ASMR</b><small>Cortes, miles de cubitos y ni una nota de música</small><svg class="i fl"><use href="#fle"/></svg></a>
+        <a class="via" href="#bolas" data-c="bolas"><span class="ic"><svg class="i"><use href="#bolasi"/></svg></span><b>Bolas</b><small>Rebotan, se multiplican y revientan al ritmo</small><svg class="i fl"><use href="#fle"/></svg></a>
+        <a class="via" href="#lucha" data-c="lucha"><span class="ic"><svg class="i"><use href="#lucha-i"/></svg></span><b>Lucha</b><small>Dos bolas con poderes y una sola ganadora</small><svg class="i fl"><use href="#fle"/></svg></a>
+      </div>
+      <p class="pie">Funciona en el navegador. Sin instalar nada y sin marca de agua.</p>
+    </div>
+    <div class="trio" id="trio">
+      <button class="clip" data-c="asmr" data-s="0" aria-label="Arena ASMR"><video src="inicio/cascada.mp4" poster="inicio/cascada.webp" muted loop playsinline preload="metadata"></video></button>
+      <button class="clip" data-c="bolas" data-s="1" aria-label="Bolas"><video src="inicio/duroconos.mp4" poster="inicio/duroconos.webp" muted loop playsinline preload="none"></video></button>
+      <button class="clip" data-c="lucha" data-s="2" aria-label="Lucha"><video src="inicio/lucha.mp4" poster="inicio/lucha.webp" muted loop playsinline preload="none"></video></button>
+      <button class="oir" id="oir" aria-pressed="false"><svg class="i"><use href="#mudo"/></svg><span>Escuchar</span></button>
+    </div>
+  </div>
+
+  <div class="tramo">
+    <div class="cab"><h2>Arena que se corta, cae y se amontona</h2><p>Sólo se oye la arena, y cada corte suena justo cuando lo ves.</p><a class="btn" href="#asmr">Ver todo el ASMR</a></div>
+    <div class="tira" id="tAsmr"></div>
+  </div>
+  <div class="tramo">
+    <div class="cab"><h2>Bolas que rebotan hasta reventar</h2><p>Prensas, mazas, anillos y muros. Bola que se aplasta, bola que se multiplica.</p><a class="btn" href="#bolas">Ver todas las bolas</a></div>
+    <div class="tira" id="tBolas"></div>
+  </div>
+
+  <div class="tramo">
+    <h2>Un vídeo en tres pasos</h2>
+    <ol class="pasos">
+      <li><div class="dib d1" id="d1" aria-hidden="true"></div><h3>1. Elige</h3><p>Si no te convence, pulsa otra vez: nunca salen dos iguales.</p></li>
+      <li><div class="dib d2" aria-hidden="true"><div class="cs"><i style="--c:linear-gradient(120deg,#ff5fa2,#ffb84d)"></i><i style="--c:linear-gradient(120deg,#35d6c8,#f4e285)"></i><i style="--c:linear-gradient(120deg,#6a7bff,#c86bff)"></i><i style="--c:linear-gradient(120deg,#e8dcc8,#b98b62)"></i></div><div class="ba" style="--v:68%"></div><div class="ba" style="--v:34%"></div></div><h3>2. Hazla tuya</h3><p>Colores, textura, velocidad, duración, música y la frase de arriba.</p></li>
+      <li><div class="dib d3" aria-hidden="true"><div class="cal" id="cal"></div><ul><li>TikTok</li><li>Instagram</li><li>YouTube</li></ul></div><h3>3. Publícala</h3><p>Con la descripción y los hashtags escritos. Desde el ordenador, también puedes programarla con semanas de antelación.</p></li>
+    </ol>
+  </div>
+
+  <div class="tramo" id="planes">
+    <div class="cab"><h2>Planes</h2><p>Todavía no están a la venta. De momento se puede usar todo, sin cuenta y sin pagar.</p></div>
+    <div class="planes">
+      <div class="plan on"><header><h3>Abierto</h3><em>Ahora</em></header><div class="pre">0 €</div><p>Mientras terminamos la página.</p><ul><li><svg class="i"><use href="#ok"/></svg>Todas las animaciones</li><li><svg class="i"><use href="#ok"/></svg>Vídeos de 1080 × 1920 a 60 fps</li><li><svg class="i"><use href="#ok"/></svg>Sin marca de agua</li></ul><a class="cta" href="#asmr">Empezar</a></div>
+      <div class="plan"><header><h3>Creador</h3><em>Próximamente</em></header><div class="pre">15 € <small>al mes</small></div><p>30 vídeos al mes: cada uno sale a 50 céntimos.</p><ul><li><svg class="i"><use href="#ok"/></svg>Todo lo del plan Abierto</li><li><svg class="i"><use href="#ok"/></svg>Entrar con tu cuenta de Google</li><li><svg class="i"><use href="#ok"/></svg>Tus ajustes, en todos tus aparatos</li></ul></div>
+      <div class="plan"><header><h3>Sin límite</h3><em>Próximamente</em></header><div class="pre">30 € <small>al mes</small></div><p>Todos los vídeos que quieras.</p><ul><li><svg class="i"><use href="#ok"/></svg>Todo lo del plan Creador</li><li><svg class="i"><use href="#ok"/></svg>Sin contar vídeos</li></ul></div>
+    </div>
+  </div>
+
+  <div class="tramo dudas">
+    <h2>Preguntas</h2>
+    <div>
+      <details><summary>¿Tengo que instalar algo?</summary><p>No, todo pasa en el navegador. Sólo si quieres que los vídeos se suban o se programen solos desde el ordenador hace falta una extensión de Chrome.</p></details>
+      <details><summary>¿Se puede usar desde el móvil?</summary><p>Sí. El vídeo se crea en el propio móvil y desde ahí lo compartes o lo guardas. Los móviles antiguos tardan más.</p></details>
+      <details><summary>¿De dónde sale el sonido?</summary><p>De lo que pasa en la animación: cada corte y cada golpe suenan cuando los ves. En las bolas también puedes poner canciones de gym, piano clásico o tu propio audio.</p></details>
+      <details><summary>¿Dónde se guarda lo que hago?</summary><p>En este navegador. Si cambias de ordenador o borras sus datos, los ajustes, las favoritas y los modos que hayas eliminado vuelven al principio.</p></details>
+    </div>
+  </div>
+
+  <div class="final"><h2>Va, un rebote más</h2><a href="#asmr">Crear un vídeo</a></div>
+</section>
+
 <style>
 .lab{display:grid;grid-template-columns:minmax(0,1fr) 372px;gap:20px;padding-block:14px 56px;align-items:stretch;--h:clamp(560px,calc(100dvh - 104px),900px)}
 .stage{position:relative;height:var(--h);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:18px;padding:18px;border-radius:26px;background:var(--s1)}
@@ -122,7 +239,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
 .now .th{grid-row:span 2;width:76px;border-radius:15px}
 .now b{font-size:17px}.now span{color:var(--mu);font-size:14px;line-height:1.35}
 .btn{display:flex;align-items:center;justify-content:center;gap:9px;min-height:46px;padding:10px 16px;border-radius:14px;background:var(--s2);font-weight:600;text-align:center}
-.btn:hover{background:var(--s3)}
+.btn:hover{background:var(--s3)}a.btn{color:var(--tx);text-decoration:none}
 select.btn{width:100%;border:0;-webkit-appearance:none;appearance:none;justify-content:start;text-align:left;padding-right:40px;background:var(--s2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='10' fill='none' stroke='%23aeadba' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3 2 5 5 5-5'/%3E%3C/svg%3E") no-repeat right 14px center}
 select.btn option{background:var(--s2)}
 .th{aspect-ratio:1;background:var(--s2) url(modos.webp) 0 0/811.2% 507% no-repeat;border-radius:20px}
@@ -130,7 +247,7 @@ select.btn option{background:var(--s2)}
 @media(max-width:1180px){.lab{grid-template-columns:minmax(0,1fr) 340px}.tools button,.ff,.clock{width:78px}.tools button{font-size:13px}.stage{gap:12px;padding:14px}.screen{height:calc(var(--h) - 28px)}}
 @media(max-width:1000px){.lab{gap:14px;--h:clamp(600px,calc(100dvh - 96px),860px)}.stage{grid-template-columns:1fr;grid-template-rows:auto auto auto;justify-items:center;align-content:start;padding:12px}.screen{order:-1;height:auto;width:min(100%,calc((var(--h) - 190px)*9/16))}.tools{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:7px}.tools.l,.tools.r{justify-self:center}.tools button{width:auto;min-width:64px;padding:9px 10px 8px}.tools svg.i{width:20px;height:20px}.ff{grid-template-columns:repeat(4,1fr);width:auto}.tools .ff button{min-width:34px}.clock{width:64px;align-self:center}}
 </style>
-<section class="lab wrap" id="simulador" aria-label="Simulador">
+<section class="lab wrap" id="simulador" aria-label="Simulador" hidden>
   <div class="stage" id="stage">
     <button class="mnom" id="mNom" aria-label="Cambiar de modo"><span></span></button>
     <div class="tools l">
@@ -144,6 +261,7 @@ select.btn option{background:var(--s2)}
     <div class="tools r">
       <button id="bFull" aria-label="Pantalla completa"><svg class="i"><use href="#full"/></svg>Pantalla completa</button>
       <button id="bFav" aria-label="Favorita" aria-pressed="false"><svg class="i"><use href="#star"/></svg>Favorita</button>
+      <button id="bAju" aria-label="Ajustes"><svg class="i"><use href="#aju"/></svg>Ajustes</button>
       <div class="ff" role="group" aria-label="Velocidad de la vista previa"><button data-ff="1" aria-pressed="true">1×</button><button data-ff="2" aria-pressed="false">2×</button><button data-ff="4" aria-pressed="false">4×</button><button data-ff="8" aria-pressed="false">8×</button></div>
       <div class="clock" id="clock">0,0 s</div>
     </div>
@@ -172,9 +290,17 @@ select.btn option{background:var(--s2)}
 .card[aria-pressed=true]{outline:3px solid var(--a);outline-offset:-3px}
 .card.azar .th{background:conic-gradient(from 210deg,#ff5470,#ffa23a,#ffe14d,#4be38a,#37b9ff,#a274ff,#ff5470);display:grid;place-items:center;color:#0b0b0e}
 .card.azar svg{width:72px;height:72px;stroke-width:1.7}
+.sec .top .chips{flex-basis:100%}
+.acts{display:flex;gap:10px;align-items:center}
+#bEdita[aria-pressed=true]{background:var(--tx);color:#0b0b0e}
+.borra{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;margin:-6px 0 18px}.borra p{margin:0;color:var(--mu)}
+.card .quita{position:absolute;right:10px;top:10px;z-index:2;display:none;place-items:center;width:44px;height:44px;border-radius:50%;background:#ff3b4e;color:#fff;box-shadow:0 6px 20px #0009}.card .quita svg{width:22px;height:22px;stroke-width:3}
+.edita .card .quita{display:grid}.edita .card:hover{transform:none}.edita .card:hover .th{filter:brightness(.55)}.edita .card[aria-pressed=true]{outline:0}
+.card.fuera{transform:scale(.6)!important;opacity:0;transition:transform .18s,opacity .18s}
 </style>
-<section class="sec wrap" id="modos" aria-label="Modos">
-  <div class="top"><h2>Modos</h2><button class="x" data-close aria-label="Cerrar"><svg class="i"><use href="#x"/></svg></button><div class="chips" id="chips" role="group" aria-label="Filtrar modos"></div></div>
+<section class="sec wrap" id="modos" aria-label="Modos" hidden>
+  <div class="top"><h2 id="mTit">Modos</h2><div class="acts"><button class="btn vuelve" hidden></button><button class="btn" id="bEdita" aria-pressed="false"><svg class="i"><use href="#lapiz"/></svg><span>Editar</span></button><button class="x" data-close aria-label="Cerrar"><svg class="i"><use href="#x"/></svg></button></div><div class="chips" id="chips" role="group" aria-label="Filtrar modos"></div></div>
+  <div class="borra" id="borra" hidden><p>Pulsa un modo para eliminarlo. Deja de salir también en las sorpresas.</p><button class="btn" id="bRecu" hidden></button></div>
   <div class="grid" id="grid"></div>
 </section>
 
@@ -202,7 +328,7 @@ select.btn option{background:var(--s2)}
 .movil .hueco{background:linear-gradient(120deg,color-mix(in oklab,var(--c) 30%,var(--s2)),var(--s2) 78%)}
 </style>
 <section class="sec wrap" id="lucha" aria-label="Lucha" hidden>
-  <div class="top"><h2>Lucha</h2><button class="x" data-close aria-label="Cerrar"><svg class="i"><use href="#x"/></svg></button></div>
+  <div class="top"><h2>Lucha</h2><button class="btn vuelve" hidden></button><button class="x" data-close aria-label="Cerrar"><svg class="i"><use href="#x"/></svg></button></div>
   <p class="guia">Toca dos bolas de la lista para enfrentarlas.</p>
   <div class="duelo" id="duelo"></div>
   <div class="acc"><button class="cta" id="bPelea"><svg class="i"><use href="#lucha-i"/></svg><span>¡A pelear!</span></button><button class="btn" id="bAzar"><svg class="i"><use href="#dado"/></svg>Las dos al azar</button></div>
@@ -218,16 +344,16 @@ select.btn option{background:var(--s2)}
 #favs{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
 .vacio{padding:34px 24px;border-radius:22px;background:var(--s1);color:var(--mu);max-width:62ch}
 footer{padding:26px 0 46px;color:var(--mu);font-size:15px}
-footer .wrap{display:flex;flex-wrap:wrap;gap:8px 26px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:8px 26px}footer b{color:var(--tx)}body:not(.taller) footer .tec,#bAju{display:none}
 kbd{display:inline-block;min-width:26px;padding:2px 8px;border-radius:8px;background:var(--s2);color:var(--tx);font:600 13px/1.5 Figtree,sans-serif;text-align:center}
 </style>
-<section class="sec wrap" id="favoritas" aria-label="Favoritas">
+<section class="sec wrap" id="favoritas" aria-label="Favoritas" hidden>
   <div class="top"><h2>Favoritas</h2><button class="x" data-close aria-label="Cerrar"><svg class="i"><use href="#x"/></svg></button></div>
   <div class="vacio" id="favNone">Cuando una animación te guste, pulsa la estrella que tiene al lado. Aquí la tendrás para repetirla idéntica o sacarla en vídeo.</div>
   <div class="grid" id="favs"></div>
 </section>
 </main>
-<footer><div class="wrap"><span><kbd>N</kbd> otra</span><span><kbd>R</kbd> repetir</span><span><kbd>Espacio</kbd> pausa</span><span><kbd>F</kbd> pantalla completa</span><span><kbd>G</kbd> crear vídeo</span><span>Los vídeos no llevan marca de agua.</span></div></footer>
+<footer><div class="wrap"><b>One More Bounce</b><span class="tec"><kbd>N</kbd> otra</span><span class="tec"><kbd>R</kbd> repetir</span><span class="tec"><kbd>Espacio</kbd> pausa</span><span class="tec"><kbd>F</kbd> pantalla completa</span><span class="tec"><kbd>G</kbd> crear vídeo</span><span>Los vídeos no llevan marca de agua.</span></div></footer>
 
 <style>
 /* pantalla completa (móvil siempre; escritorio al pedirla): la animación ocupa todo y nada se corta */
@@ -254,6 +380,8 @@ kbd{display:inline-block;min-width:26px;padding:2px 8px;border-radius:8px;backgr
 .mnom,.mtabs,.mask em,.guia{display:none}
 .movil{--tab:calc(60px + env(safe-area-inset-bottom));height:100dvh;overflow:hidden}
 .movil claude-header,.movil footer{display:none}
+.movil[data-v=inicio]{height:auto;overflow:visible;padding-bottom:var(--tab)}.movil[data-v=inicio] claude-header{display:grid;grid-template-columns:1fr auto}.movil[data-v=inicio] claude-header nav{display:none}.movil[data-v=inicio] footer{display:block;padding-bottom:26px}.movil .logo{font-size:17px}
+.movil #bAju{display:grid}.movil .acts{margin-left:auto}.movil .acts .btn{min-height:44px;padding-inline:14px}
 .movil .lab{display:contents}
 .movil:not(.llena) .stage{position:fixed;inset:0 0 var(--tab);z-index:10;height:auto;display:grid;grid-template:"nom r" auto "scr scr" minmax(0,1fr) "l l" auto/minmax(0,1fr) auto;gap:8px;align-content:stretch;justify-items:stretch;padding:calc(8px + env(safe-area-inset-top)) 12px 10px;border-radius:0;background:var(--bg)}
 .movil:not(.llena) .screen{grid-area:scr;order:0;width:100%;height:100%;aspect-ratio:auto;border-radius:22px;box-shadow:none}
@@ -275,7 +403,7 @@ kbd{display:inline-block;min-width:26px;padding:2px 8px;border-radius:8px;backgr
 .movil.intro .mask em{display:block;padding:8px 15px;border-radius:99px;background:rgb(12 12 16/.86);color:#fff;font-style:normal;font-weight:600;font-size:15px}
 .movil:not(.llena) .mtabs{position:fixed;left:0;right:0;bottom:0;z-index:45;display:flex;height:var(--tab);padding:0 6px env(safe-area-inset-bottom);background:var(--s1);box-shadow:0 -1px 0 var(--s3)}
 .mtabs button{flex:1 1 0;display:grid;place-content:center;justify-items:center;gap:3px;font-size:13px;font-weight:600;color:var(--mu)}
-.mtabs button[aria-expanded=true]{color:var(--a)}
+.mtabs button[aria-current]{color:var(--a)}
 .movil.llena #hModes,.movil.llena #hSet,.movil.llena #hSave{display:none}
 .movil .hbar{max-width:250px}
 /* hojas: se apoyan sobre las pestañas; la de ajustes deja ver la animación mientras se cambia */
@@ -284,7 +412,7 @@ kbd{display:inline-block;min-width:26px;padding:2px 8px;border-radius:8px;backgr
 .movil .abierta{transform:none;visibility:visible;transition:transform .28s cubic-bezier(.2,.8,.2,1)}
 .movil.ajustando:not(.llena) .stage{bottom:calc(54dvh + var(--tab));grid-template:"scr" minmax(0,1fr)/minmax(0,1fr)}
 .movil.ajustando .stage .tools,.movil.ajustando .stage .mnom{display:none}
-.movil .x{display:grid}
+.movil .x{display:grid}.movil .vuelve{display:none}
 .movil .panel>.cta,.movil .panel>.hint{display:none}
 .movil .phead,.movil .sec>.top{position:sticky;top:-18px;z-index:3;margin:-18px -16px 4px;padding:14px 16px 12px;background:var(--s1)}
 .movil .screen{touch-action:manipulation}
@@ -310,10 +438,11 @@ kbd{display:inline-block;min-width:26px;padding:2px 8px;border-radius:8px;backgr
 .toast button{flex:none;padding:9px 14px;border-radius:11px;background:#111116;color:#fff;font-weight:600;white-space:nowrap}
 </style>
 <nav class="mtabs" id="mtabs" aria-label="Secciones">
-  <button data-h="#modos" aria-expanded="false"><svg class="i"><use href="#modosi"/></svg>Modos</button>
-  <button data-h="#lucha" aria-expanded="false"><svg class="i"><use href="#lucha-i"/></svg>Lucha</button>
-  <button data-h="#favoritas" aria-expanded="false"><svg class="i"><use href="#star"/></svg>Favoritas</button>
-  <button data-h="#panel" aria-expanded="false"><svg class="i"><use href="#aju"/></svg>Ajustes</button>
+  <button data-v="inicio"><svg class="i"><use href="#casa"/></svg>Inicio</button>
+  <button data-v="asmr"><svg class="i"><use href="#cubo"/></svg>ASMR</button>
+  <button data-v="bolas"><svg class="i"><use href="#bolasi"/></svg>Bolas</button>
+  <button data-v="lucha"><svg class="i"><use href="#lucha-i"/></svg>Lucha</button>
+  <button data-v="favoritas"><svg class="i"><use href="#star"/></svg>Favoritas</button>
 </nav>
 <div class="hud" id="hud">
   <div class="htop"><span id="hName"></span><button class="cerrar" id="hClose" aria-label="Salir de pantalla completa"><svg class="i"><use href="#x"/></svg></button></div>
@@ -380,6 +509,15 @@ kbd{display:inline-block;min-width:26px;padding:2px 8px;border-radius:8px;backgr
 <symbol id="efe" viewBox="0 0 24 24"><path d="M12 3.500l1.900 5.600 5.600 1.900-5.600 1.900L12 18.500l-1.900-5.600L4.500 11l5.600-1.900zM19 16.500v4M17 18.500h4"/></symbol>
 <symbol id="son" viewBox="0 0 24 24"><path d="M9 18V6l10-2v12"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="16.500" cy="16" r="2.500"/></symbol>
 <symbol id="tra" viewBox="0 0 24 24"><path d="M4.500 7h15M9.500 7V4.500h5V7M6.500 7l1 12.500h9l1-12.500M10.300 11v5M13.700 11v5"/></symbol>
+<symbol id="casa" viewBox="0 0 24 24"><path d="M4 11.200 12 4l8 7.200V19a1.500 1.500 0 0 1-1.500 1.500H15v-5.500H9v5.500H5.500A1.500 1.500 0 0 1 4 19z"/></symbol>
+<symbol id="cubo" viewBox="0 0 24 24"><path d="M12 3.500l7.500 4.200v8.600L12 20.500l-7.500-4.200V7.700zM12 12l7.500-4.300M12 12v8.500M12 12 4.500 7.700"/></symbol>
+<symbol id="bolasi" viewBox="0 0 24 24"><circle cx="8.500" cy="14.500" r="5"/><circle cx="17" cy="7" r="3.500"/><circle cx="18.500" cy="17" r="2"/></symbol>
+<symbol id="mundo" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M3.500 12h17M12 3.500c2.600 2.400 3.700 5.200 3.700 8.500s-1.100 6.100-3.700 8.500c-2.600-2.400-3.700-5.200-3.700-8.500S9.400 5.900 12 3.500z"/></symbol>
+<symbol id="lapiz" viewBox="0 0 24 24"><path d="M4.500 19.500l1-4.200L16 4.800a1.600 1.600 0 0 1 2.300 0l.9.900a1.600 1.600 0 0 1 0 2.300L8.700 18.500zM14 7l3 3"/></symbol>
+<symbol id="fle" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+<symbol id="ok" viewBox="0 0 24 24"><path d="m5 12.500 4.500 4.500L19 7"/></symbol>
+<symbol id="mudo" viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM16 9.500l5 5M21 9.500l-5 5"/></symbol>
+<symbol id="alto" viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11"/></symbol>
 </defs></svg>
 
 <script src="js/core.js?v=2"></script>
@@ -397,9 +535,9 @@ kbd{display:inline-block;min-width:26px;padding:2px 8px;border-radius:8px;backgr
 <script src="js/scenes7.js?v=5"></script>
 <script src="js/scenes8.js?v=4"></script>
 <script src="js/scenes9.js?v=12"></script><script src="js/scenes10.js?v=12"></script><script src="js/scenes11.js?v=11"></script><script src="js/scenes12.js?v=3"></script><script src="js/scenes13.js?v=11"></script><script src="js/scenes14.js?v=5"></script><script src="js/scenes15.js?v=6"></script><script src="js/scenes16.js?v=3"></script><script src="js/scenes17.js?v=5"></script><script src="js/scenes18.js?v=2"></script>
-<script src="js/catalog.js?v=16"></script><script src="js/fight.js?v=9"></script>
+<script src="js/catalog.js?v=17"></script><script src="js/fight.js?v=9"></script>
 <script src="js/mp4-muxer.js"></script>
 <script src="js/export.js?v=12"></script>
-<script src="js/app.js?v=38"></script>
+<script src="js/app.js?v=39"></script>
 </body>
 </html>

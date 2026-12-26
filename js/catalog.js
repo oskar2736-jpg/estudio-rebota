@@ -123,3 +123,5 @@ const MODES = [
   { id: 'caracol', relax: 1, g: 9, p: 64, T: 29, n: 'Tobogán de caracol', d: 'Los cubitos recién cortados bajan dando vueltas y llenan una torre de cristal.', o: [{ k: 'tx', n: 'Textura', c: [['Arena', 'arena'], ['Nieve', 'nieve'], ['Tiza', 'tiza']] }, { k: 'v', n: 'Rapidez', r: [.6, 1.6, .1, '×'] }] },
 ];
 const MODE = Object.fromEntries(MODES.map(m => [m.id, m]));
+/* los de cubitos que caen y se amontonan, para el apartado de ASMR */
+for (const id of 'lluvia milcortes rodillo fabrica cascada tarros torre doble guillotinas palitos caracol'.split(' ')) MODE[id].cae = 1;
