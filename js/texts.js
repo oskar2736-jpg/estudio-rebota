@@ -8,7 +8,13 @@ const TEXTS = {
   galletas: ['Sand cookies 🍪🤤', 'Which shape is your favorite? 👇', 'Do not eat them 😅', 'Listen to every cut 🎧'],
   lluvia: ['Will it fill the box? 👀', 'It is raining cubes 🤤', 'Wait until the box is full 😌', 'Listen to those cubes 🎧'],
   milcortes: ['15 blocks → 3,840 cubes 🤯', 'Wait for the steel ball 👀', 'So. Many. Cuts. 🤤', 'Listen to every chop 🎧'],
-  rodillo: ['684 cuts in 20 seconds 🤯', 'The last tray is the best one 👀', 'Watch them all fall 🤤', 'Sound on for this one 🎧'],
+  rodillo: ['1,544 cuts. No talking 🤯', 'The last tray is the best one 👀', 'Watch them all fall 🤤', 'Sound on for this one 🎧'],
+  fabrica: ['A sand factory that never stops 🏭', 'Will they all fit? 👀', '3,087 tiny cubes 🤯', 'Listen to every slice 🎧'],
+  cascada: ['Follow one cube to the bottom 👀', '3,680 cubes, one box 🤯', 'Wait until the box is full 😌', 'Sound on for this one 🎧'],
+  tarros: ['Which jar is your favorite? 👇', 'Wait for the last jar 👀', 'Six colors, six jars 🤤', 'Listen to them pour 🎧'],
+  torre: ['Will it reach the top? 👀', '4,560 cubes in one tower 🤯', 'Wait for the last layer 😌', 'Listen to every chop 🎧'],
+  fabricaN: ['A snow factory that never stops ❄️', 'Will they all fit? 👀', '3,087 tiny cubes 🤯', 'Listen to every slice 🎧'],
+  fabricaT: ['A chalk factory that never stops 🏭', 'Will they all fit? 👀', '3,087 tiny cubes 🤯', 'Listen to every slice 🎧'],
   /* con N, de nieve; con T, de tiza: las que no pueden decir «arena» */
   corteN: ['The sound of this snow 🤤', 'Wait until it falls apart 😌', 'How many cuts can it take? 🔪', 'Fresh snow ASMR ❄️'],
   corteT: ['The sound of this chalk 🤤', 'Wait until it falls apart 😌', 'How many cuts can it take? 🔪', 'Crushed chalk ASMR 🎧'],
@@ -126,7 +132,7 @@ function descripcion(r, k = 0, fr = 0) {
    de 1080 × 1920: queda bajo las pestañas de TikTok y por encima de la animación */
 /* sitio para la frase: [tamaño, cuánto baja, alto del desvanecido]. Casi todos van a tamaño completo y sólo bajan lo justo;
    lo que aun así suba se desvanece antes de llegar a las letras (Gfx.end) */
-const MARCO = {}; for (const [m, ids] of [[[1, 75], 'duroconos duroiris durotriple gympress gymside gymclap gymbite gymfour gymswap gymcross gymwoof gymeq gymbar mace maces crane flail slam saw glove flip blades yoyo eater snake press pressbig pressfast pressrush presspinch presshammer pressdisc presspiston pressroll pressduo presskeys presssplit freeze lines threads rhythm tunnel vault fuse core poly race survive duel bricks bubble classic escape escapex fold grow paint mandala spiro shatter target match mitosis multiply ripple portal'], [[1, 60], 'merge jelly liquid cascade'], [[1, 95], 'magnet'], [[.95, 110], 'sand'], [[1, 120], 'sort'], [[.95, 138], 'plinko'], [[.94, 175], 'territory fission'], [[.88, 160], 'flock'], [[1, 50, 330], 'nova'], [[.92, 130], 'quitanieves apisona'], [[.95, 105], 'milcortes rodillo'], [[.96, 60], 'zen peine galletas'], [[.90, 150], 'arte']]) for (const i of ids.split(' ')) MARCO[i] = m;
+const MARCO = {}; for (const [m, ids] of [[[1, 75], 'duroconos duroiris durotriple gympress gymside gymclap gymbite gymfour gymswap gymcross gymwoof gymeq gymbar mace maces crane flail slam saw glove flip blades yoyo eater snake press pressbig pressfast pressrush presspinch presshammer pressdisc presspiston pressroll pressduo presskeys presssplit freeze lines threads rhythm tunnel vault fuse core poly race survive duel bricks bubble classic escape escapex fold grow paint mandala spiro shatter target match mitosis multiply ripple portal'], [[1, 60], 'merge jelly liquid cascade'], [[1, 95], 'magnet'], [[.95, 110], 'sand'], [[1, 120], 'sort'], [[.95, 138], 'plinko'], [[.94, 175], 'territory fission'], [[.88, 160], 'flock'], [[1, 50, 330], 'nova'], [[.92, 130], 'quitanieves apisona'], [[.95, 105], 'milcortes rodillo fabrica cascada tarros torre'], [[.96, 60], 'zen peine galletas'], [[.90, 150], 'arte']]) for (const i of ids.split(' ')) MARCO[i] = m;
 const TXT = { w: 1080, h: 220, top: 210, k: 4 / 3, font: '700 70px Figtree,"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif' };
 const cargaLetras = (n = 0) => Promise.all([document.fonts.load('700 74px Figtree', 'Can it escape?'), document.fonts.load('700 88px Unbounded', 'FIGHT 0123')]).then(l => { if (l.every(f => f.length)) window.letrasOk = true; else if (n < 40) return new Promise(r => setTimeout(r, 150)).then(() => cargaLetras(n + 1)); }).catch(() => { });
 const letra = Promise.race([cargaLetras(), new Promise(r => setTimeout(r, 4000))]);

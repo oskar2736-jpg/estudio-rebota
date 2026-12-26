@@ -91,11 +91,11 @@ const ASMR = (() => {
 const REP = { cruje: 'rebana', rueda: 'roce', rasca: 'roce', vierte: 'reguero' }; for (const n of ['arena', 'roce', 'rebana', 'pof', 'reguero', 'derrumbe', 'cruje']) for (const x of 'NT') REP[n + x] = REP[n] || n; for (const n in REP) ASMR[n] = ASMR[REP[n]];
 Object.assign(FXS, ASMR);
 /* igualan el volumen entre materiales: la arena es continua y suena más llena que un golpe suelto */
-const FXV = { arena: 1.5, roce: 1.45, reguero: 1.4, rebana: 1.35, pof: 1.35, derrumbe: 1.2, tabla: 1.2, cruje: 1.35, rueda: 1.45, rasca: 1.4, vierte: 1.4 }; for (const n in REP) FXV[n] ||= FXV[n.slice(0, -1)];
+const FXV = { arena: 1.3, roce: 1.3, reguero: 1.3, rebana: .92, pof: .72, derrumbe: 1.15, tabla: .5, cruje: 1.1, rueda: 1.35, rasca: 1.2, vierte: 1.2 }; for (const n in REP) FXV[n] ||= FXV[n.slice(0, -1)];
 const FXN = { punch: 3, clang: 3, zap: 2, blast: 2, shatter: 3, pop: 4, bloop: 3, tick: 3 };
 /* Relax suena con grabaciones de verdad (dominio público, ver snd/LEEME.md) en un solo archivo: [segundo en que empieza, duración], contado desde
    el chasquido que lleva delante. Lo calculado en ASMR sólo hace de repuesto si el archivo no llega. */
-const RELAX = { arena: [[0.2,1.3],[1.62,1.3],[3.04,1.3],[4.46,1.3],[5.88,1.3]], tabla: [[7.3,0.36],[7.78,0.36],[8.26,0.36],[8.74,0.36],[9.22,0.36]], derrumbe: [[9.7,2.6],[12.42,2.6]], roce: [[15.14,2.4],[17.66,2.4],[20.18,2.4],[22.7,2.4],[25.22,2.4]], rebana: [[27.74,0.62],[28.48,0.62],[29.22,0.62],[29.96,0.62],[30.7,0.62],[31.44,0.62],[32.18,0.62],[32.92,0.62],[33.66,0.62],[34.4,0.62],[35.14,0.62],[35.88,0.62]], pof: [[36.62,0.3],[37.04,0.3],[37.46,0.3],[37.88,0.3],[38.3,0.3],[38.72,0.3],[39.14,0.3],[39.56,0.3],[39.98,0.3],[40.4,0.3],[40.82,0.3],[41.24,0.3],[41.66,0.3],[42.08,0.3]], reguero: [[42.5,2.4],[45.02,2.4],[47.54,2.4],[50.06,2.4]], cruje: [[52.58,0.52],[53.22,0.52],[53.86,0.52],[54.5,0.52],[55.14,0.52],[55.78,0.52]], rueda: [[56.42,2.4],[58.94,2.4],[61.46,2.4]], rasca: [[63.98,2.4],[66.5,2.4],[69.02,2.4]], vierte: [[71.54,2.4],[74.06,2.4],[76.58,2.4],[79.1,2.4]], arenaN: [[81.62,1.3],[83.04,1.3],[84.46,1.3]], roceN: [[85.88,2.4],[88.4,2.4],[90.92,2.4],[93.44,2.4]], rebanaN: [[95.96,0.6],[96.68,0.6],[97.4,0.6],[98.12,0.6],[98.84,0.6],[99.56,0.6],[100.28,0.6],[101,0.6],[101.72,0.6]], pofN: [[102.44,0.3],[102.86,0.3],[103.28,0.3],[103.7,0.3],[104.12,0.3],[104.54,0.3],[104.96,0.3],[105.38,0.3],[105.8,0.3],[106.22,0.3]], regueroN: [[106.64,2.4],[109.16,2.4],[111.68,2.4]], derrumbeN: [[114.2,2.6],[116.92,2.6]], crujeN: [[119.64,0.56],[120.32,0.56],[121,0.56],[121.68,0.56],[122.36,0.56],[123.04,0.56],[123.72,0.56],[124.4,0.56],[125.08,0.56],[125.76,0.56]], arenaT: [[126.44,1.3],[127.86,1.3],[129.28,1.3]], roceT: [[130.7,2.4],[133.22,2.4],[135.74,2.4]], rebanaT: [[138.26,0.52],[138.9,0.52],[139.54,0.52],[140.18,0.52],[140.82,0.52],[141.46,0.52],[142.1,0.52]], pofT: [[142.74,0.26],[143.12,0.26],[143.5,0.26],[143.88,0.26],[144.26,0.26],[144.64,0.26],[145.02,0.26],[145.4,0.26],[145.78,0.26]], regueroT: [[146.16,2.4],[148.68,2.4]], derrumbeT: [[151.2,2.4]], crujeT: [[153.72,0.5],[154.34,0.5],[154.96,0.5],[155.58,0.5],[156.2,0.5],[156.82,0.5],[157.44,0.5],[158.06,0.5],[158.68,0.5],[159.3,0.5]] }; for (const n in RELAX) FXN[n] = RELAX[n].length;
+const RELAX = { arena: [[0.2,1.5],[1.82,1.5],[3.44,1.5],[5.06,1.5]], tabla: [[6.68,0.36],[7.16,0.36]], derrumbe: [[7.64,2.9],[10.66,2.9]], roce: [[13.68,3.4],[17.2,3.4],[20.72,3.4],[24.24,3.4]], rebana: [[27.76,0.72],[28.6,0.72],[29.44,0.72],[30.28,0.72],[31.12,0.72],[31.96,0.72],[32.8,0.72],[33.64,0.72],[34.48,0.72],[35.32,0.72],[36.16,0.72],[37,0.72]], pof: [[37.84,0.42],[38.38,0.42],[38.92,0.42],[39.46,0.42],[40,0.42],[40.54,0.42],[41.08,0.42],[41.62,0.42],[42.16,0.42],[42.7,0.42]], reguero: [[43.24,3.4],[46.76,3.4],[50.28,3.4],[53.8,3.4]], cruje: [[57.32,0.7],[58.14,0.7],[58.96,0.7],[59.78,0.7],[60.6,0.7],[61.42,0.7]], rueda: [[62.24,3.4],[65.76,3.4]], rasca: [[69.28,3.4],[72.8,3.4]], vierte: [[76.32,3.4],[79.84,3.4]], arenaN: [[83.36,1.5],[84.98,1.5],[86.6,1.5]], roceN: [[88.22,3.4],[91.74,3.4],[95.26,3.4]], rebanaN: [[98.78,0.72],[99.62,0.72],[100.46,0.72],[101.3,0.72],[102.14,0.72],[102.98,0.72],[103.82,0.72],[104.66,0.72]], pofN: [[105.5,0.42],[106.04,0.42],[106.58,0.42],[107.12,0.42],[107.66,0.42],[108.2,0.42],[108.74,0.42],[109.28,0.42]], regueroN: [[109.82,3.4],[113.34,3.4]], derrumbeN: [[116.86,2.9],[119.88,2.9]], crujeN: [[122.9,0.72],[123.74,0.72],[124.58,0.72],[125.42,0.72],[126.26,0.72],[127.1,0.72],[127.94,0.72],[128.78,0.72]], arenaT: [[129.62,1.5],[131.24,1.5]], roceT: [[132.86,3.4],[136.38,3.4],[139.9,3.4]], rebanaT: [[143.42,0.66],[144.2,0.66],[144.98,0.66],[145.76,0.66],[146.54,0.66],[147.32,0.66],[148.1,0.66],[148.88,0.66]], pofT: [[149.66,0.4],[150.18,0.4],[150.7,0.4],[151.22,0.4],[151.74,0.4],[152.26,0.4],[152.78,0.4],[153.3,0.4]], regueroT: [[153.82,3.4],[157.34,3.4]], derrumbeT: [[160.86,2.9]], crujeT: [[163.88,0.68],[164.68,0.68],[165.48,0.68],[166.28,0.68],[167.08,0.68],[167.88,0.68],[168.68,0.68],[169.48,0.68]] }; for (const n in RELAX) FXN[n] = RELAX[n].length;
 
 /* ---------- partitura ---------- */
 const HARM = {
@@ -141,7 +141,7 @@ class Score {
   /* asmr (todo el apartado Relax): silencio y sólo el ruido del material; d corta el sonido a la medida del gesto */
   fx(n, v = .6, pan = 0, r = 1, d = 0) {
     if (this.asmr && !ASMR[n]) return;
-    if (ASMR[n]) { const u = this.ra || (this.ra = {}); if (this.t - (u[n] ?? -9) < (n.startsWith('pof') ? .045 : .06)) return; u[n] = this.t; return this.sink({ t: this.t, k: 'f', n, v, p: clamp(pan, -1, 1) * .6, r, d, i: mod(Math.floor(this.t * 977), FXN[n] || 1) }); }
+    if (ASMR[n]) { const u = this.ra || (this.ra = {}); if (this.t - (u[n] ?? -9) < (n.startsWith('pof') ? .10 : .085)) return; u[n] = this.t; return this.sink({ t: this.t, k: 'f', n, v, p: clamp(pan, -1, 1) * .6, r, d, i: mod(Math.floor(this.t * 977), FXN[n] || 1) }); }
     const f = { n, v, p: pan, r }; if (n === 'boom' || n === 'snap') return this.emite(f, .8);
     if (n === 'riser' || n === 'whoosh') { if (this.t - this.lgT > 1) { this.lgT = this.t; this.emite(f, .6); } return; }
     if (!this.qf || (n === 'shatter') > (this.qf.n === 'shatter') || (n === this.qf.n && v > this.qf.v)) this.qf = f;
@@ -149,9 +149,9 @@ class Score {
   /* colchón de fondo: crece con la tensión de la escena */
   /* sonido continuo: tramos que se pisan, con el volumen v pegado a la velocidad de lo que se mueve; el paso en que nadie lo pide, se calla */
   cama(n, v, cada, pan = 0, r = 1) {
-    if (!this.asmr) return; const c = this.cm || (this.cm = {}), q = c[n] || (c[n] = { l: 0, e: -9, p: 0 }), t = this.t, a = q.l === 0; q.s = t; v = Math.max(.001, v);
+    if (!this.asmr) return; if (cada > 1.5) cada = Score.tramo; const c = this.cm || (this.cm = {}), q = c[n] || (c[n] = { l: 0, e: -9, p: 0 }), t = this.t, a = q.l === 0; q.s = t; v = Math.max(.001, v);
     if (a || (t - q.e > .025 && Math.abs(v - q.l) > .02)) { q.l = v; q.e = t; this.sink({ t, k: 'f', n, q: v }); }
-    if (a || t >= q.p) { const d = !a ? 0 : cada > 1.5 ? .2 + mod(t * 613.7, 1) * 1.3 : .2; q.p = t + (cada > 1.5 ? (cada - d) / r : cada); this.sink({ t, k: 'f', n, c: 1, a: d, v: 1, p: clamp(pan, -1, 1) * .6, r, i: mod(Math.floor(t * 977), FXN[n] || 1) }); }
+    if (a || t >= q.p) { const d = !a ? 0 : cada > 1.5 ? .2 + mod(t * 613.7, 1) * (cada - .7) : .2; q.p = t + (cada > 1.5 ? (cada - d) / r : cada); this.sink({ t, k: 'f', n, c: 1, a: d, v: 1, p: clamp(pan, -1, 1) * .6, r, i: mod(Math.floor(t * 977), FXN[n] || 1) }); }
   }
   cierra() { for (const n in this.cm) { const q = this.cm[n]; if (q.l && q.s < this.t - 1e-6) { q.l = 0; this.sink({ t: this.t, k: 'f', n, q: 0 }); } } }
   pad(l) { if (this.asmr) return this.cierra(); this.suelta(); if (this.noPad || this.song) return; const i = Math.floor(this.t / this.bar); if (i !== this.ci || Math.abs(l - this.lvl) > .06 || this.t - this.padT > 1) { this.ci = i; this.lvl = l; this.padT = this.t; this.sink({ t: this.t, k: 'p', l, c: this.chord().map(x => x + this.root + 12) }); } }
@@ -162,6 +162,8 @@ class Score {
     [0, 7, 12, 16 - (mn ? 1 : 0), 24].forEach((x, i) => this.sink({ t: this.t + i * .06, c: i, k: 'n', m: r + 12 + x, v: .62 * v, p: (i % 2 ? .4 : -.4), ins: this.ins }));
   }
 }
+
+Score.tramo = 2;      // cada cuántos segundos entra otro tramo de un sonido continuo de Relax: lo que duran las grabaciones menos el fundido
 
 /* ---------- reproductor ---------- */
 class Player {
@@ -184,13 +186,13 @@ class Player {
   static buf(key, make) { const m = Player._b || (Player._b = new Map()); let b = m.get(key); if (!b) { const q = make(), d = Array.isArray(q) ? q : [q]; b = new AudioBuffer({ length: d[0].length, sampleRate: SR, numberOfChannels: d.length }); d.forEach((x, i) => b.copyToChannel(x, i)); m.set(key, b); } return b; }
   static note(ins, m) { let i = 0; for (let k = 0; k < BASES.length; k++) if (Math.abs(BASES[k] - m) < Math.abs(BASES[i] - m)) i = k; return [Player.buf('n' + ins + '_' + i, () => synth(INSTR[ins], BASES[i])), Math.pow(2, (m - BASES[i]) / 12)]; }
   /* prepara todos los sonidos en otro hilo (js/warm.js); si no se puede, se calculan al usarlos */
-  static warm(order) { try { const w = new Worker('js/warm.js?v=17'); w.onmessage = ({ data: [k, a, b, r] }) => { if (k === 'fin') w.terminate(); else if (k === 'ir') Player.ir(r, [a, b]); else Player.buf(k, () => b ? [a, b] : a); }; w.onerror = () => w.terminate(); w.postMessage(order); } catch (e) { } }
+  static warm(order) { try { const w = new Worker('js/warm.js?v=18'); w.onmessage = ({ data: [k, a, b, r] }) => { if (k === 'fin') w.terminate(); else if (k === 'ir') Player.ir(r, [a, b]); else Player.buf(k, () => b ? [a, b] : a); }; w.onerror = () => w.terminate(); w.postMessage(order); } catch (e) { } }
   /* grabaciones de Relax: se piden una vez y sustituyen a lo calculado */
   static graba() {
     return Player._g || (Player._g = (async () => {
-      const a = await (await fetch('snd/relax.mp3?v=4')).arrayBuffer(), c = new OfflineAudioContext(2, 1, 48000), b = await new Promise((s, n) => { const p = c.decodeAudioData(a, s, n); if (p) p.catch(n); }), R = b.sampleRate, x = b.getChannelData(0); let m = 0, k = 0; for (let i = 0; i < .27 * R; i++) if (Math.abs(x[i]) > m) { m = Math.abs(x[i]); k = i; }
+      const a = await (await fetch('snd/relax.mp3?v=5')).arrayBuffer(), c = new OfflineAudioContext(2, 1, 48000), b = await new Promise((s, n) => { const p = c.decodeAudioData(a, s, n); if (p) p.catch(n); }), R = b.sampleRate, x = b.getChannelData(0); let m = 0, k = 0; for (let i = 0; i < .27 * R; i++) if (Math.abs(x[i]) > m) { m = Math.abs(x[i]); k = i; }
       const M = Player._b || (Player._b = new Map()); for (const n in RELAX) RELAX[n].forEach(([t, d], i) => { const s = k + t * R | 0, l = d * R | 0, o = new AudioBuffer({ length: l, sampleRate: R, numberOfChannels: 2 }); for (let c = 0; c < 2; c++) o.copyToChannel(b.getChannelData(Math.min(c, b.numberOfChannels - 1)).subarray(s, s + l), c); M.set('f' + n + i, o); });
-      return true;
+      Score.tramo = RELAX.roce[0][1] - .4; return true;
     })().catch(e => { console.warn('grabaciones', e); Player._g = null; return false; }));
   }
   play(b, when, rate, vol, pan, bus = this.bus, desde = 0) {
@@ -205,9 +207,9 @@ class Player {
     if (e.k === 'n') { const [b, r] = Player.note(e.ins, e.m); this.apaga(this.play(b, when, r, e.v * .5 * (e.m < 55 ? 1.15 : e.m > 80 ? .75 : 1), e.p), when, e.c); }
     else if (e.k === 'f' && ASMR[e.n]) {      // de cerca: sin sala ni compresor; suave, para que el limitador no llegue a tocarlo
       const M = this.cm || (this.cm = {}); if ((e.c || e.q != null) && !M[e.n]) { M[e.n] = this.ctx.createGain(); M[e.n].gain.value = 0; M[e.n].connect(this.seco); }
-      if (e.q != null) return M[e.n].gain.setTargetAtTime(e.q, when, e.q ? .03 : .05);
+      if (e.q != null) return M[e.n].gain.setTargetAtTime(e.q, when, e.q ? .05 : .11);
       const v = e.v * .8 * (FXV[e.n] || 1), g = this.play(Player.buf('f' + e.n + e.i, () => FXS[e.n](e.i)), when, e.r, v, e.p, e.c ? M[e.n] : this.seco, e.a || 0); if (e.c) { const m = M[e.n]; if (e.a && m._u) for (const q of m._u) { q.gain.setTargetAtTime(0, when, .02); try { q._s.stop(when + .16); } catch (x) { } } m._u = e.a ? [g] : [...(m._u || []).slice(-1), g]; }
-      if (e.d) { g.gain.setValueAtTime(v * .5, when); g.gain.linearRampToValueAtTime(v, when + e.d * .4); g.gain.linearRampToValueAtTime(v * .6, when + e.d); g.gain.linearRampToValueAtTime(0, when + e.d + .07); }      // empieza y acaba con el gesto
+      if (e.d) { const a = Math.max(.03, e.d * .4), f = Math.max(e.d, .09); g.gain.setValueAtTime(v * .4, when); g.gain.linearRampToValueAtTime(v, when + a); g.gain.linearRampToValueAtTime(v * .7, when + f + .01); g.gain.setTargetAtTime(0, when + f + .01, .09); }      // crece con el gesto y se deshace despacio, como arena
     }
     else if (e.k === 'f') { this.play(Player.buf('f' + e.n + e.i, () => FXS[e.n](e.i)), when, e.r, e.v * .62, e.p); }
     else if (e.k === 'p') this.pad(e, when);

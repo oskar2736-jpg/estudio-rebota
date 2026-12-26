@@ -1,13 +1,13 @@
 # relax.mp3
 
-Sonidos del apartado Relax (arena, nieve y tiza), hechos recortando, filtrando y superponiendo grabaciones reales de dominio público (CC0 1.0).
-Casi todas vienen de OpenGameArt:
-- pisadas en arena: Fantozzi's Footsteps (Fantozzi, subidas por qubodup) y Water splash and sand footsteps (Peludo)
-- pisadas en nieve y gravilla: 41 Snow Shoe Steps y 42 Snow and Gravel Footsteps (Corsica_S, subidas por qubodup), pisadas en nieve mojada (subidas por qubodup) y Walking on snow sound
-- pisadas en tierra: Fantasy Sound Effects Tinysized SFX (Vehicle)
-- granos que caen: Adding Salt (TinyWorlds) y Sow Seeds (themightyglider)
-- tierra que se hunde: Digging Underground (Almitory)
-- crujidos secos de la tiza y el yeso: Crunch sounds (burnt toast), Crunch sounds (cucumber), 5 break / crunch impacts (Independent.nu) y las piedras que se rompen y caen de 75 CC0 breaking / falling / hit SFX (rubberduck)
-- roce de la tiza y del raspador: Drawing with chalk y 68 workshop sounds (raspados suaves)
+Sonidos del apartado Relax (arena, nieve y tiza), hechos recortando, igualando y superponiendo grabaciones reales de dominio público (CC0 1.0). Casi todo son tomas largas y seguidas, sin trocear, con el tono de la grabación original.
+
+De Freesound (cada una con licencia CC0 comprobada en su página, https://freesound.org/s/NÚMERO/):
+- cortar y raspar arena: 690086 (Elias79), 565796 (Ntar10)
+- arena y cubos que caen: 627070 (nicoproson), 467301 (XfiXy8), 445169 (BrendanSound12), 516923 (mariethompson)
+- cavar, remover y mover arena: 651294 (f3bbbo), 461940 (KaterinaGalasova), 662864 (schneidi67), 683792 (Elements-Library), 260130 (SpliceSound)
+- granos secos para la tiza: 779176 (Vrymaa)
+
+De OpenGameArt, para el crujido de la nieve: 41 Snow Shoe Steps (Corsica_S, subidas por qubodup), pisadas en nieve seca y mojada (subidas por qubodup) y Walking on snow sound.
 
 Las posiciones de cada sonido están en la constante RELAX de js/sound.js.
