@@ -677,7 +677,7 @@ Gato | Cat
 Vela | Candle
 Sol | Sun
 Pelotas | Balls
-Un pato, un robot o un dinosaurio de cubitos caen entre dos rodillos de dientes y se deshacen a bocados. | A duck, a robot or a dinosaur made of tiny cubes drops between two toothed rollers and gets chewed to bits.
+Un pato, un robot o un dinosaurio de cubitos caen entre dos rodillos de dientes: se agrietan, se desmoronan y llueven como arena. | A duck, a robot or a dinosaur made of tiny cubes drops between two toothed rollers: it cracks, crumbles and rains down like sand.
 Qué se tritura | What gets shredded
 Pato | Duck
 Osito | Gummy bear
@@ -687,7 +687,7 @@ Dado | Dice
 Pingüino | Penguin
 Dinosaurio | Dinosaur
 A cucharadas | Scoop by scoop
-Dos cucharas de bolas vacían un bloque liso: cada bocado deja un hoyo con anillos de colores. | Two ice cream scoops empty a smooth block: every bite leaves a hole with rings of color.
+Dos cucharas de helado vacían un bloque liso: cavan, se llenan de arena y la vuelcan en el tanque. | Two ice cream scoops empty a smooth block: they dig in, fill up with sand and tip it into the tank.
 Hélice de formas | Shape propeller
 Una hélice va cortando corazones, estrellas y caritas que asoman por un plato y cambian de color en cada vuelta. | A propeller slices hearts, stars and smileys as they push out of a plate, with a new color every time it passes.
 Carita | Smiley
