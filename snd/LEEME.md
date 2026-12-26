@@ -11,3 +11,5 @@ De Freesound (cada una con licencia CC0 comprobada en su página, https://freeso
 De OpenGameArt, para el crujido de la nieve: 41 Snow Shoe Steps (Corsica_S, subidas por qubodup), pisadas en nieve seca y mojada (subidas por qubodup) y Walking on snow sound.
 
 Las posiciones de cada sonido están en la constante RELAX de js/sound.js.
+
+(La foto de arena de tex/arena.webp, que da el grano y las grietas a los modos Relax, es una imagen generada con Higgsfield y convertida en mosaico sin costuras.)

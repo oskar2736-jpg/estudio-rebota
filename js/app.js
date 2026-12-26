@@ -358,6 +358,6 @@ const plano = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, 
 try { caras = retratos(); } catch (e) { console.warn('retratos', e); } modoPagina(); pintaModos(); pintaLucha(); letra.then(() => { if (cfg.mode === 'lucha') pintaPagina(); }); pintaAjustes(); pintaFavs(); cta(); requestAnimationFrame(cuadro);
 if (quiet) { const s = 'classic'; run = G && makeRun(s, rnd(), cfg, 1, sink); if (run) { acento(run.look); medida(); fondo(); pintaModo(); } $('#mask').classList.add('on'); hud(true); }
 else { medida(); const lindos = ['escapex', 'grow', 'classic', 'mandala', 'escape', 'fold']; nueva({ id: cfg.mode === 'azar' ? lindos[rnd() % lindos.length] : undefined, quiet: true }); hud(true); }
-setTimeout(() => { const f = run ? run.snd.ins : 0; Player.graba(); Player.warm([f, ...INSTR.map((_, i) => i).filter(i => i !== f)]); }, 300);
+setTimeout(() => { const f = run ? run.snd.ins : 0; Player.graba(); Tres.carga(); Player.warm([f, ...INSTR.map((_, i) => i).filter(i => i !== f)]); }, 300);
 
 }

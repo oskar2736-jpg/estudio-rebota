@@ -24,7 +24,7 @@ const FS_SOMBRA = GL_HEAD + `void main(){}`;
 const FS_3D = GL_HEAD + `precision highp sampler3D; precision highp sampler2DShadow;
 in vec3 vP,vN,vL; in float vW; flat in vec4 vC; flat in float vE; in vec3 vU; flat in vec4 vQ; out vec4 o;
 uniform vec3 E,Lk,Kc,Sky,Gnd,Bg0,Bg1; uniform vec4 K,A,A2; uniform vec3 C2,C3; uniform mat4 LP,UP; uniform vec4 Lr; uniform vec2 S; uniform float tt,expo,al,fog; uniform ivec3 Nt; uniform float B;
-uniform sampler3D N3; uniform sampler2D Z1,ZU,Tm; uniform sampler2DShadow Z1s;
+uniform sampler3D N3; uniform sampler2D Z1,ZU,Tm,Fo; uniform float Ft; uniform sampler2DShadow Z1s;
 vec3 rot(vec4 q,vec3 v){ return v+2.*cross(q.xyz,cross(q.xyz,v)+q.w*v); }
 vec4 n4(vec3 p){ vec3 i=floor(p), f=p-i; f=f*f*(3.-2.*f); return texture(N3,(i+f+.5)/64.); }
 float nz(vec3 p){ return n4(p).x; }
@@ -80,6 +80,11 @@ const MATSRC = `
     if(m==15){ float f=fbm(q*4.6+3.); b=mix(b,vec3(1.),.08); b*=(.90+.17*smoothstep(.2,.8,t))*mix(vec3(.86,.93,1.),vec3(1.),smoothstep(.24,.50,f)); b=mix(b,vec3(1.),.22*bo); g=(z.yzw-.5)*.75+(y.yzw-.5)*.55+GRAD(nz,q*8.,.2)*.42; vec4 h=texture(N3,(floor(q*e*1.7)+.5)/64.); em+=Kc*pow(max(0.,dot(normalize(N+(h.xyz-.5)*1.5),normalize(Lk+V))),160.)*step(.90,h.w)*.55; ss=1.2; sp=.5; }
     /* tiza: polvo mate, poros sueltos y cantos blanquecinos */
     else if(m==16){ float f=fbm(q*5.+1.), po=max(hoyos(q*e*.30),hoyos(q*e*.62+3.7)); b=mix(b,vec3(.95,.94,.92),.03+.17*smoothstep(.45,.78,f)); b*=(.92+.12*t)*(1.-.30*po); b=mix(b,vec3(.97,.96,.94),.30*bo); g=(y.yzw-.5)*.5+GRAD(nz,q*11.,.2)*.30; ss=.45; sp=.2; }
+    /* arena con foto: el grano, los huecos y las grietas salen de una foto de arena, puesta por las tres caras */
+    else if(Ft>0.){ vec3 l=rot(vec4(-vQ.xyz,vQ.w),N), w=l*l; w*=w; w/=w.x+w.y+w.z; vec3 u=q*e*Ft, u2=u.yzx*.43+.29; /* dos tamaños: grano fino y terrones */
+      vec4 fx=mix(texture(Fo,u.zy),texture(Fo,u2.xy).xzyw,.36), fy=mix(texture(Fo,u.xz+vec2(.37,.11)),texture(Fo,u2.zy),.36), fz=mix(texture(Fo,u.xy+vec2(.71,.53)),texture(Fo,u2.zx+.4),.36), f=fx*w.x+fy*w.y+fz*w.z;
+      float h=(f.r-.5)*9.4; vec3 sa=b/max(max(b.r,b.g),max(b.b,.02)); b*=mix(vec3(1.),sa,clamp(-h*.22,0.,.6)); b*=clamp(1.+.24*h,.30,1.6)*(.92+.16*nz(q*3.4)); b*=1.-(vW!=0.?.25:.7)*(1.-f.a); b=mix(b,vec3(1.),smoothstep(1.2,2.2,h)*.30); b*=1.+.20*bo; b=mix(b,vec3(dot(b,vec3(.3,.6,.1))),.12*bo);
+      g=rot(vQ,vec3(0.,fx.b-.5,fx.g-.5)*w.x+vec3(fy.g-.5,0.,fy.b-.5)*w.y+vec3(fz.g-.5,fz.b-.5,0.)*w.z)*5.6; ss=.8; sp=.4; }
     else { b*=.80+.42*smoothstep(.2,.85,t); b=mix(b,vec3(1.),smoothstep(.93,.99,n4(q*e*1.7+9.).z)*.30); b*=1.-(vW!=0.?.14:.55)*smoothstep(.80,.93,n4(q*e*.46).y); b*=1.+.16*bo; b=mix(b,vec3(dot(b,vec3(.3,.6,.1))),.10*bo); g=(vec3(z.y,z.z,z.w)-.5)*1.+(y.yzw-.5)*.8; g+=GRAD(nz,q*5.,.2)*.25; ss=.8; sp=.4; } }
   else if(m==4){ vec3 w=vec3(q.x*.55,q.y*4.,q.z*4.); float f=fbm(w*1.3+vec3(0.,0.,fbm(w*.5)*2.)), l=abs(fract((q.z*2.2+fbm(vec3(q.x*.35,q.y*2.,q.z*1.5))*2.6))-.5)*2.; float h=nz(vec3(q.x*3.,q.y*70.,q.z*70.)); b*=mix(vec3(1.06,1.05,1.04),vec3(.74,.62,.50),smoothstep(.35,1.,l)*.62+f*.25)*(.90+.16*h); g=vec3(0.,h-.5,f-.5)*.12; }
   else if(m==5){ b*=.95+.08*fbm(q*6.); float e=A.w>0.?A.w:5.; vec3 p=q*e; vec4 z=n4(p); float k=.0; for(int i=0;i<3;i++){ vec3 h=p*(1.+float(i)*.9)+float(i)*13.7; vec4 y=n4(h); float t=smoothstep(.70,.735,y.x); b=mix(b,i==0?C2:i==1?C3:vec3(.95,.93,.9),t); h*=1.; } g=(n4(q*60.).xyz-.5)*.05; ss=.35; }
@@ -110,10 +115,23 @@ class Tres {
   /* calidad en directo: 2 alta, 1 media, 0 baja (app.js la baja si el aparato no llega); los vídeos salen siempre con la máxima */
   static nv = 2;
   static CAL = [[480, 4, 7, 7], [600, 6, 10, 9], [720, 8, 14, 13], [9999, 10, 20, 22]];
+  /* foto de arena (mosaico gris sin costuras): de ella salen el tono, la pendiente y los huecos. Se carga una vez; hasta entonces la arena va sólo con su grano dibujado */
+  static foto = null; static FT = .0062;
+  static carga() {
+    return Tres.cg || (Tres.cg = (async () => {
+      const i = new Image(); i.src = 'tex/arena.webp?v=1'; await i.decode(); const n = i.naturalWidth, c = document.createElement('canvas'); c.width = c.height = n; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(i, 0, 0); const d = x.getImageData(0, 0, n, n), D = d.data, m = n - 1, h = new Uint8Array(n * n), s = new Float32Array(n * n), H = (x, y) => h[(y & m) * n + (x & m)];
+      for (let k = 0; k < n * n; k++) h[k] = D[k * 4];
+      for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) s[y * n + x] = (H(x, y) * 4 + (H(x - 1, y) + H(x + 1, y) + H(x, y - 1) + H(x, y + 1)) * 2 + H(x - 1, y - 1) + H(x + 1, y - 1) + H(x - 1, y + 1) + H(x + 1, y + 1)) / 16;
+      const S = (x, y) => s[(y & m) * n + (x & m)];
+      for (let y = 0, k = 0; y < n; y++) for (let x = 0; x < n; x++, k += 4) { const a = (S(x - 2, y) + S(x + 2, y) + S(x, y - 2) + S(x, y + 2) + S(x, y)) / 5; D[k + 1] = 128 + (S(x + 1, y) - S(x - 1, y)) * .8; D[k + 2] = 128 + (S(x, y + 1) - S(x, y - 1)) * .8; D[k + 3] = 255 * clamp((a - 38) / 62, 0, 1); }
+      Tres.foto = { n, d: new Uint8Array(D.buffer) };
+    })().catch(() => { Tres.cg = null; }));
+  }
+  fotos() { const gl = this.gl, F = Tres.foto; if (!F || (this.sinF && this.g.fino)) { this.sinF = 1; return 0; } /* un vídeo no cambia de arena a medias */ if (!this.tf) { this.tf = gl.createTexture(); gl.activeTexture(gl.TEXTURE7); gl.bindTexture(gl.TEXTURE_2D, this.tf); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, F.n, F.n, 0, gl.RGBA, gl.UNSIGNED_BYTE, F.d); gl.generateMipmap(gl.TEXTURE_2D); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.REPEAT], [gl.TEXTURE_WRAP_T, gl.REPEAT]]) gl.texParameteri(gl.TEXTURE_2D, k, v); const a = gl.getExtension('EXT_texture_filter_anisotropic'); if (a) gl.texParameterf(gl.TEXTURE_2D, a.TEXTURE_MAX_ANISOTROPY_EXT, 4); } return Tres.FT; }
   static de(g) { if (!g.t3 || g.t3.P0 !== g.P) g.t3 = new Tres(g); g.t3.g = g; return g.t3; }
   constructor(g) {
-    this.g = g; this.P0 = g.P; const gl = this.gl = g.gl; const f = FS_3D.replace('MATDEC', () => MATDEC).replace('MATSRC', () => MATSRC);
-    const U = 'VP B E Lk Kc Sky Gnd Bg0 Bg1 K A A2 C2 C3 LP UP Lr S tt expo al fog N3 Z1 ZU Tm Z1s Nt'; this.p = g.prog(VS_3D, f.replace('RECORTA', '{ }'), U); this.pr2 = () => this.p2 || (this.p2 = g.prog(VS_3D, f.replace('RECORTA', 'discard'), U)); this.ps = g.prog(VS_3D, FS_SOMBRA, 'VP B'); this.M = {}; this.T = {};
+    Tres.carga(); this.g = g; this.P0 = g.P; const gl = this.gl = g.gl; const f = FS_3D.replace('MATDEC', () => MATDEC).replace('MATSRC', () => MATSRC);
+    const U = 'VP B E Lk Kc Sky Gnd Bg0 Bg1 K A A2 C2 C3 LP UP Lr S tt expo al fog N3 Z1 ZU Tm Z1s Nt Fo Ft'; this.p = g.prog(VS_3D, f.replace('RECORTA', '{ }'), U); this.pr2 = () => this.p2 || (this.p2 = g.prog(VS_3D, f.replace('RECORTA', 'discard'), U)); this.ps = g.prog(VS_3D, FS_SOMBRA, 'VP B'); this.M = {}; this.T = {};
     const d = new Uint8Array(64 ** 3 * 4), r = new RNG(77); for (let i = 0; i < d.length; i++) d[i] = r.n() * 256; this.n3 = gl.createTexture(); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_3D, this.n3); gl.texImage3D(gl.TEXTURE_3D, 0, gl.RGBA8, 64, 64, 64, 0, gl.RGBA, gl.UNSIGNED_BYTE, d); gl.generateMipmap(gl.TEXTURE_3D); for (const w of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T, gl.TEXTURE_WRAP_R]) gl.texParameteri(gl.TEXTURE_3D, w, gl.REPEAT); gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
     this.z1 = this.prof(2048); this.zu = this.prof(768); const mk = (c, l) => { const s = gl.createSampler(); gl.samplerParameteri(s, gl.TEXTURE_COMPARE_MODE, c ? gl.COMPARE_REF_TO_TEXTURE : gl.NONE); if (c) gl.samplerParameteri(s, gl.TEXTURE_COMPARE_FUNC, gl.LEQUAL); for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.samplerParameteri(s, k, l ? gl.LINEAR : gl.NEAREST); for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.samplerParameteri(s, k, gl.CLAMP_TO_EDGE); return s; }; this.sc = mk(1, 1); this.sn = mk(0, 0);
     this.cap = 7168; this.ib = gl.createBuffer(); this.ia = new Float32Array(this.cap * 20); gl.bindBuffer(gl.ARRAY_BUFFER, this.ib); gl.bufferData(gl.ARRAY_BUFFER, this.ia.byteLength, gl.DYNAMIC_DRAW); this.w = 0; this.L = []; this.mu = Math.min(4, gl.getParameter(gl.MAX_SAMPLES)); gl.activeTexture(gl.TEXTURE0);
@@ -157,9 +175,10 @@ class Tres {
     /* primero sólo la profundidad: luego cada punto se sombrea una vez, y no una por cada pieza que tape */
     gl.useProgram(this.ps.p); gl.uniformMatrix4fv(this.ps.VP, false, this.vp); gl.colorMask(false, false, false, false); for (const d of this.L) if ((d.k.al ?? 1) >= 1 && !recorta(d.k)) { gl.uniform1f(this.ps.B, d.k.B || 0); dib(d); } gl.colorMask(true, true, true, true);
     const tx = (u, t, tg = gl.TEXTURE_2D) => { gl.activeTexture(gl.TEXTURE0 + u); gl.bindTexture(tg, t); }; tx(2, this.n3, gl.TEXTURE_3D); tx(3, this.z1.t); tx(4, this.zu.t); tx(6, this.z1.t); gl.bindSampler(3, this.sn); gl.bindSampler(4, this.sn); gl.bindSampler(6, this.sc); if (!this.t0) this.t0 = this.datos('nada', 1, 1, new Uint8Array([255, 255, 255, 255]));
+    const ft = this.fotos(); tx(7, this.tf || this.t0);
     const R = o.R, pone = p => {
       gl.useProgram(p.p); gl.uniformMatrix4fv(p.VP, false, this.vp); gl.uniformMatrix4fv(p.LP, false, this.lp); gl.uniformMatrix4fv(p.UP, false, this.up); gl.uniform3fv(p.E, o.ojo); gl.uniform3fv(p.Lk, o.luz); gl.uniform3fv(p.Kc, o.kc); gl.uniform3fv(p.Sky, o.cielo); gl.uniform3fv(p.Gnd, o.tierra); gl.uniform3fv(p.Bg0, o.bg0); gl.uniform3fv(p.Bg1, o.bg1); gl.uniform1f(p.tt, o.t || 0); gl.uniform1f(p.expo, o.expo); gl.uniform3i(p.Nt, n1, n2, n3);
-      gl.uniform4f(p.Lr, .045 * o.blando * 5 / R, 2 * R / 2048 * 1.0, .5 * o.blando, .0006); gl.uniform2f(p.S, R * 4, R); gl.uniform4f(p.A2, this.w, this.h, o.ao, o.banda); gl.uniform1i(p.N3, 2); gl.uniform1i(p.Z1, 3); gl.uniform1i(p.ZU, 4); gl.uniform1i(p.Tm, 5); gl.uniform1i(p.Z1s, 6); return p;
+      gl.uniform4f(p.Lr, .045 * o.blando * 5 / R, 2 * R / 2048 * 1.0, .5 * o.blando, .0006); gl.uniform2f(p.S, R * 4, R); gl.uniform4f(p.A2, this.w, this.h, o.ao, o.banda); gl.uniform1i(p.N3, 2); gl.uniform1i(p.Z1, 3); gl.uniform1i(p.ZU, 4); gl.uniform1i(p.Tm, 5); gl.uniform1i(p.Z1s, 6); gl.uniform1i(p.Fo, 7); gl.uniform1f(p.Ft, ft); return p;
     };
     let p = null, ya = new Set(); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); for (const d of this.L) { const k = d.k, A = k.A || [0, 0, 0, 0], al = k.al ?? 1, q = recorta(k) ? this.pr2() : this.p; if (q !== p) { p = q; if (ya.has(q)) gl.useProgram(q.p); else { pone(q); ya.add(q); } } gl.uniform4f(p.K, MAT[k.mat || 'liso'], k.r ?? .5, k.me || 0, k.rel || 0); gl.uniform4f(p.A, A[0], A[1] || 0, A[2] || 0, A[3] || 0); gl.uniform3fv(p.C2, k.C2 || [.2, .2, .2]); gl.uniform3fv(p.C3, k.C3 || [.8, .6, .3]); gl.uniform1f(p.B, k.B || 0); gl.uniform1f(p.al, al); gl.uniform1f(p.fog, k.fog || 0); tx(5, k.tm || this.t0); if (al < 1) { gl.enable(gl.BLEND); if (k.nz) gl.depthMask(false); } dib(d); if (al < 1) { gl.disable(gl.BLEND); gl.depthMask(true); } }
     for (const u of [3, 4, 6]) gl.bindSampler(u, null); gl.bindVertexArray(null); gl.disable(gl.DEPTH_TEST); gl.bindFramebuffer(gl.READ_FRAMEBUFFER, this.fm); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, this.o.f); gl.blitFramebuffer(0, 0, this.w, this.h, 0, 0, this.w, this.h, gl.COLOR_BUFFER_BIT, gl.NEAREST); gl.bindFramebuffer(gl.FRAMEBUFFER, null);

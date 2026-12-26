@@ -90,7 +90,7 @@ async function montarVideo({ pedir, w, h, fps, sound, on, stop }, V, A) {
   // Chrome en Android no comparte archivos de más de 50 MB: en los vídeos largos se baja la calidad lo justo para caber
   if (/Android/i.test(navigator.userAgent)) V.cfg.bitrate = Math.min(V.cfg.bitrate, Math.round(42e6 * 8 / total - 2e5));
   const pista = A ? pistaSonido(tramos, total, sound) : null; if (pista) pista.catch(() => { });
-  const cv = document.createElement('canvas'), g = new Gfx(cv); g.fino = true; g.size(w, h, false); const full = V.full, colorSpace = { primaries: 'bt709', transfer: 'bt709', matrix: 'bt709', fullRange: false };
+  const cv = document.createElement('canvas'), g = new Gfx(cv); g.fino = true; g.size(w, h, false); await Promise.race([Tres.carga(), espera(5000)]); const full = V.full, colorSpace = { primaries: 'bt709', transfer: 'bt709', matrix: 'bt709', fullRange: false };
   const target = new Mp4Muxer.ArrayBufferTarget(), mux = new Mp4Muxer.Muxer({ target, video: { codec: V.mux, width: w, height: h, frameRate: fps }, ...(A ? { audio: { codec: A.mux, numberOfChannels: 2, sampleRate: 48000 } } : {}), fastStart: 'in-memory', firstTimestampBehavior: 'offset' });
   let err = null, salen = 0; const enc = new VideoEncoder({ output: (c, m) => { salen++; try { mux.addVideoChunk(c, m); } catch (e) { err = err || e; } }, error: e => err = e }); enc.configure(V.cfg); const us = 1e6 / fps; let k = 0;
   try {
