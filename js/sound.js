@@ -140,9 +140,9 @@ class Score {
   step(i, v = .7, pan = 0) { return this.out(this.deg(i) + 12, v, pan); }
   /* asmr (todo el apartado Relax): silencio y sólo el ruido del material. d: lo que sigue sonando tras el contacto; en: segundos que faltan
      para el contacto. Avisando antes, la toma entra suave y su momento fuerte cae justo en el corte */
-  fx(n, v = .6, pan = 0, r = 1, d = 0, en = 0) {
+  fx(n, v = .6, pan = 0, r = 1, d = 0, en = 0, su = 0) {
     if (this.asmr && !ASMR[n]) return;
-    if (ASMR[n]) { const u = this.ra || (this.ra = {}); const t = this.t + en, h = t - (u[n] ?? -9); if (h < .07 || (n.startsWith('pof') && h < .2 && v < 1.3 * u[n + 'v'])) return; u[n] = t; u[n + 'v'] = v; return this.sink({ t, k: 'f', n, v, p: clamp(pan, -1, 1) * .6, r, d, i: mod(Math.floor(this.t * 977), FXN[n] || 1) }); }
+    if (ASMR[n]) { const u = this.ra || (this.ra = {}); const t = this.t + en, h = t - (u[n] ?? -9); if (h < .07 || (n.startsWith('pof') && h < .2 && v < 1.3 * u[n + 'v'])) return; u[n] = t; u[n + 'v'] = v; return this.sink({ t, k: 'f', n, v, p: clamp(pan, -1, 1) * .6, r, d, su, i: mod(Math.floor(this.t * 977), FXN[n] || 1) }); }
     const f = { n, v, p: pan, r }; if (n === 'boom' || n === 'snap') return this.emite(f, .8);
     if (n === 'riser' || n === 'whoosh') { if (this.t - this.lgT > 1) { this.lgT = this.t; this.emite(f, .6); } return; }
     if (!this.qf || (n === 'shatter') > (this.qf.n === 'shatter') || (n === this.qf.n && v > this.qf.v)) this.qf = f;
@@ -208,6 +208,11 @@ class Player {
     const m = (Player.fu && RELAX[e.n] && RELAX[e.n][e.i] && RELAX[e.n][e.i][2] || 0) / e.r, s = Math.max(when - m, this.ctx.currentTime), x = Math.max(0, (s - when + m) * e.r), w = s + m - x / e.r, g = this.play(Player.buf('f' + e.n + e.i, () => FXS[e.n](e.i)), s, e.r, v, e.p, this.turno(e.n, w), x);
     if (x > .002 || e.d) { g.gain.setValueAtTime(e.d ? v * .3 : 0, s); g.gain.linearRampToValueAtTime(v, Math.max(s + .014, e.d ? w : 0)); } if (e.d) { const f = Math.max(w, s + .014) + Math.max(.02, e.d); g.gain.linearRampToValueAtTime(v * .8, f); g.gain.setTargetAtTime(0, f, e.d < .05 ? .022 : .06); }
   }
+  /* un gesto suave: la mano entra poco a poco al tocar, llega a su punto en when y se va con ella; su: cuántos dB se le quitan a los agudos, que son los que raspan */
+  suave(e, when, v) {
+    const c = this.ctx, m = Player.fu && RELAX[e.n] && RELAX[e.n][e.i] && RELAX[e.n][e.i][2] || 0, a = Math.max(when - (e.d ? e.d * .35 : .09), c.currentTime), w = Math.max(when, a + .03), f = c.createBiquadFilter(); f.type = 'highshelf'; f.frequency.value = 3800; f.gain.value = -e.su; f.connect(this.turno(e.n, a));
+    const g = this.play(Player.buf('f' + e.n + e.i, () => FXS[e.n](e.i)), a, e.r, v, e.p, f, Math.max(0, m - (w - a) * e.r)).gain; g.setValueAtTime(0, a); g.linearRampToValueAtTime(v * .45, a + (w - a) * .4); g.linearRampToValueAtTime(v, w); if (e.d) { g.linearRampToValueAtTime(v * .75, w + e.d); g.setTargetAtTime(0, w + e.d, .10); }
+  }
   /* como el pedal del piano: al sonar una nota, la anterior se va y las de antes se apagan. Las de un acorde (c) se dejan */
   apaga(g, when, c) { const l = this.nn || (this.nn = []); if (!c) { l.forEach((x, i) => x.gain.setTargetAtTime(0, when + .01, i === l.length - 1 ? .22 : .09)); this.nn = l.slice(-1); } this.nn.push(g); }
   ev(e, when) {
@@ -216,7 +221,7 @@ class Player {
     else if (e.k === 'f' && ASMR[e.n]) {      // de cerca: sin sala ni compresor; suave, para que el limitador no llegue a tocarlo
       const M = this.cm || (this.cm = {}); if ((e.c || e.q != null) && !M[e.n]) { M[e.n] = this.ctx.createGain(); M[e.n].gain.value = 0; M[e.n].connect(this.seco); }
       if (e.q != null) return M[e.n].gain.setTargetAtTime(e.q, when, e.q ? .018 : .05);
-      const v = e.v * .8 * (FXV[e.n] || 1); if (!e.c) return this.toque(e, when, v); const g = this.play(Player.buf('f' + e.n + e.i, () => FXS[e.n](e.i)), when, e.r, v, e.p, M[e.n], e.a || 0), m = M[e.n]; if (e.a && m._u) for (const q of m._u) { q.gain.setTargetAtTime(0, when, .02); try { q._s.stop(when + .16); } catch (x) { } } m._u = e.a ? [g] : [...(m._u || []).slice(-1), g];
+      const v = e.v * .8 * (FXV[e.n] || 1); if (!e.c) return e.su ? this.suave(e, when, v) : this.toque(e, when, v); const g = this.play(Player.buf('f' + e.n + e.i, () => FXS[e.n](e.i)), when, e.r, v, e.p, M[e.n], e.a || 0), m = M[e.n]; if (e.a && m._u) for (const q of m._u) { q.gain.setTargetAtTime(0, when, .02); try { q._s.stop(when + .16); } catch (x) { } } m._u = e.a ? [g] : [...(m._u || []).slice(-1), g];
     }
     else if (e.k === 'f') { this.play(Player.buf('f' + e.n + e.i, () => FXS[e.n](e.i)), when, e.r, e.v * .62, e.p); }
     else if (e.k === 'p') this.pad(e, when);
