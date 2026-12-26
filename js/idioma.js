@@ -642,6 +642,41 @@ Columna pelada | Peeled column
 Un anillo de cuchillas pela una columna de cubitos, y debajo de cada capa hay otro dibujo. | A ring of blades peels a column of tiny cubes, and there is another pattern under every layer.
 Dibujo escondido | Hidden picture
 Un cuadro hecho de cubitos: la cuchilla se lleva una capa entera y va apareciendo el dibujo siguiente. | A picture made of tiny cubes: the blade takes a whole layer and the next picture appears.
+¿Qué color gana? | Which color wins?
+Cinco colores llenan cinco tubos a base de cortes. Se van adelantando y el primero que llega a la meta se lleva la corona. | Five colors fill five tubes, cut by cut. They keep overtaking each other and the first to reach the finish line gets the crown.
+Quién gana | Who wins
+Rojo | Red
+Naranja | Orange
+Amarillo | Yellow
+Verde | Green
+Azul | Blue
+Morado | Purple
+Rosa | Pink
+Blanco | White
+Negro | Black
+Vaso con forma | Shaped glass
+Un corazón, un conejo o un cactus de cristal que se llena de cubitos por capas, hasta el último rincón. | A glass heart, bunny or cactus that fills up with tiny cubes in layers, right into the last corner.
+Conejo | Bunny
+Oso | Bear
+Hucha | Piggy bank
+Mariposa | Butterfly
+Helado | Ice cream
+Muñeco de nieve | Snowman
+Mando | Game controller
+Seta | Mushroom
+Bombilla | Light bulb
+Encaje perfecto | Perfect fit
+Piezas de arena que caen y encajan sin dejar un hueco; la pared baja por una reja y sale hecha cubitos. | Sand pieces drop and fit together without a single gap; the wall sinks through a grid and comes out as tiny cubes.
+Cine de cubitos | Cube cinema
+Una pantalla hecha de cubitos: con cada corte cambia el dibujo y se mueve como en una película. | A screen made of tiny cubes: every cut changes the picture, so it moves like a film.
+Qué se mueve | What moves
+Pez | Fish
+Medusa | Jellyfish
+Ojo | Eye
+Gato | Cat
+Vela | Candle
+Sol | Sun
+Pelotas | Balls
 Forma de la caja | Box shape
 Cuadrada | Square
 Vida de cada bola | Health of each ball

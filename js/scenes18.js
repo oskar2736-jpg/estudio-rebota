@@ -13,7 +13,7 @@ const frena = (M, i, v) => { M.so[i] = 0; const x = M.x[i], y = M.y[i], vx = x -
 class Caudal extends Calma {
   prepara({ NB, T, B, ny = 4, nz = 10, Yt = 2.55, Yb = -3.75, vc = .72, kl = .15, vd = 13, cola = 3.4, br = .9 }) {
     this.textura(); const { R } = this, v = this.v = this.o('v', () => 1); let C = this.tinta(4); if (R.chance(.5)) C = C.slice().reverse(); this.C = C; this.fondoDe(C); this.ac = R.pick(C); this.rx = R.r(60); Object.assign(this, { s: .15, NB, ny, nz, Yt, Yb, vc, kl, vd, cola, T: T / v, t0: 1 / v }); this.Lb = NB / C.length;
-    this.bs = B.map((b, i) => ({ des: 0, giro: 0, ...b, i, q: qEje(0, 1, 0, b.a), k: 0, ks: 0, rx: this.rx + i * 9 })); this.tf = this.t0 + (NB + Math.max(...this.bs.map(b => b.des))) * this.T;
+    this.bs = B.map((b, i) => ({ des: 0, giro: 0, nb: NB, of: 0, ...b, i, q: qEje(0, 1, 0, b.a), k: 0, ks: 0, rx: this.rx + i * 9 })); this.tf = this.t0 + (NB + Math.max(...this.bs.map(b => b.des))) * this.T;
     const M = this.M = new Monton(NB * ny * nz * B.length); M.roz = .05; this.G = new Migas(600, R, () => this.Yb); this.en = 0; M.toc = salta(this, .026, .10);
   }
   color(k, b) { const n = this.C.length; return this.C[(Math.floor(clamp(k, 0, this.NB - 1) / this.Lb) + b.giro) % n]; }
@@ -22,14 +22,14 @@ class Caudal extends Calma {
   /* compás: a qué corte va cada momento, y al revés. Un modo puede meter pausas */
   co(t) { return (t - this.t0) / this.T; }
   tc(k) { return this.t0 + k * this.T; }
-  av(t, b) { const u = this.co(t) - b.des; if (u < -1) return (u + 1) * .9; const k = Math.min(this.NB, Math.floor(u) + 1), f = u - Math.floor(u); return k + (k < this.NB ? smooth(.26, .84, f) : 0); }
-  filo(t, b) { const u = this.co(t) - b.des; if (u < -.5) return 1; if (u > this.NB - 1) return easeOut((u - this.NB + 1) / 2.4); const f = u - Math.floor(u); return 1 - Math.pow(Math.abs(2 * f - 1), 2.2); }
+  av(t, b) { const u = this.co(t) - b.des; if (u < -1) return (u + 1) * .9; const k = Math.min(b.nb, Math.floor(u) + 1), f = u - Math.floor(u); return k + (k < b.nb ? smooth(.26, .84, f) : 0); }
+  filo(t, b) { const u = this.co(t) - b.des; if (u < -.5) return 1; if (u > b.nb - 1) return easeOut((u - b.nb + 1) / 2.4); const f = u - Math.floor(u); return 1 - Math.pow(Math.abs(2 * f - 1), 2.2); }
   update(dt) {
-    const { R, G, M, s, ny, nz, Yt, T, NB } = this, t = this.t; this.heat = Math.min(1, t / this.tf) * .6; let w = 0;
+    const { R, G, M, s, ny, nz, Yt, T } = this, t = this.t; this.heat = Math.min(1, t / this.tf) * .6; let w = 0;
     for (const b of this.bs) {
       w = Math.max(w, (this.av(t, b) - this.av(t - dt, b)) / dt * T);
-      while (b.k < NB && t >= this.tc(b.k + b.des) - .006) { const k = b.k++, c = this.color(k, b), h = s / 2 * .985; for (let i = 0; i < ny; i++) for (let a = 0; a < nz; a++) { const y = Yt + (i + .5) * s, z = (a - (nz - 1) / 2) * s, p = qRot(b.q, [s / 2 + .012, 0, z]), e = qRot(b.q, [.25 + .5 * i / ny + R.r(-.1, .15), 0, z * .08 + R.r(-.06, .06)]), j = M.mete(b.x + p[0], y, b.z + p[2], s * .485, e[0], -.4 - .4 * R.n(), e[2], [h, h, h], [b.rx - (k + .5) * s, y, z], c); if (j >= 0) for (let m = 0; m < 4; m++) M.Q[j * 4 + m] = b.q[m]; } for (let a = 0; a < 3; a++) { const p = qRot(b.q, [.02, 0, R.r(-.5, .5) * nz * s]), e = qRot(b.q, [R.r(.1, .7), 0, 0]); G.echa(b.x + p[0], Yt + R.r(ny * s), b.z + p[2], e[0], R.r(-1, 0), e[2], R.r(.008, .018), c); } }
-      while (b.ks < NB && t >= this.tc(b.ks + b.des) - .18 * T - .11) { const c = this.tc(b.ks++ + b.des) - .18 * T; if (!b.mudo) this.so('rebana', this.vc + .12 * R.n(), clamp(b.x * .22, -.4, .4), .95 + .12 * R.n(), .09, Math.max(0, c - t), 2); }
+      while (b.k < b.nb && t >= this.tc(b.k + b.des) - .006) { const k = b.k++, c = this.color(k, b), h = s / 2 * .985; for (let i = 0; i < ny; i++) for (let a = 0; a < nz; a++) { const y = Yt + (i + .5) * s, z = (a - (nz - 1) / 2) * s, p = qRot(b.q, [s / 2 + .012, 0, z]), e = qRot(b.q, [.25 + .5 * i / ny + R.r(-.1, .15), 0, z * .08 + R.r(-.06, .06)]), j = M.mete(b.x + p[0], y, b.z + p[2], s * .485, e[0], -.4 - .4 * R.n(), e[2], [h, h, h], [b.rx - (k + .5) * s, y, z], c); if (j >= 0) for (let m = 0; m < 4; m++) M.Q[j * 4 + m] = b.q[m]; } for (let a = 0; a < 3; a++) { const p = qRot(b.q, [.02, 0, R.r(-.5, .5) * nz * s]), e = qRot(b.q, [R.r(.1, .7), 0, 0]); G.echa(b.x + p[0], Yt + R.r(ny * s), b.z + p[2], e[0], R.r(-1, 0), e[2], R.r(.008, .018), c); } }
+      while (b.ks < b.nb && t >= this.tc(b.ks + b.des) - .18 * T - .11) { const c = this.tc(b.ks++ + b.des) - .18 * T; if (!b.mudo) this.so('rebana', this.vc + .12 * R.n(), clamp(b.x * .22, -.4, .4), .95 + .12 * R.n(), .09, Math.max(0, c - t), 2); }
     }
     if (t < this.tf && w > .02) this.cama('roce', t < this.t0 - T ? .40 : Math.min(.24, .13 * w), 2, 0, 1);
     this.en *= Math.exp(-dt * this.vd); M.paso(dt); G.paso(dt); this.llueve(M, this.kl); if (t > this.tf + this.cola) this.acaba(2.8);
@@ -37,7 +37,7 @@ class Caudal extends Calma {
   /* barra, su mesa, la boca dorada con la reja y la guillotina entera (sola: sin columnas ni travesaño, los pone el modo) */
   dibBarra(t3, b, t, sola) {
     const { s, ny, nz, Yt, C, NB } = this, [cj, c1] = mallas(t3), H = ny * s, Z = nz * s / 2, xr = -.42, dor = METAL.oro[0], ar = this.mate(ARENA1), p = (...a) => this.pz(b, ...a), ini = this.av(t, b) * s, B = [], J = [], n = C.length;
-    for (let i = 0; i < n; i++) { const c = C[(i + b.giro) % n], a = ini - (i === n - 1 ? NB + 40 : (i + 1) * this.Lb) * s, e = Math.min(ini - i * this.Lb * s, 0), e1 = Math.min(e, xr); if (a < e1 - .003 && e1 > -6.2) { const a1 = Math.max(a, -6.4); B.push(p((a1 + e1) / 2, Yt + H / 2, 0, (e1 - a1) / 2, H / 2 * .995, Z * .995, c, [b.rx + (a1 + e1) / 2 - ini, Yt + H / 2, 0])); } const a2 = Math.max(a, xr); if (e > a2 + .003) for (let i = 0; i < ny; i++) for (let j = 0; j < nz; j++) { const y = Yt + (i + .5) * s, z = (j - (nz - 1) / 2) * s; J.push(p((a2 + e) / 2, y, z, (e - a2) / 2, s / 2 * .972, s / 2 * .972, c, [b.rx + (a2 + e) / 2 - ini, y, z])); } }
+    for (let i = 0; i < n; i++) { const c = C[(i + b.giro) % n], io = ini + b.of * s, a = io - (i === n - 1 ? NB + 40 : (i + 1) * this.Lb) * s, e = Math.min(io - i * this.Lb * s, this.sale ? this.sale(t, b) : 0), e1 = Math.min(e, xr); if (a < e1 - .003 && e1 > -6.2) { const a1 = Math.max(a, -6.4); B.push(p((a1 + e1) / 2, Yt + H / 2, 0, (e1 - a1) / 2, H / 2 * .995, Z * .995, c, [b.rx + (a1 + e1) / 2 - ini, Yt + H / 2, 0])); } const a2 = Math.max(a, xr); if (e > a2 + .003) for (let i = 0; i < ny; i++) for (let j = 0; j < nz; j++) { const y = Yt + (i + .5) * s, z = (j - (nz - 1) / 2) * s; J.push(p((a2 + e) / 2, y, z, (e - a2) / 2, s / 2 * .972, s / 2 * .972, c, [b.rx + (a2 + e) / 2 - ini, y, z])); } }
     t3.pon(cj, B, { ...ar, B: .03 }); t3.pon(c1, J, { ...ar, B: .013 });
     const f = .05, F = [-1, 1].map(k => p(xr, Yt + H / 2 + .02, k * (Z + f), .07, H / 2 + f, f, dor)); F.push(p(xr, Yt + H + f, 0, .07, f, Z + f * 2, dor)); t3.pon(cj, F, { B: .025, me: 1, r: .2 }); const K = []; for (let i = 1; i < nz; i++) K.push(p(xr, Yt + H / 2, i * s - Z, .05, H / 2, .008, ACERO)); for (let i = 1; i < ny; i++) K.push(p(xr, Yt + i * s, 0, .05, .008, Z, ACERO)); t3.pon(c1, K, { me: 1, r: .24, B: .006 });
     const y = Yt - .05 + this.filo(t, b) * (H + .16), top = Yt + (this.to || 2.0), h = this.hh || .42, zc = sola ? Z + .02 : Z + .33;
