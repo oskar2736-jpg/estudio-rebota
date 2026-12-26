@@ -2,7 +2,7 @@
    La frase sale de la semilla, así una misma animación lleva siempre la misma; cfg.fr la cambia por la siguiente. */
 'use strict';
 const TEXTS = {
-  corte: ['The sound of this sand 🤤', 'Wait until it falls apart 😌', 'How many cuts can it take? 🔪', 'Kinetic sand ASMR 🎧'],
+  corte: ['The sound of this sand 🤤', 'Wait for the last block 😌', 'Which color is next? 👇', 'Kinetic sand ASMR 🎧'],
   rejilla: ['Smaller every time 🤤', 'How small can it get? 👀', 'Wait for the last block 😌', 'Listen to those cubes 🎧'],
   vivo: ['Every slice moves the drawing 🤯', 'Watch the drawing come alive 👀', 'Wait for the last slice 😌', 'How is this made of sand? 😳'],
   galletas: ['Sand cookies 🍪🤤', 'Which shape is your favorite? 👇', 'Do not eat them 😅', 'Listen to every cut 🎧'],
@@ -20,8 +20,8 @@ const TEXTS = {
   fabricaN: ['A snow factory that never stops ❄️', 'Will they all fit? 👀', '3,087 tiny cubes 🤯', 'Listen to every slice 🎧'],
   fabricaT: ['A chalk factory that never stops 🏭', 'Will they all fit? 👀', '3,087 tiny cubes 🤯', 'Listen to every slice 🎧'],
   /* con N, de nieve; con T, de tiza: las que no pueden decir «arena» */
-  corteN: ['The sound of this snow 🤤', 'Wait until it falls apart 😌', 'How many cuts can it take? 🔪', 'Fresh snow ASMR ❄️'],
-  corteT: ['The sound of this chalk 🤤', 'Wait until it falls apart 😌', 'How many cuts can it take? 🔪', 'Crushed chalk ASMR 🎧'],
+  corteN: ['The sound of this snow 🤤', 'Wait for the last block 😌', 'Which color is next? 👇', 'Fresh snow ASMR ❄️'],
+  corteT: ['The sound of this chalk 🤤', 'Wait for the last block 😌', 'Which color is next? 👇', 'Crushed chalk ASMR 🎧'],
   galletasN: ['Snow cookies ❄️🤤', 'Which shape is your favorite? 👇', 'Do not eat them 😅', 'Listen to every cut 🎧'],
   galletasT: ['Chalk cookies 🍪🤤', 'Which shape is your favorite? 👇', 'Do not eat them 😅', 'Listen to every cut 🎧'],
   quitanieves: ['What is under the snow? 👀', 'Guess the drawing 👇', 'Fresh snow ASMR ❄️', 'Wait for the last pass 😌'],
@@ -136,7 +136,7 @@ function descripcion(r, k = 0, fr = 0) {
    de 1080 × 1920: queda bajo las pestañas de TikTok y por encima de la animación */
 /* sitio para la frase: [tamaño, cuánto baja, alto del desvanecido]. Casi todos van a tamaño completo y sólo bajan lo justo;
    lo que aun así suba se desvanece antes de llegar a las letras (Gfx.end) */
-const MARCO = {}; for (const [m, ids] of [[[1, 75], 'duroconos duroiris durotriple gympress gymside gymclap gymbite gymfour gymswap gymcross gymwoof gymeq gymbar mace maces crane flail slam saw glove flip blades yoyo eater snake press pressbig pressfast pressrush presspinch presshammer pressdisc presspiston pressroll pressduo presskeys presssplit freeze lines threads rhythm tunnel vault fuse core poly race survive duel bricks bubble classic escape escapex fold grow paint mandala spiro shatter target match mitosis multiply ripple portal'], [[1, 60], 'merge jelly liquid cascade'], [[1, 95], 'magnet'], [[.95, 110], 'sand'], [[1, 120], 'sort'], [[.95, 138], 'plinko'], [[.94, 175], 'territory fission'], [[.88, 160], 'flock'], [[1, 50, 330], 'nova'], [[.92, 130], 'quitanieves apisona'], [[.95, 105], 'milcortes rodillo fabrica cascada tarros torre doble guillotinas palitos caracol'], [[.96, 60], 'zen peine galletas'], [[.90, 150], 'arte']]) for (const i of ids.split(' ')) MARCO[i] = m;
+const MARCO = {}; for (const [m, ids] of [[[1, 75], 'duroconos duroiris durotriple gympress gymside gymclap gymbite gymfour gymswap gymcross gymwoof gymeq gymbar mace maces crane flail slam saw glove flip blades yoyo eater snake press pressbig pressfast pressrush presspinch presshammer pressdisc presspiston pressroll pressduo presskeys presssplit freeze lines threads rhythm tunnel vault fuse core poly race survive duel bricks bubble classic escape escapex fold grow paint mandala spiro shatter target match mitosis multiply ripple portal'], [[1, 60], 'merge jelly liquid cascade'], [[1, 95], 'magnet'], [[.95, 110], 'sand'], [[1, 120], 'sort'], [[.95, 138], 'plinko'], [[.94, 175], 'territory fission'], [[.88, 160], 'flock'], [[1, 50, 330], 'nova'], [[.92, 130], 'quitanieves apisona'], [[.95, 105], 'milcortes rodillo fabrica cascada tarros torre doble guillotinas palitos caracol corte'], [[.96, 60], 'zen peine galletas'], [[.90, 150], 'arte']]) for (const i of ids.split(' ')) MARCO[i] = m;
 const TXT = { w: 1080, h: 220, top: 210, k: 4 / 3, font: '700 70px Figtree,"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif' };
 const cargaLetras = (n = 0) => Promise.all([document.fonts.load('700 74px Figtree', 'Can it escape?'), document.fonts.load('700 88px Unbounded', 'FIGHT 0123')]).then(l => { if (l.every(f => f.length)) window.letrasOk = true; else if (n < 40) return new Promise(r => setTimeout(r, 150)).then(() => cargaLetras(n + 1)); }).catch(() => { });
 const letra = Promise.race([cargaLetras(), new Promise(r => setTimeout(r, 4000))]);

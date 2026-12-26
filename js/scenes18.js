@@ -127,3 +127,72 @@ SCENES.caracol = class extends Caudal {
     t3.acaba(); this.letrero(g, this.M.n + ' CUBES', -735, 100);
   }
 };
+
+/* cuchillo de cocina: el filo mira hacia abajo y la punta hacia +x */
+const cuchillo = (L = 3.6, h = .62, u0 = .45, sube = .92) => { const v = [], x = [], N = 40; for (const s of [1, -1]) { const o = v.length / 10; for (let i = 0; i <= N; i++) { const u = i / N, X = u * L, b = h * sube * Math.pow(Math.max(0, (u - u0) / (1 - u0)), 2.6), t = h - .05 * h * u - h * .02 * u * u; for (let j = 0; j <= 4; j++) { const w = j / 4, y = lerp(b, Math.max(b + .001, t), w), z = s * .030 * Math.min(1, w * 1.7) * (1 - u * .4), n = V3.n([.02, w < .55 ? -.09 : .012, s]); v.push(X, y, z, ...n, u, w, 0, 0); } } for (let i = 0; i < N; i++) for (let j = 0; j < 4; j++) { const p = o + i * 5 + j; x.push(p, p + 5, p + 1, p + 1, p + 5, p + 6); } } { const o = v.length / 10; for (let i = 0; i <= N; i++) { const u = i / N, X = u * L, t = h - .05 * h * u - h * .02 * u * u; for (const s of [1, -1]) v.push(X, t, s * .030 * (1 - u * .4), 0, 1, 0, u, 1, 0, 0); } for (let i = 0; i < N; i++) { const p = o + i * 2; x.push(p, p + 1, p + 2, p + 1, p + 3, p + 2); } } return { v, x }; };
+
+/* ===== Arena cinética: cada cubo entra por unos alambres que lo parten en capas, un peine de cuchillas lo parte de arriba abajo,
+   la mesa lo gira y el cuchillo lo va rebanando al borde: cada rebanada cae hecha cubitos y los colores se amontonan debajo ===== */
+SCENES.corte = class extends Caudal {
+  init() {
+    this.textura(); const { R } = this, v = this.v = this.o('v', () => 1), n = this.n = clamp(Math.round(this.o('n', () => 12)), 6, 12), ny = this.ny = Math.round(n * 5 / 6), nb = 4, s = this.s = 1.8 / n; Object.assign(this, { h: .9, H: ny * s, ju: .012, Yt: 1.36, Yb: -3.75, X: 1.60, Z: .84, xh: -1.44, q9: qEje(0, 1, 0, -PI / 2), rx: R.r(60), ac: 0 });
+    const zE = this.zE = -this.Z + .06; this.zc = zE - .9 - .42;
+    /* un color por cubo, en capas de más oscuro a más claro */
+    let C = this.tinta(4); if (R.chance(.5)) C = C.slice().reverse(); const vi = C.filter(c => Math.min(...c) < .55), V = vi.length ? vi : C; this.fondoDe(V); this.ac = R.pick(V); const m = C.length, d = (a, b) => Math.hypot(...a.map((x, i) => Math.sqrt(x) - Math.sqrt(b[i]))), fi = [];
+    /* el orden en que dos cubos seguidos se distinguen mejor */
+    for (let o = 0; o < m; o++) for (const p of [1, 2, m - 1]) { const l = [...Array(nb)].map((_, i) => C[(o + i * p) % m]); fi.push([Math.min(...l.slice(1).map((c, i) => d(c, l[i]))) + .06 * R.n(), l]); } fi.sort((a, b) => b[0] - a[0]);
+    const os = this.sx ? .62 : .74, cl = this.sx ? .03 : .09; this.C = fi[0][1].map(c => [...Array(5)].map((_, k) => k < 3 ? mul(c, lerp(os, 1, k / 3)) : mixL(c, [1, 1, 1], (k - 2.4) * cl)));
+    let t = -.42; this.B = [.37, .33, .29, .26].map((T, k) => { const e = t, p = e + .92, g = p + .52, f = g + .46, c = f + .40, z = c + (n - 1) * T * 12 / n; t = z + .16; return { k, T: T * 12 / n / v, te: e / v, de: .84 / v, tp: p / v, dp: .27 / v, tg: g / v, dg: .48 / v, tf: f / v, tc: c / v, fin: z / v }; });
+    this.tf = this.B[nb - 1].fin; this.cu = this.B.flatMap(b => [...Array(n)].map((_, k) => ({ c: b.tc + (k - .13) * b.T, k, T: b.T }))); this.ks = 0; this.k = 0; this.fi = new Int16Array(ny);
+    const M = this.M = new Monton(n * n * ny * nb), { X, Z, Yb, Yt } = this; M.roz = .06; this.G = new Migas(700, R, (x, z, y) => z < zE && y > Yt - .1 ? Yt : Yb); this.en = 0; M.toc = salta(this, .026, .10);
+    M.muro = i => { const r = M.r[i], z = M.z[i]; if (M.y[i] > -1) { frena(M, i, .02); if (z - M.oz[i] > .011) M.oz[i] = z - .011; } pared(M.x, M.ox, r, i, X, 1); pared(M.x, M.ox, r, i, -X, -1); pared(M.z, M.oz, r, i, Z, 1); pared(M.z, M.oz, r, i, M.y[i] > Yt - .4 ? zE : -Z, -1); suelo0(M, i, Yb, 1); };
+  }
+  tono(i, k) { return this.C[k][Math.min(4, Math.floor((i + .5) / this.ny * 5))]; }
+  /* sitio del cubo k: los que esperan avanzan en fila detrás del que entra */
+  bx(t, b) { const a = this.B[b.k - 1], x = t < b.te ? 0 : smooth(0, 1, (t - b.te) / b.de * .5 + .5) * 2 - 1; return -2.62 * (1 - x) - (a ? 2.05 * (1 - (t < a.te ? 0 : smooth(0, 1, (t - a.te) / a.de * .5 + .5) * 2 - 1)) : 0); }
+  /* cara de delante: del centro de la mesa al borde, y luego una rebanada por corte */
+  cara(t, b) { const { zc, h, zE, s, n } = this; if (t < b.tc) return lerp(zc + h, zE + s, smooth(b.tf, b.tc - .13 * b.T - .05, t)); const u = (t - b.tc) / b.T, k = Math.min(n - 1, Math.floor(u)) + 1; return zE + s * (k + (k < n ? smooth(.34, .74, u - Math.floor(u)) : 0)); }
+  /* cuchillo: 1 arriba, 0 en la mesa. Sube, espera a que avance el cubo y cae de golpe */
+  filo(t, b) { const u = (t - b.tc) / b.T; if (u < -.30) return 1; if (u > this.n - 1) return easeIO((u - this.n + 1 - .06) / .5); const f = u - Math.floor(u); return f < .06 ? 0 : f < .40 ? easeIO((f - .06) / .34) : f < .70 ? 1 : 1 - Math.pow((f - .70) / .30, 1.6); }
+  hoja(t, b) { return this.Yt - .03 + this.filo(t, b) * (this.H + .16); }
+  /* peine: espera fuera, se coloca encima mientras entra el cubo, lo atraviesa y se va */
+  peine(t, b) { const { H, Yt } = this, a = Yt + H + .14; if (t < b.tp) return a + 3.4 * (1 - easeOut((t - b.te - .1 * b.de) / (b.de * .9))); const u = (t - b.tp) / b.dp; if (u < 1.12) return lerp(a, Yt + .005, smooth(0, 1, u)); return Yt + (H + 3.6) * easeIn((u - 1.12) / 1.9); }
+  suelta(i, k, b) { const { s, n, h, ju, zE, Yt, q9, M, R } = this, y = Yt + (i + .5) * s, lx = h - (k + .5) * s, g = s / 2 * .985, c = this.tono(i, b.k); for (let j = 0; j < n; j++) { const lz = (j - (n - 1) / 2) * (s + ju), x = -lz, m = M.mete(x, y, zE + s / 2 + .014, s * .485, x * .08 + R.r(-.06, .06), -.4 - .4 * R.n(), .25 + .5 * i / this.ny + R.r(-.1, .15), [g, g, g], [this.rx + b.k * 7 + lx, y, lz], c); if (m >= 0) for (let a = 0; a < 4; a++) M.Q[m * 4 + a] = q9[a]; } if (R.chance(.35)) this.G.echa(R.r(-h, h), y, zE + .03, R.r(-.2, .2), R.r(-1, 0), R.r(.1, .7), R.r(.008, .018), c); }
+  update(dt) {
+    const { R, G, M, s, n, ny, h, H, Yt, zc, xh, B, fi } = this, t = this.t; while (this.k < B.length - 1 && t >= B[this.k + 1].te) { this.k++; fi.fill(0); } const b = B[this.k]; this.heat = Math.min(1, t / this.tf) * .6;
+    /* los alambres rozan mientras pasa el cubo; el peine, mientras baja */
+    const x = this.bx(t, b), vx = (x - this.bx(t - dt, b)) / dt; if (vx > .06 && x + h > xh) { this.cama('roce', .12 + .22 * Math.min(1, vx / 3), 2, -.25, 1); if (R.chance(.35)) G.echa(xh + .05, Yt + R.r(H), zc + R.r(-h, h), R.r(.1, .5), R.r(-.6, .1), R.r(-.2, .2), R.r(.008, .018), this.tono(R.i(0, ny - 1), b.k)); }
+    const p = (t - b.tp) / b.dp; if (p > .05 && p < 1) { this.cama('roce', .40 * Math.sin(PI * clamp(p)), 2, 0, .94); if (R.chance(.6)) { const e = R.chance(.5) ? 1 : -1; G.echa(e * (h + .02), Math.max(Yt, this.peine(t, b)) + R.r(.2), zc + R.r(-h, h), e * R.r(.1, .6), R.r(-.3, .4), R.r(-.2, .2), R.r(.008, .018), this.tono(R.i(0, ny - 1), b.k)); } }
+    const en = this.avisa('p' + b.k, b.tp + b.dp * .42, .13); if (en) this.so('rebana', .95, 0, .84 + .06 * R.n(), .12, en, 2);
+    while (this.ks < this.cu.length && t >= this.cu[this.ks].c - .11) { const q = this.cu[this.ks++]; this.so('rebana', (this.sx ? 1 : .86) + .12 * R.n(), .12, .94 + .12 * R.n(), .09, Math.max(0, q.c - t), 2); }
+    if (t > b.tf && t < b.tc - .1) this.cama('roce', .16, 2, 0, 1);
+    const u = (t - b.tc) / b.T, y = this.hoja(t, b); if (u > -.31) for (let i = ny - 1; i >= 0; i--) while (fi[i] < n && (u >= fi[i] || (u > fi[i] - .30 && y < Yt + i * s))) this.suelta(i, fi[i]++, b);
+    this.en *= Math.exp(-dt * 13); M.paso(dt); G.paso(dt); this.llueve(M, this.sx ? .20 : .15); if (t > this.tf + 2.5) this.acaba(2.8);
+  }
+  /* un cubo: entero, en capas o en tiras, según por dónde vaya */
+  cubo(t3, b, t, act) {
+    const { s, n, ny, h, H, Yt, zc, xh, ju, C, fi } = this, [cj, c1] = mallas(t3), ar = this.mate(ARENA1), th = act ? -PI / 2 * easeIO((t - b.tg) / b.dg) : 0, q = qEje(0, 1, 0, th), x = this.bx(t, b), z = act && t > b.tf ? this.cara(t, b) - h : zc, S = [], J = [], yp = act ? (t > b.tp + b.dp ? -9 : t > b.tp ? this.peine(t, b) : 9) : 9, ox = this.rx + b.k * 7;
+    const pon = (L, a, e, y, hy, lz, hz, c) => { if (e - a < .003) return; const m = (a + e) / 2, u = qRot(q, [m, 0, lz]); L.push({ x: x + u[0], y, z: z + u[2], q, s: [(e - a) / 2, hy, hz], c, o: [ox + m, y, lz] }); }, r = clamp(xh - x, -h, h);
+    for (let k = 0; k < 5; k++) { const i0 = Math.ceil(k * ny / 5 - .5), i1 = Math.ceil((k + 1) * ny / 5 - .5); if (i1 > i0) pon(S, -h, r, Yt + (i0 + i1) / 2 * s, (i1 - i0) * s / 2 * .998, 0, h, C[b.k][k]); }
+    for (let i = 0; i < ny; i++) { const y = Yt + (i + .5) * s, c = this.tono(i, b.k), e = act ? h - fi[i] * s : h; if (yp > y) pon(J, r, e, y, s / 2 * .972, 0, h, c); else { const g = ju * clamp((y + s / 2 - yp) / (3 * s)); for (let j = 0; j < n; j++) pon(J, r, e, y, s / 2 * .972, (j - (n - 1) / 2) * (s + g), s / 2 * .972, c); } }
+    t3.pon(cj, S, { ...ar, B: .02 }); t3.pon(c1, J, { ...ar, B: .013 });
+  }
+  render(g) {
+    const t3 = Tres.de(g), t = this.td(g), { s, n, ny, h, H, Yt, Yb, X, Z, zE, zc, xh, ju, B, ac } = this, b = B[this.k], [cj, c1] = mallas(t3), dor = METAL.oro[0]; this.cam(g); this.mira3(t3, g, { an: .36, el: .36, D: 22.0, cy: .32, z: -.55, da: .10, de: .02, dD: 5.3, dy: -1.75 }); this.base(t3, X, Z);
+    /* mesa con plato giratorio */
+    t3.pon(cj, [{ x: -1.5, y: Yt - .19, z: zE - 1.78, s: [3.24, .17, 1.75], c: hex('#d9ad78'), o: [this.rx, 0, 0] }], { B: .05, mat: 'madera', r: .5, rel: .5 }); t3.pon(cj, [[1.62, zE - .16], [-1.62, zE - .16]].map(([x, z]) => ({ x, y: (Yb - .3 + Yt - .3) / 2, z, s: [.08, (Yt - Yb) / 2, .08], c: PLATA })), { B: .05, me: 1, r: .18 });
+    const gi = t > b.tg ? -PI / 2 * easeIO((t - b.tg) / b.dg) : 0; t3.pon(t3.malla('plato', () => Malla.torno([[0, 0, 1], [1.27, 0], [1.29, -.02], [1.29, -.05], [0, -.05, 1]], 96)), [{ y: Yt - .002, z: zc, q: qEje(0, 1, 0, gi), c: ac }], { r: .42 }); t3.pon(c1, [0, 1, 2, 3].map(k => { const a = gi + k * PI / 2 + PI / 4; return { x: Math.sin(a) * 1.18, y: Yt, z: zc + Math.cos(a) * 1.18, q: qEje(0, 1, 0, a), s: [.018, .004, .06], c: BLANCO }; }), { B: .003, r: .4 });
+    /* alambres */
+    const f = .05, zz = h + .10; t3.pon(cj, [...[-1, 1].map(k => ({ x: xh, y: Yt + H / 2 + .05, z: zc + k * zz, s: [.06, H / 2 + .1, f], c: dor })), { x: xh, y: Yt + H + .17, z: zc, s: [.06, f, zz + f], c: dor }], { B: .025, me: 1, r: .2 }); t3.pon(c1, [...Array(ny - 1)].map((_, i) => ({ x: xh, y: Yt + (i + 1) * s, z: zc, s: [.03, .007, zz], c: ACERO })), { me: 1, r: .24, B: .005 });
+    /* cubos: el que se corta y los que esperan */
+    this.cubo(t3, b, t, 1); for (const c of B) if (c.k > this.k && this.bx(t, c) > -5) this.cubo(t3, c, t, 0);
+    /* peine */
+    const yp = this.peine(t, b), hp = H + .06; if (yp < 5.6) { const q = qEje(0, 1, 0, PI / 2), I = []; for (let i = 1; i < n; i++) I.push({ y: yp, z: zc + (i - n / 2) * (s + ju), q, s: [.010, hp, h + .05], c: ACERO }); t3.pon(t3.malla('hoja', guillotina), I, { mat: 'acero', A: [2, 60, 2], r: .2, me: 1, B: 0 }); t3.pon(cj, [{ y: yp + hp + .08, z: zc, s: [h + .12, .10, h + .10], c: ac }], { B: .05, r: .3 }); barra(t3, [0, yp + hp + .1, zc], [0, 9, zc], .10); }
+    /* empujador */
+    const de = .30 / this.v, back = this.cara(t, b) - 2 * h - .07, em = lerp(zc - 3.4, back, t < b.tc ? easeIO((t - b.tf + .22) / .24) : 1 - easeIO((t - b.fin - .06) / de)); if (em > zc - 3.2) { t3.pon(cj, [{ y: Yt + H / 2, z: em, s: [h * .96, H / 2 * .94, .06], c: BLANCO }], { B: .04, r: .3 }); barra(t3, [0, Yt + H / 2, em], [0, Yt + H / 2, em - 4], .09); }
+    /* cuchillo */
+    const L = 2.72, p = easeOut((t - b.tg - .1) / (b.tc - b.tg - .35)) * (1 - easeIn((t - b.fin - .10) / (.45 / this.v))); if (p > .01) { const a = .13 * this.filo(t, b), y = this.hoja(t, b) + (1 - p) * .9, xo = (1 - p) * 3.4, q = qMul(qEje(0, 0, 1, a), qEje(0, 1, 0, PI)), P = [-1.40 + xo + L * Math.cos(a), y + L * Math.sin(a), zE], w = (l, m) => { const u = qRot(q, [l, m, 0]); return { x: P[0] + u[0], y: P[1] + u[1], z: P[2] + u[2], q }; };
+      t3.pon(t3.malla('nakiri', () => cuchillo(L, 1.02, .80, .55)), [{ ...w(0, 0), c: hex('#dfe3e8') }], { mat: 'acero', A: [2, 190, 1], r: .2, me: 1 }); t3.pon(cj, [{ ...w(-.05, .74), s: [.09, .17, .075], c: dor }], { B: .04, me: 1, r: .2 }); t3.pon(cj, [{ ...w(-.72, .74), s: [.62, .15, .10], c: hex('#b98350'), o: [this.rx, 0, 0] }], { B: .08, mat: 'madera', r: .5, rel: .5 }); }
+    this.cubos(t3, g); vitrina(t3, X, -Z - .02, Z + .02, Yb, 3.4); t3.acaba(); this.letrero(g, this.M.n + ' CUBES', -735, 104);
+  }
+};
