@@ -559,6 +559,13 @@ Prueba | Test lab
 Lluvia sobre el panal | Honeycomb rain
 Bloques de miles de piezas brillantes caen sobre una reja y se cuelan por los huecos, en bucle. | Blocks made of thousands of glossy pieces drop onto a grid and pour through the holes, on a loop.
 De 1 a 15.000 cubos | From 1 to 15,000 cubes
+No cabe en el vaso | It won't fit in the glass
+Un bloque intenta entrar en un vaso de cristal. Entero no cabe; en 8.000 cubitos se vierte como el agua y lo llena. | A block tries to get into a glass. Whole, it won't fit; as 8,000 little cubes it pours like water and fills it.
+Bola contra bloque | Ball vs block
+La misma bola cae sobre el mismo bloque. Entero ni se inmuta; en 15.000 cubitos salpica como el agua. | The same ball drops on the same block. Whole, it doesn't flinch; as 15,000 little cubes it splashes like water.
+De bloque a figura | From block to figure
+Figura | Figure
+Empieza siendo un solo cubo. Con cada caída tiene más y más pequeños, hasta que la figura queda perfecta y se deshace. | It starts as a single cube. Every drop has more, smaller cubes, until the figure is perfect and falls apart.
 Rodillos | Rollers
 Cuatro | Four
 El mismo bloque cae una y otra vez, cada vez en trozos más pequeños, hasta que se mueve como si fuera agua. | The same block drops again and again, in smaller and smaller bits, until it moves like water.
