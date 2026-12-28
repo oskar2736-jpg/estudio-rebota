@@ -20,6 +20,7 @@ Sonidos del apartado Prueba, hechos igual, sólo con grabaciones reales de domin
 - cosas blandas (pluf, chuf, goma): 680447, 172489
 - golpe seco (toc): 640204, 847272, 470710
 - madera que se desliza y encaja (desliza, encaja): 649898, un cajón de madera
+- mármol: losas pequeñas que se posan unas en otras (losa): 166081; piedra que roza con piedra (roza): 799521
 
 Las posiciones están en la constante RELAX2 de js/sound.js, con el mismo formato.
 

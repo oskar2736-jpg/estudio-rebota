@@ -106,7 +106,7 @@ SCENES.panal = class extends Estudio {
   mezcla(C) { let o; for (let k = 0; k < 40; k++) { o = this.R.shuffle(C.slice()); if (o.every((c, i) => c !== o[i + 1] && (!o[i + 1] || c.join() !== o[i + 1].join()))) break; } return o; }
   /* bolitas de plástico: el montón que se cuela es un reguero que sube y baja con los choques; el bloque, al dar en la reja, un golpe blando; y las últimas, una a una */
   update(dt) {
-    const [T] = this.TT; if (!T) return; let e = 0; for (let k = -1; k < this.nc; k++) { const u = (this.t - k * this.Pc) * this.v; if (u < 0 || u > T.nf / T.fps) continue; e += this.ev(T, u); if (k < 0) continue; this.toca(k, this.G, u, this.v, (q, x, en) => this.so('tac', clamp(.25 + q / 90, .2, .7), x, this.R.r(.9, 1.15), 0, en)); if (this.G0 === undefined) this.G0 = T.ev.findIndex(a => a[0] > 200) / T.fps; this.toca('b' + k, [[this.G0, 1, 0]], u, this.v, (q, x, en) => this.so('taco', .85, 0, .8, 0, en)); }
+    const [T] = this.TT; if (!T) return; let e = 0; for (let k = -1; k < this.nc; k++) { const u = (this.t - k * this.Pc) * this.v; if (u < 0 || u > T.nf / T.fps) continue; e += this.ev(T, u); if (k < 0) continue; this.toca(k, this.G, u, this.v, (q, x, en) => this.so('tac', clamp(.25 + q / 90, .2, .7), x, this.R.r(.9, 1.15), 0, en)); if (this.G0 === undefined) this.G0 = T.ev.findIndex(a => a[0] > 200) / T.fps; this.toca('b' + k, [[this.G0, 1, 0]], u, this.v, (q, x, en) => this.so('tac', .85, 0, .68, 0, en)); }
     if (e > 4) this.cama('cuentas', .95 * Math.pow(Math.min(1, e / 1500), .42), 2, 0, T.p === 'rod' ? 1.06 : T.p === 'bola' ? .92 : .84);
   }
   render(g) {
@@ -136,9 +136,9 @@ SCENES.cubos = class extends Estudio {
   tramo(t) { let i = 0; while (i < this.TR.length - 1 && t >= this.TR[i + 1].a) i++; return i; }
   /* bloques de madera lacada: con pocos se oye cada golpe; con muchos, el derrumbe entero, más fino cuanto más pequeños */
   update(dt) {
-    if (!this.listo) return; const i = this.tramo(this.t), S = this.TR[i], T = this.TT[i], u = (this.t - S.a) * this.v, n = T.n, G = T.G || (T.G = this.golpes(T, f => T.ev[f][0], n < 3 ? .04 : n < 8 ? .10 : .5, n < 8 ? .09 : .16, f => T.ev[f][2]));
-    this.toca(i, G, u, this.v, (q, x, en) => this.so(n > 8 ? 'tac' : 'taco', clamp(.30 + .45 * Math.pow(q, .6), .15, 1) * (n > 8 ? .7 : n > 4 ? .8 : 1), x, ({ 1: .74, 2: .86, 4: 1 }[n] || 1.1) * this.R.r(.95, 1.06), 0, en));
-    const e = this.ev(T, u); if (n > 4 && e > .004) this.cama(n > 16 ? 'cuentas' : 'tacos', .95 * Math.pow(Math.min(1, e / 1.5), .5), 2, 0, n > 16 ? .8 : n > 8 ? 1.22 : .96);
+    if (!this.listo) return; const i = this.tramo(this.t), S = this.TR[i], T = this.TT[i], u = (this.t - S.a) * this.v, n = T.n, G = T.G || (T.G = this.golpes(T, f => T.ev[f][0], n < 3 ? .04 : n < 8 ? .10 : .5, n < 8 ? .13 : .16, f => T.ev[f][2]));
+    this.toca(i, G, u, this.v, (q, x, en) => this.so('tac', clamp(.12 + .62 * Math.pow(q, .6), .12, 1) * (n > 8 ? .7 : n > 4 ? .8 : 1), x, ({ 1: .66, 2: .74, 4: .84 }[n] || 1) * this.R.r(.97, 1.03), 0, en));
+    const e = this.ev(T, u); if (n > 4 && e > .004) this.cama('cuentas', .95 * Math.pow(Math.min(1, e / 1.5), .5), 2, 0, n > 16 ? .8 : n > 8 ? .76 : .72);
   }
   render(g) {
     const t3 = Tres.de(g), t = this.td(g); this.cam(g); if (!this.listo) return; const i = this.tramo(t), S = this.TR[i], T = this.TT[i], [cj, c1] = mallas(t3), P = this.P, me = P[4], co = hex(P[3]), esc = this.ob === 'escalera', D = esc ? 25.5 : 19.4, el = esc ? .17 : .15, cx = esc ? -1.1 : 0, cy = esc ? 3.8 : 3.7, pul = { mat: 'plastico', r: me ? .16 : .3, me };
