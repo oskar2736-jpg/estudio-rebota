@@ -555,6 +555,32 @@ Nieve | Snow
 Tiza | Chalk
 Rapidez | Speed
 Arena cinética | Kinetic sand
+Prueba | Test lab
+Lluvia sobre el panal | Honeycomb rain
+Bloques de miles de piezas brillantes caen sobre una reja y se cuelan por los huecos, en bucle. | Blocks made of thousands of glossy pieces drop onto a grid and pour through the holes, on a loop.
+De 1 a 8.000 cubos | From 1 to 8,000 cubes
+El mismo bloque cae una y otra vez, cada vez en trozos más pequeños, hasta que se mueve como si fuera agua. | The same block drops again and again, in smaller and smaller bits, until it moves like water.
+De duro a blando | From hard to soft
+El mismo objeto intenta pasar cinco veces, cada vez más blando: al principio se atasca y al final se escurre. | The same object tries to get through five times, softer every time: first it gets stuck, in the end it slips away.
+Piezas | Pieces
+Barritas en panal | Rods in honeycomb
+Barritas en cuadros | Rods in squares
+Bolas en triángulos | Balls in triangles
+Bolas en cuadros | Balls in squares
+Bolas en panal | Balls in honeycomb
+Dados en panal | Dice in honeycomb
+Cae sobre | Drops onto
+Cono | Cone
+Escalera | Stairs
+Pasa por | Goes through
+Rodillos | Rollers
+Clavijas | Pegs
+Material | Material
+Oro | Gold
+Cromo | Chrome
+Cobre | Copper
+Laca | Lacquer
+No he podido cargar esta animación. Comprueba la conexión y pulsa Repetir. | Could not load this animation. Check your connection and press Replay.
 Cubos de arena que se parten en capas y en tiras, giran y caen hechos miles de cubitos bajo el cuchillo. | Sand cubes split into layers and strips, turn, and fall as thousands of tiny cubes under the knife.
 Trozos por lado | Pieces per side
 Bloque por la reja | Block through the grid

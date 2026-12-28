@@ -84,7 +84,7 @@ async function montarVideo({ pedir, w, h, fps, sound, on, stop }, V, A) {
   const parar = () => { if (stop && stop()) throw new Error('cancelado'); }, tramos = [];
   // primera pasada sin dibujar: da los golpes y la duración exacta, y el sonido se calcula mientras se dibuja
   let total = 0, clock = performance.now(); for (let i = 0, make; (make = pedir(i, total)); i++) {
-    const ev = [], r = make(e => ev.push(e)); while (!r.sc.done && r.n < 120 * 130) { r.step(); if ((r.n & 31) === 0 && performance.now() - clock > 20) { await pausa(); parar(); clock = performance.now(); } }
+    const ev = [], r = make(e => ev.push(e)); if (r.sc.prep) await r.sc.prep; while (!r.sc.done && r.n < 120 * 130) { r.step(); if ((r.n & 31) === 0 && performance.now() - clock > 20) { await pausa(); parar(); clock = performance.now(); } }
     const nf = Math.ceil(r.n * DT / r.speed * fps); tramos.push({ make, ev, t0: total, nf, dur: nf / fps, speed: r.speed }); total += nf / fps;
   }
   // Chrome en Android no comparte archivos de más de 50 MB: en los vídeos largos se baja la calidad lo justo para caber
@@ -95,7 +95,7 @@ async function montarVideo({ pedir, w, h, fps, sound, on, stop }, V, A) {
   let err = null, salen = 0; const enc = new VideoEncoder({ output: (c, m) => { salen++; try { mux.addVideoChunk(c, m); } catch (e) { err = err || e; } }, error: e => err = e }); enc.configure(V.cfg); const us = 1e6 / fps; let k = 0;
   try {
     for (const { make, nf } of tramos) {
-      const run = make(() => { }), per = run.speed / fps / DT; let acc = 1; g.reset(); g.marco(marcoDe(run.id, run.texto)); g.text(run.texto ? lienzoFrase(run.texto, MODE[run.id].cae) : null);
+      const run = make(() => { }); if (run.sc.prep) await run.sc.prep; const per = run.speed / fps / DT; let acc = 1; g.reset(); g.marco(marcoDe(run.id, run.texto)); g.text(run.texto ? lienzoFrase(run.texto, MODE[run.id].cae) : null);
       for (let q = 0; q < nf; q++) {
         while (acc >= 1 - 1e-7 && !run.sc.done) { run.step(); acc -= 1; }
         g.begin(run.look, clamp(acc)); run.sc.draw(g); g.end();

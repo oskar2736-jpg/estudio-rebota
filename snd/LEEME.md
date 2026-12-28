@@ -11,3 +11,13 @@ De Freesound (cada una con licencia CC0 comprobada en su página, https://freeso
 Las posiciones de cada sonido están en la constante RELAX de js/sound.js. El tercer número de cada una es su momento fuerte (segundos desde el principio del trozo): el reproductor adelanta el trozo lo justo para que ese momento caiga exactamente en el contacto que se ve.
 
 (La foto de arena de tex/arena.webp, que da el grano y las grietas a los modos Relax, es una imagen generada con Higgsfield y convertida en mosaico sin costuras.)
+
+# prueba.mp3
+
+Sonidos del apartado Prueba, hechos igual, sólo con grabaciones reales de dominio público (CC0 1.0, comprobada en la página de cada una, https://freesound.org/s/NÚMERO/). Las lluvias de piezas son la suma de muchos golpes sueltos de verdad, cada uno a su tiempo.
+- piezas de plástico (tac, cuentas): 345511, 721043, 833732
+- bloques de madera (taco, tacos): 746613, 746614, 873306
+- cosas blandas (pluf, chuf, goma): 680447, 172489
+- golpe seco (toc): 640204, 847272, 470710
+
+Las posiciones están en la constante RELAX2 de js/sound.js, con el mismo formato.

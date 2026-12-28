@@ -37,17 +37,17 @@ vec3 estudio(vec3 d,float r){ float y=d.y; vec3 c=mix(Gnd,Sky,smoothstep(-.12-r,
   c+=Kc*1.15*panel(d,Lk,normalize(cross(Lk,vec3(0.,1.,.01))),vec2(.42,.55),r)/(1.+3.*r);
   vec3 l=normalize(vec3(-Lk.x*1.4,.35,Lk.z*.4)); c+=Kc*.62*panel(d,l,normalize(cross(vec3(0.,1.,0.),l)),vec2(.13,1.1),r)/(1.+3.*r);
   l=normalize(vec3(Lk.x,.10,-.8)); c+=Kc*.45*panel(d,l,normalize(cross(vec3(0.,1.,0.),l)),vec2(.2,.8),r)/(1.+3.*r); return c; }
-float sombra(vec3 P,vec3 N,float ndl){ vec3 q=(LP*vec4(P+N*Lr.y*2.2,1.)).xyz*.5+.5; if(q.x<0.||q.y<0.||q.x>1.||q.y>1.||q.z>1.) return 1.; float a=ign(gl_FragCoord.xy)*6.283, z=q.z-Lr.w, m=0., k=0., e=1./float(Nt.x); vec2 h=vec2(cos(a),sin(a)), h0=h;
+float sombra(vec3 P,vec3 N,float ndl){ vec3 q=(LP*vec4(P+N*Lr.y*2.2,1.)).xyz*.5+.5; if(q.x<0.||q.y<0.||q.x>1.||q.y>1.||q.z>1.) return 1.; float a=ign(gl_FragCoord.xy+tt)*6.283, z=q.z-Lr.w, m=0., k=0., e=1./float(Nt.x); vec2 h=vec2(cos(a),sin(a)), h0=h;
   for(int i=0;i<Nt.x;i++){ float d=textureLod(Z1,q.xy+h*sqrt((float(i)+.5)*e)*Lr.x,0.).r; if(d<z){ m+=d; k++; } h=AU*h; } if(k<.5) return 1.;
   float w=clamp((z-m/k)*Lr.z,Lr.y*.35/2.,Lr.x), v=0.; e=1./float(Nt.y); h=h0; for(int i=0;i<Nt.y;i++){ v+=textureLod(Z1s,vec3(q.xy+h*sqrt((float(i)+.5)*e)*w,z),0.); h=AU*h; } return v*e; }
 /* cuánto cielo se ve: mira desde arriba qué hay más alto alrededor */
-float cielo(vec3 P,vec3 N,float R){ vec3 q=(UP*vec4(P+N*R*.05,1.)).xyz*.5+.5; if(q.x<0.||q.y<0.||q.x>1.||q.y>1.) return 1.; float a=ign(gl_FragCoord.xy+31.)*6.283, v=0., e=1./float(Nt.z); vec2 h=vec2(cos(a),sin(a));
+float cielo(vec3 P,vec3 N,float R){ vec3 q=(UP*vec4(P+N*R*.05,1.)).xyz*.5+.5; if(q.x<0.||q.y<0.||q.x>1.||q.y>1.) return 1.; float a=ign(gl_FragCoord.xy+31.+tt)*6.283, v=0., e=1./float(Nt.z); vec2 h=vec2(cos(a),sin(a));
   for(int i=0;i<Nt.z;i++){ float r=sqrt((float(i)+.5)*e); float d=textureLod(ZU,q.xy+h*(r*R/(2.*S.y)),0.).r, up=(q.z-d)*S.x, l=up/(r*R+R*.12); v+=clamp(l*1.1,0.,1.)*mix(1.,.55,r); h=AU*h; } return 1.-v*e/.80; }
 float dgx(float h,float a){ float d=h*h*(a*a-1.)+1.; return a*a/(3.1416*d*d); }
 vec3 aces(vec3 x){ x*=.82; return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.); }
 vec3 bg(vec2 f){ vec2 u=f/A2.xy; return mix(Bg1,Bg0,smoothstep(0.,1.,u.y+.10*(u.x-.5))); }
 MATDEC
-void main(){ vec3 N=normalize(vN), V=normalize(E-vP), P=vP; if(!gl_FrontFacing) N=-N; int m=int(K.x+.5); vec3 b=vC.rgb; float r=K.y, me=K.z, ao=1., ss=0., sp=1., hb=0.; vec3 g=vec3(0.), em=vec3(0.); float alfa=al;
+void main(){ vec3 N=normalize(vN), V=normalize(E-vP), P=vP; if(!gl_FrontFacing) N=-N; int m=int(K.x+.5); vec3 b=vC.rgb; float r=K.y, me=K.z, ao=1., ss=0., sp=1., hb=0., hu=1.; vec3 g=vec3(0.), em=vec3(0.); float alfa=al;
   if(m==14){ float nv=abs(dot(N,V)), f=.05+.95*pow(1.-nv,4.); vec3 c=estudio(reflect(-V,N),.06)*(.35+.65*f); float a=clamp(.05+f*.75,0.,.9)*al; o=vec4(mix(aces(b),aces(c),clamp(f*1.6+.25,0.,1.))*a,a); return; }
   if(m==9){ float s=sombra(P,vec3(0.,1.,0.),1.), a=cielo(P,vec3(0.,1.,0.),A.x); vec3 c=bg(gl_FragCoord.xy); c*=mix(vec3(1.),mix(C2,vec3(1.),s),A.y)*mix(1.,a,A.z); vec3 R=reflect(-V,vec3(0.,1.,0.)); o=vec4(aces(c),1.); return; }
 MATSRC
@@ -60,11 +60,11 @@ MATSRC
   dif+=b*(1.-me)*Gnd*.22*max(0.,-N.y)*oc;
   vec3 R=reflect(-V,N), H=normalize(Lk+V); float a=max(r*r,.003), so=clamp(oc*1.15-.05,0.,1.); vec3 sv=estudio(R,r)*F*mix(so,1.,.12);
   sv*=mix(.35,1.,mix(s,1.,smoothstep(.9,.2,max(0.,dot(R,Lk))))); if(r>.25) sv+=F*Kc*dgx(max(0.,dot(N,H)),a)*max(0.,nl)*s*.22; if(ter) sv*=.38;
-  vec3 c=dif+sv+em; if(fog>0.) c=mix(c,bg(gl_FragCoord.xy),smoothstep(A.w,A.w*1.8,length(E-P))*fog);
+  vec3 c=(dif+sv+em)*hu; if(fog>0.) c=mix(c,bg(gl_FragCoord.xy),smoothstep(A.w,A.w*1.8,length(E-P))*fog);
   c=aces(c*expo); o=vec4(c,1.)*alfa; }`;
 
 /* cada material añade su trozo: cambia color (b), rugosidad (r), metal (me), oclusión (ao), pendiente del relieve (g) */
-const MAT = { liso: 0, hormigon: 1, marmol: 2, arena: 3, madera: 4, terrazo: 5, fondo: 9, acero: 10, luz: 11, cristal: 14, nieve: 15, tiza: 16 };
+const MAT = { liso: 0, hormigon: 1, marmol: 2, arena: 3, madera: 4, terrazo: 5, fondo: 9, acero: 10, luz: 11, cristal: 14, nieve: 15, tiza: 16, plastico: 6, gelatina: 7 };
 const MATDEC = `
 #define GRAD(f,p,e) (vec3(f(p+vec3(e,0.,0.)),f(p+vec3(0.,e,0.)),f(p+vec3(0.,0.,e)))-f(p))/e
 float granos(vec3 p){ vec4 a=n4(p), b=n4(p*2.17+3.3); return a.x*.6+b.y*.4; }
@@ -88,6 +88,10 @@ const MATSRC = `
       float h=(f.r-.5)*9.4; vec3 sa=b/max(max(b.r,b.g),max(b.b,.02)); b*=mix(vec3(1.),sa,clamp(-h*.22,0.,.6)); b*=clamp(1.+.24*h,.30,1.6)*(.92+.16*nz(q*3.4)); b*=1.-(vW!=0.?.25:.7)*(1.-f.a); b=mix(b,vec3(1.),smoothstep(1.2,2.2,h)*.30); b*=1.+.20*bo; b=mix(b,vec3(dot(b,vec3(.3,.6,.1))),.12*bo);
       g=rot(vQ,vec3(0.,fx.b-.5,fx.g-.5)*w.x+vec3(fy.g-.5,0.,fy.b-.5)*w.y+vec3(fz.g-.5,fz.b-.5,0.)*w.z)*5.6; ss=.8; sp=.4; }
     else { b*=.80+.42*smoothstep(.2,.85,t); b=mix(b,vec3(1.),smoothstep(.93,.99,n4(q*e*1.7+9.).z)*.30); b*=1.-(vW!=0.?.14:.55)*smoothstep(.80,.93,n4(q*e*.46).y); b*=1.+.16*bo; b=mix(b,vec3(dot(b,vec3(.3,.6,.1))),.10*bo); g=(vec3(z.y,z.z,z.w)-.5)*1.+(y.yzw-.5)*.8; g+=GRAD(nz,q*5.,.2)*.25; ss=.8; sp=.4; } }
+  /* plástico, laca o metal pulido de estudio: sin textura; A.x hace que se hunda en la oscuridad por debajo del suelo */
+  else if(m==6){ if(A.x>0.) hu=smoothstep(-A.x,A.y,vP.y); if(A.z>0.){ vec4 z=n4(q*A.z); g=(z.yzw-.5)*.6; r=clamp(r+(fbm(q*3.)-.5)*.14,.03,1.); } ss=.35; }
+  /* gelatina o caramelo: la luz la atraviesa, más clara en los bordes finos */
+  else if(m==7){ float nv0=abs(dot(N,V)); vec3 rf=refract(-V,N,.80); vec3 d=estudio(rf,.35); b=mix(b*1.05,b*b*.8,nv0*.6); em=b*d*(.42+.35*pow(1.-nv0,2.))+b*b*Kc*.18*pow(max(0.,dot(-V,Lk)*.5+.5),2.); ss=1.3; }
   else if(m==4){ vec3 w=vec3(q.x*.55,q.y*4.,q.z*4.); float f=fbm(w*1.3+vec3(0.,0.,fbm(w*.5)*2.)), l=abs(fract((q.z*2.2+fbm(vec3(q.x*.35,q.y*2.,q.z*1.5))*2.6))-.5)*2.; float h=nz(vec3(q.x*3.,q.y*70.,q.z*70.)); b*=mix(vec3(1.06,1.05,1.04),vec3(.74,.62,.50),smoothstep(.35,1.,l)*.62+f*.25)*(.90+.16*h); g=vec3(0.,h-.5,f-.5)*.12; }
   else if(m==5){ b*=.95+.08*fbm(q*6.); float e=A.w>0.?A.w:5.; vec3 p=q*e; vec4 z=n4(p); float k=.0; for(int i=0;i<3;i++){ vec3 h=p*(1.+float(i)*.9)+float(i)*13.7; vec4 y=n4(h); float t=smoothstep(.70,.735,y.x); b=mix(b,i==0?C2:i==1?C3:vec3(.95,.93,.9),t); h*=1.; } g=(n4(q*60.).xyz-.5)*.05; ss=.35; }
   else if(m==10){ float h=nz(vec3(q.x*A.x,q.y*A.y,q.z*A.z)); b*=.92+.12*h; r=clamp(r+(h-.5)*.16,.05,1.); if(A.w>0.) b=mix(b,.55+.45*cos(6.2831853*(q.x*.28+q.y*.35+vec3(.05,.38,.68))),.85)*.95; g=rot(vQ,vec3((h-.5)*.10*step(A.x,A.y),(h-.5)*.10*step(A.y,A.x),0.)); }
@@ -168,7 +172,8 @@ class Tres {
   /* lo mismo para cientos de piezas guardadas en listas de números (M: Monton o Migas), sin crear objetos en cada fotograma */
   lote(m, M, i0, n, al, k = {}) { const n0 = this.ni || 0; n = Math.min(n, this.cap - n0); if (n <= 0) return; M.vuelca(this.ia, n0 * 20, i0, n, al); this.ni = n0 + n; this.L.push({ m, i: n0, n, k }); }
   fija(m, i) { const gl = this.gl; gl.bindVertexArray(m.vao); gl.bindBuffer(gl.ARRAY_BUFFER, this.ib); for (let k = 0; k < 5; k++) { gl.enableVertexAttribArray(3 + k); gl.vertexAttribPointer(3 + k, 4, gl.FLOAT, false, 80, i * 80 + k * 16); gl.vertexAttribDivisor(3 + k, 1); } }
-  acaba() {
+  /* post: recibe el fotograma ya dibujado (this.o) en vez de pasarlo a «main» (lo usa el revelado de estudio.js) */
+  acaba(post) {
     const gl = this.gl, g = this.g, o = this.o3, [an, n1, n2, n3] = Tres.CAL[g.fino ? 3 : Tres.nv]; g.flush(); const esc = Math.min(1, an / Math.max(1, g.w * W / g.vw)); this.lienzo(Math.max(2, Math.round(g.w * esc)), Math.max(2, Math.round(g.h * esc)));
     gl.bindBuffer(gl.ARRAY_BUFFER, this.ib); gl.bufferSubData(gl.ARRAY_BUFFER, 0, this.ia, 0, (this.ni || 0) * 20); this.ni = 0; gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.depthMask(true); gl.disable(gl.CULL_FACE);
     const dib = d => { this.fija(d.m, d.i); gl.drawElementsInstanced(gl.TRIANGLES, d.m.n, gl.UNSIGNED_INT, 0, d.n); }, recorta = k => k.mat === 'luz' && k.A && k.A[0] > 0;
@@ -184,6 +189,6 @@ class Tres {
     };
     let p = null, ya = new Set(); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); for (const d of this.L) { const k = d.k, A = k.A || [0, 0, 0, 0], al = k.al ?? 1, q = recorta(k) ? this.pr2() : this.p; if (q !== p) { p = q; if (ya.has(q)) gl.useProgram(q.p); else { pone(q); ya.add(q); } } gl.uniform4f(p.K, MAT[k.mat || 'liso'], k.r ?? .5, k.me || 0, k.rel || 0); gl.uniform4f(p.A, A[0], A[1] || 0, A[2] || 0, A[3] || 0); gl.uniform3fv(p.C2, k.C2 || [.2, .2, .2]); gl.uniform3fv(p.C3, k.C3 || [.8, .6, .3]); gl.uniform1f(p.B, k.B || 0); gl.uniform1f(p.al, al); gl.uniform1f(p.fog, k.fog || 0); tx(5, k.tm || this.t0); if (al < 1) { gl.enable(gl.BLEND); if (k.nz) gl.depthMask(false); } dib(d); if (al < 1) { gl.disable(gl.BLEND); gl.depthMask(true); } }
     for (const u of [3, 4, 6]) gl.bindSampler(u, null); gl.bindVertexArray(null); gl.disable(gl.DEPTH_TEST); gl.bindFramebuffer(gl.READ_FRAMEBUFFER, this.fm); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, this.o.f); gl.blitFramebuffer(0, 0, this.w, this.h, 0, 0, this.w, this.h, gl.COLOR_BUFFER_BIT, gl.NEAREST); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-    g.bind('main'); gl.disable(gl.BLEND); const q = g.P.text; gl.useProgram(this.pc || (this.pc = g.prog(VS_FULL, GL_HEAD + 'in vec2 u; uniform sampler2D T; out vec4 o; void main(){ o=vec4(texture(T,u).rgb,1.); }', 'T').p)); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.o.t); gl.uniform1i(gl.getUniformLocation(this.pc, 'T'), 0); g.full(); gl.enable(gl.BLEND); g.lleno = true;
+    if (post) return post(this); g.bind('main'); gl.disable(gl.BLEND); const q = g.P.text; gl.useProgram(this.pc || (this.pc = g.prog(VS_FULL, GL_HEAD + 'in vec2 u; uniform sampler2D T; out vec4 o; void main(){ o=vec4(texture(T,u).rgb,1.); }', 'T').p)); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.o.t); gl.uniform1i(gl.getUniformLocation(this.pc, 'T'), 0); g.full(); gl.enable(gl.BLEND); g.lleno = true;
   }
 }
