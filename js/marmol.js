@@ -1,4 +1,4 @@
-/* marmol.js: una figura de mármol cortada en láminas cae desde arriba sobre su hueco. Si no llega alineada, choca y se queda encima; al 100 %, sus láminas
+/* marmol.js: una figura de mármol cortada en láminas cae sobre una base que gira. Si no llega alineada, choca, rebota y se va; al 100 %, sus láminas
    se cuelan entre las otras y entra entera. Las figuras son fórmulas de volumen: de cada una se saca el contorno de cada lámina */
 'use strict';
 
@@ -154,8 +154,48 @@ const TORREM = [
   ['#2a2f4a', '#14172b', ['negroro', 'marino', 'negro'], ['calacata', 'miel', 'rosa'], 'negroro'], ['#ffe2b0', '#efb968', ['crema', 'carrara', 'crema'], ['rojo', 'turquesa', 'marino'], 'crema'], ['#f9d3df', '#eb9cb8', ['carrara', 'rosa', 'carrara'], ['chicle', 'negro', 'coral'], 'calacata'], ['#dfe4ea', '#a9b4c2', ['negro', 'gris', 'negro'], ['carrara', 'limon', 'coral'], 'gris'],
   ['#17433f', '#0a2422', ['calacata', 'salvia', 'crema'], ['turquesa', 'miel', 'verde'], 'negroro'], ['#ffd9bd', '#f2a67a', ['marino', 'azul', 'marino'], ['crema', 'coral', 'calacata'], 'calacata'], ['#d6f0f2', '#8fcdd2', ['carrara', 'turquesa', 'calacata'], ['limon', 'chicle', 'azul'], 'carrara'], ['#4a2338', '#26101d', ['ciruela', 'negroro', 'ciruela'], ['rosa', 'calacata', 'miel'], 'negroro'], ['#eef0e2', '#c3cba6', ['salvia', 'crema', 'salvia'], ['rojo', 'verde', 'miel'], 'crema'], ['#e3ddd4', '#b9ab99', ['negro', 'carrara', 'negroro'], ['calacata', 'gris', 'carrara'], 'crema'],
 ];
-const PRECIS = [60, 90, 99, 99.9, 100], YPIE = .62;
+const PRECIS = [50, 75, 90, 99, 99.9, 100], YPIE = .62;
 
+/* una pieza rígida que cae sobre una base que gira: choca, rebota, vuelca y rueda. La base, el pie y el suelo son volúmenes; se miran los puntos de la
+   pieza contra ellos y los de la base contra la pieza. Todo en local: x, y, z de la pieza respecto a su centro de masas */
+class Rigida {
+  constructor(F, N, YP) {
+    this.f = F.f; this.b = N.f; this.YP = YP; const [X, Y, Z] = F.G.slice(1), e = .085; let n = 0, cx = 0, cy = 0, cz = 0; const V = []; for (let x = -X + e / 2; x < X; x += e) for (let y = e / 2; y < Y; y += e) for (let z = -Z + e / 2; z < Z; z += e) if (F.f(x, y, z) < 0) { n++; cx += x; cy += y; cz += z; V.push([x, y, z]); }
+    const c = this.c = [cx / n, cy / n, cz / n]; let a = 0, b = 0, d = 0, h = 0, i = 0, j = 0; for (const [x0, y0, z0] of V) { const x = x0 - c[0], y = y0 - c[1], z = z0 - c[2], q = e * e / 12; a += y * y + z * z + 2 * q; b += x * x + z * z + 2 * q; d += x * x + y * y + 2 * q; h -= x * y; i -= x * z; j -= y * z; } [a, b, d, h, i, j] = [a, b, d, h, i, j].map(q => q / n);
+    const D = a * (b * d - j * j) - h * (h * d - i * j) + i * (h * j - b * i); this.J = [b * d - j * j, i * j - h * d, h * j - i * b, i * j - h * d, a * d - i * i, h * i - a * j, h * j - i * b, h * i - a * j, a * b - h * h].map(q => q / D);
+    /* puntos: de cada casilla, el más salido */
+    const pts = (L, w, o) => { const m = new Map(), v = L.v; for (let k = 0; k < v.length; k += 10) { const q = [v[k] - o[0], v[k + 1] - o[1], v[k + 2] - o[2]], id = Math.floor(q[0] / w) + ',' + Math.floor(q[1] / w) + ',' + Math.floor(q[2] / w), l = Math.hypot(...q), g = m.get(id); if (!g || g[3] < l) m.set(id, [...q, l]); } return [...m.values()]; };
+    this.P = pts(F.L, .13, c); this.B = pts(N.L, .15, [0, .4, 0]).map(q => [q[0], q[1] + .4, q[2]]).filter(q => q[1] > .05); this.rm = Math.max(...this.P.map(q => q[3])); this.rb = Math.max(...this.B.map(q => Math.hypot(q[0], q[2]))); this.hb = Math.max(...this.B.map(q => q[1]));
+  }
+  /* pie redondo con su escalón, y el suelo */
+  pie(x, y, z) { const l = Math.hypot(x, z); return Math.min(y, Math.max(l - 1.62, y - .48), Math.max(l - 1.47, y - this.YP)); }
+  suelta(x, y, z, q, v, w) { this.x = [x, y, z]; this.q = q; this.v = v; this.w = w; this.mv = 0; this.n1 = new Float64Array(this.P.length); this.n2 = new Float64Array(this.P.length); this.n3 = new Float64Array(this.B.length); }
+  /* un paso de h segundos con la base en el ángulo a y girando a o. Devuelve la fuerza del golpe más fuerte */
+  paso(h, a, o, G) {
+    const { x, v, w, q, c, J, f, b, YP } = this, [i, j, k, l] = q, R = [1 - 2 * (j * j + k * k), 2 * (i * j - k * l), 2 * (i * k + j * l), 2 * (i * j + k * l), 1 - 2 * (i * i + k * k), 2 * (j * k - i * l), 2 * (i * k - j * l), 2 * (j * k + i * l), 1 - 2 * (i * i + j * j)], C = Math.cos(a), S = Math.sin(a), K = [], e = .004, H = Math.hypot; v[1] -= G * h; const mv = this.mv += (H(...v) + H(...w) * this.rm + Math.abs(o) * 1.9) * h;
+    const cerca = x[1] - this.rm < YP + this.hb && H(x[0], x[2]) - this.rm < this.rb;
+    for (let n = 0; n < this.P.length; n++) {
+      if (mv < this.n1[n] && (mv < this.n2[n] || !cerca)) continue; const u = this.P[n], X = R[0] * u[0] + R[1] * u[1] + R[2] * u[2] + x[0], Y = R[3] * u[0] + R[4] * u[1] + R[5] * u[2] + x[1], Z = R[6] * u[0] + R[7] * u[1] + R[8] * u[2] + x[2];
+      if (mv >= this.n1[n]) { const d = this.pie(X, Y, Z); if (d >= 0) this.n1[n] = mv + d * .9; else { const g = [this.pie(X + e, Y, Z) - d, this.pie(X, Y + e, Z) - d, this.pie(X, Y, Z + e) - d], m = H(...g) || 1; K.push({ p: [X, Y, Z], n: g.map(q => q / m), d: -d, o: Y > .2 ? o : 0, m: Y > .2 ? .34 : .5 }); } }
+      if (cerca && mv >= this.n2[n]) { const U = C * X - S * Z, W = S * X + C * Z, T = Y - YP, d = b(U, T, W); if (d >= 0) this.n2[n] = mv + d * .6; else { const p = b(U + e, T, W) - d, r = b(U, T + e, W) - d, s = b(U, T, W + e) - d, m = H(p, r, s) || 1; K.push({ p: [X, Y, Z], n: [(C * p + S * s) / m, r / m, (C * s - S * p) / m], d: -d * e / m, o, m: .30 }); } }
+    }
+    if (cerca) for (let n = 0; n < this.B.length; n++) {
+      if (mv < this.n3[n]) continue; const u = this.B[n], X = C * u[0] + S * u[2] - x[0], Y = u[1] + YP - x[1], Z = C * u[2] - S * u[0] - x[2], U = R[0] * X + R[3] * Y + R[6] * Z + c[0], T = R[1] * X + R[4] * Y + R[7] * Z + c[1], W = R[2] * X + R[5] * Y + R[8] * Z + c[2], d = f(U, T, W); if (d >= 0) { this.n3[n] = mv + d * .6; continue; }
+      const p = f(U + e, T, W) - d, r = f(U, T + e, W) - d, s = f(U, T, W + e) - d, m = -H(p, r, s) || 1; K.push({ p: [X + x[0], Y + x[1], Z + x[2]], n: [(R[0] * p + R[1] * r + R[2] * s) / m, (R[3] * p + R[4] * r + R[5] * s) / m, (R[6] * p + R[7] * r + R[8] * s) / m], d: d * e / m, o, m: .30 });
+    }
+    /* unos pocos contactos bien repartidos bastan */
+    let go = 0; if (K.length) {
+      K.sort((a, b) => b.d - a.d); const L = []; for (const q of K) { if (L.length > 13) break; if (L.every(t => H(t.p[0] - q.p[0], t.p[1] - q.p[1], t.p[2] - q.p[2]) > .16)) L.push(q); }
+      const M = [0, 1, 2].map(r => [0, 1, 2].map(s => { let t = 0; for (let m = 0; m < 3; m++) for (let n = 0; n < 3; n++) t += R[r * 3 + m] * J[m * 3 + n] * R[s * 3 + n]; return t; })), por = u => [M[0][0] * u[0] + M[0][1] * u[1] + M[0][2] * u[2], M[1][0] * u[0] + M[1][1] * u[1] + M[1][2] * u[2], M[2][0] * u[0] + M[2][1] * u[1] + M[2][2] * u[2]], cr = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], dt = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+      const vel = t => { const { r, p, o } = t; return [v[0] + w[1] * r[2] - w[2] * r[1] - o * p[2], v[1] + w[2] * r[0] - w[0] * r[2], v[2] + w[0] * r[1] - w[1] * r[0] + o * p[0]]; }, da = (n, u, s) => { v[0] += n[0] * s; v[1] += n[1] * s; v[2] += n[2] * s; w[0] += u[0] * s; w[1] += u[1] * s; w[2] += u[2] * s; };
+      for (const t of L) { t.r = [t.p[0] - x[0], t.p[1] - x[1], t.p[2] - x[2]]; const n = t.n, a = Math.abs(n[0]) > .7 ? [0, 1, 0] : [1, 0, 0]; let t1 = cr(n, a); const l = H(...t1); t1 = t1.map(q => q / l); t.E = [n, t1, cr(n, t1)].map(n => { const rn = cr(t.r, n), u = por(rn); return { n, u, k: 1 / (1 + dt(rn, u)), s: 0 }; }); const vn = dt(vel(t), n); go = Math.max(go, -vn); t.vb = Math.max(vn < -.55 ? -.56 * vn : 0, Math.min(.5, .06 * Math.max(0, t.d - .004) / h)); }
+      for (let it = 0; it < 8; it++) for (const t of L) { const A = t.E[0]; let s = Math.max(0, A.s + (t.vb - dt(vel(t), A.n)) * A.k); da(A.n, A.u, s - A.s); A.s = s; const lm = t.m * A.s; for (let m = 1; m < 3; m++) { const B = t.E[m]; s = clamp(B.s - dt(vel(t), B.n) * B.k, -lm, lm); da(B.n, B.u, s - B.s); B.s = s; } }
+    }
+    const tv = Math.min(1, 8.5 / (H(...v) || 1)), tw = Math.min(1, 13 / (H(...w) || 1)) * (1 - .22 * h); for (let m = 0; m < 3; m++) { v[m] *= tv; w[m] *= tw; x[m] += v[m] * h; } const [A, B, D] = w.map(q => q * h / 2), Q = [i + A * l + B * k - D * j, j + B * l + D * i - A * k, k + D * l + A * j - B * i, l - A * i - B * j - D * k], m = 1 / H(...Q); this.q = Q.map(q => q * m); return go;
+  }
+  /* sitio donde dibujar la malla */
+  sitio() { const [i, j, k, l] = this.q, [a, b, c] = this.c, tx = 2 * (j * c - k * b), ty = 2 * (k * a - i * c), tz = 2 * (i * b - j * a); return [this.x[0] - (a + l * tx + j * tz - k * ty), this.x[1] - (b + l * ty + k * tx - i * tz), this.x[2] - (c + l * tz + i * ty - j * tx)]; }
+}
 SCENES.pliega = class extends Ablanda {
   init() {
     const { R } = this; this.v = this.o('v', () => 1); this.gr = this.o('gr', () => R.pick(['m', 'm', 'm', 'c', 'a', 'o', 'n'])); const P = this.P = R.pick(TORREM), a = hex(P[0]), b = hex(P[1]), lum = a[0] * .3 + a[1] * .59 + a[2] * .11; this.gi = R.pick([1, -1]);
@@ -163,36 +203,41 @@ SCENES.pliega = class extends Ablanda {
     /* la figura cae en su hueco, o sobre su gemela: la misma figura con las láminas contrarias, y al encajar queda entera a dos colores */
     this.hu = this.o('hu', () => R.pick(['hueco', 'hueco', 'gemela'])); const ge = this.hu === 'gemela', f = R.pick(Object.keys(FIGUR).filter(k => (this.gr === 'm' || FIGUR[k][4] === this.gr) && (!ge || FIGUR[k][5]))), n = R.pick(Object.keys(NIDOS)), G = talla3(FIGUR[f], ge ? 1.52 : 1.86, ge ? 1.22 : 1.08), o = () => [R.r(0, 40), R.r(0, 40), R.r(0, 40)];
     const nb = R.pick(P[2]), cb = hex(MARMO[nb][0]), lej = k => { const c = hex(k); return Math.hypot(...c.map((v, i) => Math.sqrt(v) - Math.sqrt(cb[i]))) - .12; }; /* dos mármoles que se distingan bien */
-    this.pt = [{ L: Lama.hace(ge ? 'g' + f : 'n' + n, ge ? G : NIDOS[n], 0), m: MARMO[nb], o: o() }, { L: Lama.hace((ge ? 'g' : 'f') + f, G, 1), m: MARMO[R.pick(P[3].filter(k => k !== nb && lej(MARMO[k][0]) > .10).concat(P[3].some(k => lej(MARMO[k][0]) > .10) ? [] : ['negro', 'coral', 'verde']))], o: o() }];
+    this.pt = [{ L: Lama.hace(ge ? 'g' + f : 'n' + n, ge ? G : NIDOS[n], 0), f: (ge ? G : NIDOS[n])[0], m: MARMO[nb], o: o() }, { L: Lama.hace((ge ? 'g' : 'f') + f, G, 1), f: G[0], G, m: MARMO[R.pick(P[3].filter(k => k !== nb && lej(MARMO[k][0]) > .10).concat(P[3].some(k => lej(MARMO[k][0]) > .10) ? [] : ['negro', 'coral', 'verde']))], o: o() }];
     this.la = R.pick([1, -1]); this.fz3 = this.ensaya(ge); this.endT = this.fz3.T / this.v; this.fadeT = .001; this.TT = []; this.listo = true;
   }
-  /* ensaya las cinco caídas de una vez. M: 120 veces por segundo, [altura, corrimiento, giro, balanceo] de la pieza; gol: [momento, fuerza, ¿final?]; roz: cuánto roza */
+  /* calcula todas las tomas de una vez. La base no para de girar; la pieza cae, choca, rebota y se va o se queda encima, y se corta a la siguiente con el
+     mismo plano. El número es lo que coincide el giro de la pieza con el de la base: sólo si llega clavada, se cuela.
+     M: 120 veces por segundo, [x, y, z, giro de la pieza (4), giro de la base]; gol: [momento, fuerza, ¿final?]; roz: cuánto roza; in4: [corte, golpe, reposo] */
   ensaya(ge) {
-    const [N, F] = this.pt.map(q => q.L), H = 1 / 240, G = 11.5, M = [], gol = [], roz = [], in4 = [], dx = PRECIS.map(p => (1 - p / 100) * Lama.P * this.la), gi = [.46, .15, .014, 0, 0].map((q, i) => q * this.la * (i % 2 ? -1 : 1)), su = YPIE - F.y0, te = PRECIS.map((_, k) => Math.max(su, YPIE + Lama.apoyo(N, 0, F, k < 2 ? 0 : k === 4 ? dx[3] : dx[k], k < 2 ? Lama.P * 1.6 : undefined))), y1 = Math.max(...te) + (ge ? 1.05 : 1.25), pr = te[4] - su, suav = k => k * k * k * (k * (k * 6 - 15) + 10);
-    let t = 0, n = 0, y = y1, a = 0, va = 0, X = dx[0], W = gi[0]; const paso = s => { t += H; if (n++ % 2) { M.push([y, X, W, a]); roz.push(s || 0); } }, mece = () => { va += (-190 * a - 9 * va) * H; a += va * H; };
-    PRECIS.forEach((pc, k) => {
-      if (k) { const ys = y, D = k === 4 ? 1.05 : .86, m = D / H; for (let s = 1; s <= m; s++) { const u = s / m, b = suav(clamp((u - .30) / .66)); y = lerp(ys, y1, suav(clamp(u / .86))); X = lerp(dx[k - 1], dx[k], b); W = lerp(gi[k - 1], gi[k], b); mece(); paso(); } }
-      for (let s = 0; s < (k === 4 ? .55 : k ? .14 : .34) / H; s++) { mece(); paso(); }
-      const t0 = t; let v = 0, g1 = 0, fin = 0; if (k < 4) {
-        while (!g1 || t < g1 + (k ? .86 : 1.0)) { v -= G * H; y += v * H; if (y <= te[k]) { y = te[k]; if (v < -.35) { gol.push([t, -v, 0]); if (!g1) { g1 = t; va += (k % 2 ? -1 : 1) * .055 * -v; } v *= -.24; } else v = 0; } mece(); paso(); }
+    const { R } = this, [N, F] = this.pt.map(q => q.L), H = 1 / 480, G = 11.5, U = PRECIS.length - 1, M = [], gol = [], roz = [], in4 = [], su = YPIE - F.y0, te = Math.max(su, YPIE + Lama.apoyo(N, 0, F, 0, Lama.P * 1.6)), y1 = te + (ge ? 1.15 : 1.35), pr = te - su, W = .62 * this.la, C = new Rigida(this.pt[1], this.pt[0], YPIE), tc = (Math.sqrt(1 + 2 * G * (y1 - te)) - 1) / G; let t = 0, n = 0;
+    for (let k = 0; k <= U; k++) {
+      while (n % 4) n++, t += H; const t0 = t; let g1 = 0, fin = 0, ul = -1, fu = 0; const fi = this.gi * .42 - W * .55 + (k < U ? R.r(-.25, .25) : 0), fa = (1 - PRECIS[k] / 100) * PI / 2, a0 = fi - Math.sign(W) * fa - W * tc;
+      if (k < U) {
+        /* cae un poco ladeada: menos cuanto más se acerca al cien */
+        const b = [.44, .38, .32, .26, .20][k] * R.r(.8, 1.15), d = R.r(0, TAU), s = Math.sin(b / 2), q0 = [Math.cos(d) * s, 0, Math.sin(d) * s, Math.cos(b / 2)], c = Math.cos(fi / 2), z = Math.sin(fi / 2), q = [q0[0] * c - q0[2] * z, q0[3] * z, q0[2] * c + q0[0] * z, q0[3] * c], lx = R.r(-.18, .18), lz = R.r(-.18, .18); C.suelta(lx, y1 + C.c[1], lz, q, [0, -1, 0], [R.r(-.5, .5), R.r(-.2, .2), R.r(-.5, .5)]);
+        for (;;) { const a = a0 + W * (t - t0), go = C.paso(H, a, W, G); t += H; if (go > .55) { if (!g1) g1 = t; if (t - ul > .075) { gol.push([t, go, 0]); ul = t; } else { const q = gol[gol.length - 1]; q[1] = Math.max(q[1], go); } } if (!g1 && t > t0 + 1.2) g1 = t; if (++n % 4 === 0) { M.push([...C.sitio(), ...C.q, a + W * H]); roz.push(0); } if (Math.hypot(C.x[0], C.x[2]) > 3.1) fu += H; if (g1 && (t > g1 + 1.65 || fu > .10 && t > g1 + .9) && n % 4 === 0) break; }
       } else {
-        /* las láminas se cruzan: entra frenada por el roce y baja sin prisa hasta el fondo */
-        const vm = Math.max(.75, pr / 1.7); while (!fin || t < fin + 2.5) { v -= G * H; if (y < te[4]) { if (!g1) g1 = t; const h = clamp((te[4] - y) / .10); if (v < -vm) v += (-vm - v) * (1 - Math.exp(-H * 42 * h)); } y += v * H; if (y <= su) { y = su; if (!fin) { fin = t; gol.push([t, -v, 1]); } v = 0; } paso(!fin && y < te[4] ? -v : 0); }
+        /* las láminas se cruzan: entra frenada por el roce, ya girando con la base, y baja sin prisa hasta el fondo */
+        const vm = Math.max(.75, pr / 1.7); let y = y1, v = -1, a = a0, g = fi, w = W; while (!fin || t < fin + 2.4) { v -= G * H; if (y < te) { if (!g1) g1 = t; const h = clamp((te - y) / .10); if (v < -vm) v += (-vm - v) * (1 - Math.exp(-H * 42 * h)); } y += v * H; if (y <= su) { y = su; if (!fin) { fin = t; gol.push([t, -v, 1]); } v = 0; } if (g1) w += (W * .34 - w) * H * 1.1; a += w * H; if (g1) g = a; t += H; if (++n % 4 === 0) { M.push([0, y, 0, 0, Math.sin(g / 2), 0, Math.cos(g / 2), a]); roz.push(!fin && y < te ? -v : 0); } }
       } in4.push([t0, g1, fin || t]);
-    }); return { M, gol, roz, in4, T: t, alto: y1 + F.y1, fin: su + F.y1 };
+    } return { M, gol, roz, in4, T: t, alto: y1 + F.y1, fin: su + F.y1, W };
   }
-  lee3(A, u) { const f = clamp(u * 120, 0, A.length - 1.001), i = f | 0, k = f - i; return Array.isArray(A[0]) ? A[i].map((q, j) => lerp(q, A[i + 1][j], k)) : lerp(A[i], A[i + 1], k); }
+  /* qué toma se ve en el momento u */
+  toma(u) { const I = this.fz3.in4; let n = 0; while (n < I.length - 1 && u >= I[n + 1][0] - 1e-6) n++; return n; }
+  /* valor entre dos muestras, sin mezclar nunca dos tomas */
+  lee3(A, u) { const I = this.fz3.in4, n = this.toma(u), f = clamp(u * 120, Math.round(I[n][0] * 120), A.length - 1.001), i = f | 0, c = I[n + 1], j = c && i + 1 >= Math.round(c[0] * 120) ? i : i + 1, k = f - i; return Array.isArray(A[0]) ? A[i].map((q, m) => lerp(q, A[j][m], k)) : lerp(A[i], A[j], k); }
   update(dt) {
-    const E = this.fz3, u = this.t * this.v; this.gs ||= new Set(); E.gol.forEach(([t, w, f], n) => { if (u < t - .12 || u > t + .05 || this.gs.has(n)) return; this.gs.add(n); this.so('losa', f ? 1 : clamp(.12 + w * .19, .1, 1.2), 0, (f ? .72 : .80) * this.R.r(.98, 1.02), 0, Math.max(1e-4, (t - u) / this.v - .012)); });
+    const E = this.fz3, u = this.t * this.v; this.gs ||= new Set(); E.gol.forEach(([t, w, f], n) => { if (u < t - .12 || u > t + .05 || this.gs.has(n)) return; this.gs.add(n); this.so('losa', f ? 1 : clamp(.14 + w * .24, .1, 1.4), 0, (f ? .72 : .80) * this.R.r(.98, 1.02), 0, Math.max(1e-4, (t - u) / this.v - .012)); });
     const s = this.lee3(E.roz, u); if (s > .05) this.cama('roza', .9 * Math.pow(Math.min(1, s / 1.1), .7), 2, 0, .96);
   }
   render(g) {
-    const t3 = Tres.de(g), t = this.td(g), E = this.fz3, u0 = clamp(t * this.v, 0, E.T), P = this.P, Q = this.pt, cil = cil3(t3), OR = hex(METAL3.oro), met = { mat: 'plastico', r: .16, me: 1 }; this.cam(g); const su = k => k * k * (3 - 2 * k), [, ge, pl] = E.in4[4], k = su(clamp((u0 - ge + .1) / (pl - ge + .7))), alt = E.alto + .12, D0 = Math.max(12.9, alt * 2.84), D1 = Math.max(11.8, E.fin * 5.0), D = lerp(D0, D1, k), cy = lerp(alt * .615, E.fin * .70, k), el = lerp(.30, .40, k), mm = q => ({ mat: 'marmol', r: .17, C2: mixL(hex(q[0]), hex(q[1]), .62), C3: OR, ...(q[2] ? { A: [1, 0, 0, 0] } : {}), rel: .25 }), pie = MARMO[P[4]], L = Q.map(q => t3.malla('torre' + q.L.id, () => q.L));
+    const t3 = Tres.de(g), t = this.td(g), E = this.fz3, u0 = clamp(t * this.v, 0, E.T), P = this.P, Q = this.pt, cil = cil3(t3), OR = hex(METAL3.oro), met = { mat: 'plastico', r: .16, me: 1 }; this.cam(g); const su = k => k * k * (3 - 2 * k), UL = E.in4.length - 1, [, ge, pl] = E.in4[UL], n = this.toma(u0), [t0, gp] = E.in4[n], k = su(clamp((u0 - ge + .1) / (pl - ge + .7))), alt = E.alto + .12, D0 = Math.max(12.9, alt * 2.84), D1 = Math.max(11.8, E.fin * 5.0), D = lerp(D0, D1, k), cy = lerp(alt * .615, E.fin * .70, k), el = lerp(.30, .40, k), mm = q => ({ mat: 'marmol', r: .17, C2: mixL(hex(q[0]), hex(q[1]), .62), C3: OR, ...(q[2] ? { A: [1, 0, 0, 0] } : {}), rel: .25 }), pie = MARMO[P[4]], L = Q.map(q => t3.malla('torre' + q.L.id, () => q.L));
     Revelado.foto(t3, g, (t3, d) => {
-      const u = Math.max(0, u0 - d * this.v), a = this.gi * (.56 - .20 * u / E.T); t3.empieza({ ...this.F0, ojo: [Math.sin(a) * Math.cos(el) * D, cy + Math.sin(el) * D, Math.cos(a) * Math.cos(el) * D], centro: [0, cy, 0], campo: 27, R: 4.2, C: [0, 2.0, 0], luz: [-this.gi * .8, 1.25, .70], ao: .95, blando: 1.2, banda: .5 }); this.lugar3(t3, u / this.v);
-      const [y, x, w, b] = this.lee3(E.M, u), q = [Math.sin(b / 2) * Math.cos(w / 2), Math.sin(w / 2) * Math.cos(b / 2), -Math.sin(w / 2) * Math.sin(b / 2), Math.cos(w / 2) * Math.cos(b / 2)]; t3.pon(cil, [{ y: .24, s: [1.62, .24, 1.62], c: hex(pie[0]), o: [3, 1, 2] }, { y: .53, s: [1.47, .09, 1.47], c: hex(pie[0]), o: [7, 1, 2] }], mm(pie)); t3.pon(t3.malla('toroT', () => toro3(1.51, .045)), [{ y: .46, c: OR }], met);
-      t3.pon(L[0], this.oculta ? [] : [{ y: YPIE, c: hex(Q[0].m[0]), o: Q[0].o }], mm(Q[0].m)); t3.pon(L[1], [{ x, y: y + Math.abs(Math.sin(b)) * .30, q, c: hex(Q[1].m[0]), o: Q[1].o }], mm(Q[1].m));
+      const u = Math.max(t0, u0 - d * this.v), w0 = u - t0, a = this.gi * (.52 - (n === UL ? .026 : .016) * w0); t3.empieza({ ...this.F0, ojo: [Math.sin(a) * Math.cos(el) * D, cy + Math.sin(el) * D, Math.cos(a) * Math.cos(el) * D], centro: [0, cy, 0], campo: 27, R: 4.2, C: [0, 2.0, 0], luz: [-this.gi * .8, 1.25, .70], ao: .95, blando: 1.2, banda: .5 }); this.lugar3(t3, u / this.v);
+      const [x, y, z, a1, a2, a3, a4, b] = this.lee3(E.M, u), l = 1 / Math.hypot(a1, a2, a3, a4), qb = [0, Math.sin(b / 2), 0, Math.cos(b / 2)]; t3.pon(cil, [{ y: .24, s: [1.62, .24, 1.62], q: qb, c: hex(pie[0]), o: [3, 1, 2] }, { y: .53, s: [1.47, .09, 1.47], q: qb, c: hex(pie[0]), o: [7, 1, 2] }], mm(pie)); t3.pon(t3.malla('toroT', () => toro3(1.51, .045)), [{ y: .46, c: OR }], met);
+      t3.pon(L[0], this.oculta ? [] : [{ y: YPIE, q: qb, c: hex(Q[0].m[0]), o: Q[0].o }], mm(Q[0].m)); t3.pon(L[1], [{ x, y, z, q: [a1 * l, a2 * l, a3 * l, a4 * l], c: hex(Q[1].m[0]), o: Q[1].o }], mm(Q[1].m));
     }, { foco: D - .7, ap: .010, mx: .007, velo: [.80, .88] });
-    let n = 0; while (n < 4 && u0 >= E.in4[n + 1][0] - .42) n++; const gp = E.in4[n][1], pc = PRECIS[n], cae = u0 >= gp, col = !cae ? [1, .72, .20] : n === 4 ? [.18, .80, .44] : [.94, .25, .27]; this.barra(g, pc + '%', 1 + (cae ? .14 * Math.exp(-(u0 - gp) * 8) : 0), Math.max(.06, pc / 100), col, 0);
+    const cae = u0 >= gp, pc = cae ? PRECIS[n] : clamp(Math.floor(PRECIS[n] - Math.abs(E.W) * (gp - u0) / (PI / 2) * 100), 0, 99), col = !cae ? [1, .72, .20] : n === UL ? [.18, .80, .44] : [.94, .25, .27]; this.barra(g, pc + '%', 1 + (cae ? .14 * Math.exp(-(u0 - gp) * 8) : 0), Math.max(.06, pc / 100), col, 0);
   }
 };

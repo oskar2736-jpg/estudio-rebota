@@ -567,7 +567,7 @@ El mismo objeto baja cinco veces por un recorrido largo, cada vez más blando: a
 Circuito | Course
 Encaje exacto | Exact fit
 ¿Encaja el mármol? | Will the marble fit?
-Una figura de mármol cortada en láminas cae desde arriba, choca y no entra. Lo intenta una y otra vez, hasta que al 100 % encaja entera. Hay más de 80 figuras. | A marble figure cut into slats drops from above, hits and does not go in. It tries again and again, until at 100% it fits completely. Over 80 figures.
+Una figura de mármol cortada en láminas cae sobre una base que no para de girar. Si no llega clavada, rebota y sale rodando; al 100 %, se cuela y encaja entera. Hay más de 80 figuras. | A marble figure cut into slats drops onto a base that never stops spinning. If it is not spot on, it bounces and rolls away; at 100%, it slips in and fits completely. Over 80 figures.
 Encaja en | Fits into
 Un bloque | A block
 Su gemela | Its twin
