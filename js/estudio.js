@@ -14,7 +14,7 @@ const Toma = {
   /* se guardan las últimas usadas, sin pasar de unos 90 MB */
   poda() { let q = 0; for (const [k, p] of [...Toma.m].reverse()) { const t = p.t; q += t ? (t.d ? t.d.byteLength : t.N * (t.nk || 7) * 2 * t.nf) / 1e6 : 0; if (q > 90 && t) Toma.m.delete(k); } },
   lee(b) {
-    const u = new Uint8Array(b), hl = new Uint32Array(b, 0, 1)[0], h = JSON.parse(new TextDecoder().decode(u.subarray(4, 4 + hl))); let p = 4 + hl; if (h.tot) return Flujo.lee(h, u, p); if (h.TH) return Sabana.lee(h, u, p); const { N, nf, nk = 7 } = h, get = () => { let v = u[p++]; if (v >= 254) { v = u[p] | u[p + 1] << 8; p += 2; } return v & 1 ? -((v + 1) >> 1) : v >> 1; };
+    const u = new Uint8Array(b), hl = new Uint32Array(b, 0, 1)[0], h = JSON.parse(new TextDecoder().decode(u.subarray(4, 4 + hl))); let p = 4 + hl; if (h.tot) return Flujo.lee(h, u, p); if (h.TH) return Sabana.lee(h, u, p); if (h.VI) return Ladrillos.lee(h, u, p); const { N, nf, nk = 7 } = h, get = () => { let v = u[p++]; if (v >= 254) { v = u[p] | u[p + 1] << 8; p += 2; } return v & 1 ? -((v + 1) >> 1) : v >> 1; };
     const D = h.D = Array.from({ length: nf }, () => new Int16Array(N * nk)); for (let k = 0; k < nk; k++) for (let f = 0; f < nf; f++) { const a = D[f], b1 = f ? D[f - 1] : null, b2 = f > 1 ? D[f - 2] : b1; if (!f) { let q = 0; for (let i = 0, j = k; i < N; i++, j += nk) a[j] = q = q + get(); } else if (f === 1) for (let i = 0, j = k; i < N; i++, j += nk) a[j] = b1[j] + get(); else for (let i = 0, j = k; i < N; i++, j += nk) a[j] = 2 * b1[j] - b2[j] + get(); }
     return h;
   },

@@ -563,6 +563,29 @@ No cabe en el vaso | It won't fit in the glass
 Un bloque intenta entrar en un vaso de cristal. Entero no cabe; en 8.000 cubitos se vierte como el agua y lo llena. | A block tries to get into a glass. Whole, it won't fit; as 8,000 little cubes it pours like water and fills it.
 Bola contra bloque | Ball vs block
 La misma bola cae sobre el mismo bloque. Entero ni se inmuta; en 15.000 cubitos salpica como el agua. | The same ball drops on the same block. Whole, it doesn't flinch; as 15,000 little cubes it splashes like water.
+De líquido a sólido | From liquid to solid
+De sólido a líquido | From solid to liquid
+Un personaje hecho de piezas cae una y otra vez. Al 5 % se derrite como la miel y al 100 % se monta y aguanta entero. También al revés. | A character made of bricks drops again and again. At 5% it melts like honey; at 100% it builds itself and stays whole. Also in reverse.
+Personaje | Character
+Sentido | Direction
+Chico con cascos | Boy with headphones
+Pirata | Pirate
+Cocinera pulpo | Octopus cook
+Tiburón grumete | Shark deckhand
+Loro artillero | Cannon parrot
+Espantapájaros | Scarecrow
+Guerrero | Warrior
+Espadachina | Swordswoman
+Samurái | Samurai
+Mago | Wizard
+Chica zorro | Fox girl
+Ninja | Ninja
+Robot gigante | Giant robot
+Robot | Robot
+Minero | Miner
+Astronauta | Astronaut
+Unicornio | Unicorn
+Monstruo | Monster
 De bloque a figura | From block to figure
 Figura | Figure
 Empieza siendo un solo cubo. Con cada caída tiene más y más pequeños, hasta que la figura queda perfecta y se deshace. | It starts as a single cube. Every drop has more, smaller cubes, until the figure is perfect and falls apart.
