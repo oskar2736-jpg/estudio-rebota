@@ -22,3 +22,7 @@ Sonidos del apartado Prueba, hechos igual, sólo con grabaciones reales de domin
 - madera que se desliza y encaja (desliza, encaja): 649898, un cajón de madera
 
 Las posiciones están en la constante RELAX2 de js/sound.js, con el mismo formato.
+
+# Acabado suave
+
+A las dos pistas se les ha dado el mismo repaso, sobre las mismas grabaciones y sin mover ningún tiempo: el arranque de cada golpe se redondea (de 1-3 ms a 3-12 ms), los agudos que raspan bajan entre 5 y 11 dB, los graves cálidos suben un poco y, en Prueba, se añade un reflejo cortísimo de cerca (no es una sala).

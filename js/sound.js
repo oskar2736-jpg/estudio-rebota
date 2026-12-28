@@ -91,7 +91,7 @@ const ASMR = (() => {
 const REP = { desliza: 'roce', encaja: 'pof', cuentas: 'reguero', tacos: 'reguero', goma: 'roce', tac: 'pof', taco: 'pof', pluf: 'pof', chuf: 'pof', toc: 'pof', cruje: 'rebana', rueda: 'roce', rasca: 'roce', vierte: 'reguero' }; for (const n of ['arena', 'roce', 'rebana', 'pof', 'reguero', 'derrumbe', 'cruje']) for (const x of 'NT') REP[n + x] = REP[n] || n; for (const n in REP) ASMR[n] = ASMR[REP[n]];
 Object.assign(FXS, ASMR);
 /* igualan el volumen entre materiales: la arena es continua y suena más llena que un golpe suelto */
-const FXV = { desliza: 2.1, encaja: 1.8, cuentas: 1.4, tacos: 1.35, goma: 2.3, tac: 1.1, taco: 1.15, pluf: 2, chuf: 2, toc: 1.7, arena: 1.3, roce: 1.3, reguero: 1.3, rebana: .92, rebanaN: 1.12, pof: .72, derrumbe: 1.15, tabla: .5, cruje: 1.1, rueda: .95, rasca: 1.2, vierte: 1.2 }; for (const n in REP) FXV[n] ||= FXV[n.slice(0, -1)];
+const FXV = { desliza: 2.3, encaja: 1.3, cuentas: 1.4, tacos: 1.35, goma: 2, tac: .95, taco: .95, pluf: 1.55, chuf: 1.75, toc: 1.4, arena: 1.3, roce: 1.3, reguero: 1.3, rebana: .92, rebanaN: 1.12, pof: .72, derrumbe: 1.15, tabla: .5, cruje: 1.1, rueda: .95, rasca: 1.2, vierte: 1.2 }; for (const n in REP) FXV[n] ||= FXV[n.slice(0, -1)];
 const FXN = { punch: 3, clang: 3, zap: 2, blast: 2, shatter: 3, pop: 4, bloop: 3, tick: 3 };
 /* Relax suena con grabaciones de verdad (dominio público, ver snd/LEEME.md) en un solo archivo: [segundo en que empieza, duración, momento fuerte],
    contado desde el chasquido que lleva delante. El momento fuerte es lo que se clava al corte que se ve. Lo calculado en ASMR sólo hace de repuesto si el archivo no llega. */
@@ -197,11 +197,11 @@ class Player {
   static buf(key, make) { const m = Player._b || (Player._b = new Map()); let b = m.get(key); if (!b) { const q = make(), d = Array.isArray(q) ? q : [q]; b = new AudioBuffer({ length: d[0].length, sampleRate: SR, numberOfChannels: d.length }); d.forEach((x, i) => b.copyToChannel(x, i)); m.set(key, b); } return b; }
   static note(ins, m) { let i = 0; for (let k = 0; k < BASES.length; k++) if (Math.abs(BASES[k] - m) < Math.abs(BASES[i] - m)) i = k; return [Player.buf('n' + ins + '_' + i, () => synth(INSTR[ins], BASES[i])), Math.pow(2, (m - BASES[i]) / 12)]; }
   /* prepara todos los sonidos en otro hilo (js/warm.js); si no se puede, se calculan al usarlos */
-  static warm(order) { try { const w = new Worker('js/warm.js?v=24'); w.onmessage = ({ data: [k, a, b, r] }) => { if (k === 'fin') w.terminate(); else if (k === 'ir') Player.ir(r, [a, b]); else Player.buf(k, () => b ? [a, b] : a); }; w.onerror = () => w.terminate(); w.postMessage(order); } catch (e) { } }
+  static warm(order) { try { const w = new Worker('js/warm.js?v=25'); w.onmessage = ({ data: [k, a, b, r] }) => { if (k === 'fin') w.terminate(); else if (k === 'ir') Player.ir(r, [a, b]); else Player.buf(k, () => b ? [a, b] : a); }; w.onerror = () => w.terminate(); w.postMessage(order); } catch (e) { } }
   /* grabaciones de Relax: se piden una vez y sustituyen a lo calculado */
   static graba() {
     return Player._g || (Player._g = (async () => {
-      const v = await Promise.all([['relax.mp3?v=7', RELAX, n => !RELAX2[n]], ['prueba.mp3?v=2', RELAX2, () => true]].map(async ([f, T, si]) => {
+      const v = await Promise.all([['relax.mp3?v=8', RELAX, n => !RELAX2[n]], ['prueba.mp3?v=3', RELAX2, () => true]].map(async ([f, T, si]) => {
         const a = await (await fetch('snd/' + f)).arrayBuffer(), c = new OfflineAudioContext(2, 1, 48000), b = await new Promise((s, n) => { const p = c.decodeAudioData(a, s, n); if (p) p.catch(n); }), R = b.sampleRate, x = b.getChannelData(0); let m = 0, k = 0; for (let i = 0; i < .27 * R; i++) if (Math.abs(x[i]) > m) { m = Math.abs(x[i]); k = i; }
         const o = []; for (const n in T) if (si(n)) T[n].forEach(([t, d], i) => { const s = Math.max(0, Math.round(k + t * R)), l = d * R | 0, q = new AudioBuffer({ length: l, sampleRate: R, numberOfChannels: 2 }); for (let c = 0; c < 2; c++) q.copyToChannel(b.getChannelData(Math.min(c, b.numberOfChannels - 1)).subarray(s, s + l), c); o.push(['f' + n + i, q]); }); return o;
       })), M = Player._b || (Player._b = new Map()); for (const [k, q] of v.flat()) M.set(k, q); Player.fu = 1; Score.tramo = RELAX.roce[0][1] - .4; return true;
@@ -231,7 +231,7 @@ class Player {
     if (e.k === 'n') { const [b, r] = Player.note(e.ins, e.m); this.apaga(this.play(b, when, r, e.v * .5 * (e.m < 55 ? 1.15 : e.m > 80 ? .75 : 1), e.p), when, e.c); }
     else if (e.k === 'f' && ASMR[e.n]) {      // de cerca: sin sala ni compresor; suave, para que el limitador no llegue a tocarlo
       const M = this.cm || (this.cm = {}); if ((e.c || e.q != null) && !M[e.n]) { M[e.n] = this.ctx.createGain(); M[e.n].gain.value = 0; M[e.n].connect(this.seco); }
-      if (e.q != null) return M[e.n].gain.setTargetAtTime(e.q, when, e.q ? .018 : .05);
+      if (e.q != null) return M[e.n].gain.setTargetAtTime(e.q, when, e.q ? .03 : .08);
       const v = e.v * .8 * (FXV[e.n] || 1); if (!e.c) return e.su ? this.suave(e, when, v) : this.toque(e, when, v); const g = this.play(Player.buf('f' + e.n + e.i, () => FXS[e.n](e.i)), when, e.r, v, e.p, M[e.n], e.a || 0), m = M[e.n]; if (e.a && m._u) for (const q of m._u) { q.gain.setTargetAtTime(0, when, .02); try { q._s.stop(when + .16); } catch (x) { } } m._u = e.a ? [g] : [...(m._u || []).slice(-1), g];
     }
     else if (e.k === 'f') { this.play(Player.buf('f' + e.n + e.i, () => FXS[e.n](e.i)), when, e.r, e.v * .62, e.p); }
