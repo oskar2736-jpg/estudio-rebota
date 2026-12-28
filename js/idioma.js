@@ -567,10 +567,9 @@ El mismo objeto baja cinco veces por un recorrido largo, cada vez más blando: a
 Circuito | Course
 Encaje exacto | Exact fit
 ¿Encaja el mármol? | Will the marble fit?
-Una figura de mármol cortada en láminas cae sobre una base que no para de girar. Si no llega clavada, rebota y sale rodando; al 100 %, se cuela y encaja entera. Hay más de 80 figuras. | A marble figure cut into slats drops onto a base that never stops spinning. If it is not spot on, it bounces and rolls away; at 100%, it slips in and fits completely. Over 80 figures.
-Encaja en | Fits into
-Un bloque | A block
-Su gemela | Its twin
+Media figura de mármol cae sobre su otra mitad, que no para de girar. Si no llega clavada, rebota y sale rodando; al 100 %, se cuelan una en la otra y queda una sola figura. Hay 70 figuras, sencillas y complejas. | Half a marble figure drops onto its other half, which never stops spinning. If it is not spot on, it bounces and rolls away; at 100%, they slide into each other and become one single figure. 70 figures, simple and complex.
+Sencillas | Simple
+Complejas | Complex
 De 1 cara a seda | From 1 face to silk
 La misma sábana cae sobre el mismo objeto: primero es una tabla de una sola cara y, con cada caída, tiene más, hasta que cae como la seda. | The same sheet drops on the same object: first it is a board with a single face and, with every drop, it has more, until it falls like silk.
 Rosquilla | Donut
