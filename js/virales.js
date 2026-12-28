@@ -119,10 +119,10 @@ SCENES.sabana = class extends Estudio {
   }
   monta3(L) { for (const T of L) if (!T.G) T.G = this.golpes(T, f => T.n < 16 ? T.ev[f][0] : f && T.ev[f][3] && !T.ev[f - 1][3] ? 4 : 0, 1.2, .16); }
   tramo(t) { let i = 0; while (i < this.TR.length - 1 && t >= this.TR[i + 1].a) i++; return i; }
-  /* un solo gesto por caída: se posa como una almohada y la tela se desliza en un soplo; cuantas más caras, menos golpe y más soplo. Los rebotes, casi nada */
+  /* sin ningún golpe: en cada caída, un soplo blando que entra poco a poco, como un edredón al posarse. La tabla, sólo una almohada */
   update(dt) {
-    if (!this.listo) return; const i = this.tramo(this.t), S = this.TR[i], T = this.TT[i], u = (this.t - S.a) * this.v, n = T.n, H = T.H || (T.H = T.G.filter((q, k, G) => !k || q[0] - G[0][0] > .45).slice(0, n < 16 ? 2 : 1).map(([t, , x], k) => [t, k, x]));
-    this.toca(i, H, u, this.v, (k, x, en) => { this.so('manto', (n < 2 ? .75 : n < 16 ? .6 : n < 100 ? .4 : .28) * (k ? .4 : 1), 0, n < 2 ? .9 : 1, 0, en); if (n > 1 && !k) this.so('velo', n < 16 ? .5 : n < 100 ? .75 : .9, 0, n > 100 ? .9 : 1, 0, en); });
+    if (!this.listo) return; const i = this.tramo(this.t), S = this.TR[i], T = this.TT[i], n = T.n, H = T.H || (T.H = T.G.slice(0, 1));
+    this.toca(i, H, (this.t - S.a) * this.v, this.v, (q, x, en) => n < 2 ? this.so('manto', .7, 0, 1, 0, en) : this.so('velo', n < 16 ? .75 : .9, 0, n > 100 ? .92 : 1, 0, en));
   }
   render(g) {
     const t3 = Tres.de(g), t = this.td(g); this.cam(g); if (!this.listo) return; const i = this.tramo(t), S = this.TR[i], T = this.TT[i], P = this.P, liso = T.n > 100, k0 = clamp((t - S.a) * this.v / 2.6 - .25), D = 22.5 - (liso ? 5 * k0 * k0 * (3 - 2 * k0) : 0), el = .32, cy = 1.45, ob = { mat: 'plastico', r: P[5] ? .15 : .2, me: P[5] }, co = hex(P[4]), tela = { mat: 'plastico', r: liso ? .34 : .42 };
