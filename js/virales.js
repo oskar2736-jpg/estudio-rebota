@@ -119,11 +119,10 @@ SCENES.sabana = class extends Estudio {
   }
   monta3(L) { for (const T of L) if (!T.G) T.G = this.golpes(T, f => T.n < 16 ? T.ev[f][0] : f && T.ev[f][3] && !T.ev[f - 1][3] ? 4 : 0, 1.2, .16); }
   tramo(t) { let i = 0; while (i < this.TR.length - 1 && t >= this.TR[i + 1].a) i++; return i; }
-  /* tabla, luego tela: el golpe se vuelve cada vez más blando y queda sólo el roce al posarse */
+  /* un solo gesto por caída: se posa como una almohada y la tela se desliza en un soplo; cuantas más caras, menos golpe y más soplo. Los rebotes, casi nada */
   update(dt) {
-    if (!this.listo) return; const i = this.tramo(this.t), S = this.TR[i], T = this.TT[i], u = (this.t - S.a) * this.v;
-    this.toca(i, T.G, u, this.v, (q, x, en) => { if (T.n < 16) { this.so('manto', clamp(.35 + q * .07, .35, .85), 0, T.n > 1 ? 1.08 : .92, 0, en); if (T.n < 2) this.so('tecla', clamp(.12 + q * .05, .12, .5), 0, .62, 0, en); } else this.so('manto', T.n > 100 ? .45 : .6, 0, T.n > 16 ? .9 : 1, 0, en); });
-    const v = this.ev(T, u, 3) ? this.ev(T, u, 2) : 0; if (T.n > 1 && v > .12) this.cama('seda', (T.n < 16 ? .4 : .75) * Math.pow(Math.min(1, v / 3), .7), 2, 0, T.n > 100 ? .86 : T.n > 16 ? .93 : 1);
+    if (!this.listo) return; const i = this.tramo(this.t), S = this.TR[i], T = this.TT[i], u = (this.t - S.a) * this.v, n = T.n, H = T.H || (T.H = T.G.filter((q, k, G) => !k || q[0] - G[0][0] > .45).slice(0, n < 16 ? 2 : 1).map(([t, , x], k) => [t, k, x]));
+    this.toca(i, H, u, this.v, (k, x, en) => { this.so('manto', (n < 2 ? .75 : n < 16 ? .6 : n < 100 ? .4 : .28) * (k ? .4 : 1), 0, n < 2 ? .9 : 1, 0, en); if (n > 1 && !k) this.so('velo', n < 16 ? .5 : n < 100 ? .75 : .9, 0, n > 100 ? .9 : 1, 0, en); });
   }
   render(g) {
     const t3 = Tres.de(g), t = this.td(g); this.cam(g); if (!this.listo) return; const i = this.tramo(t), S = this.TR[i], T = this.TT[i], P = this.P, liso = T.n > 100, k0 = clamp((t - S.a) * this.v / 2.6 - .25), D = 22.5 - (liso ? 5 * k0 * k0 * (3 - 2 * k0) : 0), el = .32, cy = 1.45, ob = { mat: 'plastico', r: P[5] ? .15 : .2, me: P[5] }, co = hex(P[4]), tela = { mat: 'plastico', r: liso ? .34 : .42 };
