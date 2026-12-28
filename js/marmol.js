@@ -303,7 +303,12 @@ SCENES.pliega = class extends Ablanda {
   /* valor entre dos muestras, sin mezclar nunca dos tomas */
   lee3(A, u) { const I = this.fz3.in4, n = this.toma(u), f = clamp(u * 120, Math.round(I[n][0] * 120), A.length - 1.001), i = f | 0, c = I[n + 1], j = c && i + 1 >= Math.round(c[0] * 120) ? i : i + 1, k = f - i; return Array.isArray(A[0]) ? A[i].map((q, m) => lerp(q, A[j][m], k)) : lerp(A[i], A[j], k); }
   update(dt) {
-    const E = this.fz3, u = this.t * this.v; this.gs ||= new Set(); E.gol.forEach(([t, w, f], n) => { if (u < t - .12 || u > t + .05 || this.gs.has(n)) return; this.gs.add(n); this.so('losa', f ? 1 : clamp(.14 + w * .24, .1, 1.4), 0, (f ? .72 : .80) * this.R.r(.98, 1.02), 0, Math.max(1e-4, (t - u) / this.v - .012)); });
+    const E = this.fz3, u = this.t * this.v; this.gs ||= new Set(); E.gol.forEach(([t, w, f], n) => {
+      if (u < t - .12 || u > t + .05 || this.gs.has(n)) return; this.gs.add(n); const an = E.gol[n - 1]; if (!f && w < 1.1 && an && t - an[0] < .16) return;      // el tembleque de después de un golpe no suena: ensucia
+      const r = this.R.r(.97, 1.03), en = Math.max(1e-4, (t - u) / this.v - .020);
+      /* fuerte: piedra redonda sobre fieltro, más grave cuanto más pesa; flojo: el mismo toque, casi un susurro */
+      if (f) this.so('posa', 1, 0, r, 0, en); else if (w > 2.2) this.so('losa', clamp(.50 + .05 * w, .1, .95), 0, lerp(1.07, .92, clamp(w / 9)) * r, 0, en); else this.so('losita', .16 + .16 * w, 0, 1.03 * r, 0, en);
+    });
     const s = this.lee3(E.roz, u); if (s > .05) this.cama('roza', .9 * Math.pow(Math.min(1, s / 1.1), .7), 2, 0, .96);
   }
   render(g) {
