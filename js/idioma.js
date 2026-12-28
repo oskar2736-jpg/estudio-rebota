@@ -700,6 +700,16 @@ Animales | Animals
 Edificio | Building
 Castillo | Castle
 Faro | Lighthouse
+Péndulo gigante | Giant pendulum
+Una media luna de acero va y viene, y en cada pasada se lleva una rodaja entera del bloque. | A steel half-moon swings back and forth, taking a whole slice of the block with every pass.
+Rueda de bloques | Block wheel
+Seis bloques giran en una rueda y en cada vuelta la cuchilla les quita una capa de otro color. | Six blocks spin on a wheel, and on every turn the blade shaves off a layer of another color.
+Diafragma | Camera shutter
+Una barra redonda sale por un objetivo de cámara: las hojas se cierran y cada rodaja cae hecha cubitos. | A round bar comes out of a camera lens: the blades close and every slice falls as little cubes.
+Tijeras gigantes | Giant scissors
+Unas tijeras enormes cortan una barra de arena, tijeretazo a tijeretazo, hasta llenar el tanque. | Huge scissors cut a bar of sand, snip by snip, until the tank is full.
+Cubo de colores | Color cube
+Un cubo gira sus caras hasta que cada una queda de un color, y entonces baja por una reja y se deshace en cubitos. | A cube turns its faces until each one is a single color, then goes down through a grid and falls apart into little cubes.
 Forma de la caja | Box shape
 Cuadrada | Square
 Vida de cada bola | Health of each ball
