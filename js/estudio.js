@@ -4,7 +4,7 @@
 
 /* ---------- tomas ---------- */
 const Toma = {
-  V: 2, m: new Map(),
+  V: 3, m: new Map(),
   /* promesa de la toma n; se guardan las últimas */
   trae(n) {
     let p = Toma.m.get(n); if (p) { Toma.m.delete(n); Toma.m.set(n, p); return p; }

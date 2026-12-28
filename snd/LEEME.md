@@ -18,6 +18,7 @@ Sonidos del apartado Prueba, hechos igual, sólo con grabaciones reales de domin
 - piezas de plástico (tac, cuentas): 345511, 721043, 833732
 - bloques de madera (taco, tacos): 746613, 746614, 873306
 - cosas blandas (pluf, chuf, goma): 680447, 172489
+- gominola que se estruja (estruja), sale de un cuello (ploc) y se posa (plaf): 559768, 575333, 258269, 609207, 548521, 523687, 794272, 172489
 - golpe seco (toc): 640204, 847272, 470710
 - madera que se desliza y encaja (desliza, encaja): 649898, un cajón de madera
 - mármol (losa, losita, posa): cada golpe junta dos tomas en el mismo instante, piezas de ajedrez que se posan en su tablero (629181, Amatsuuu) y, por debajo, losas pequeñas de mármol bajadas de tono (166081); la entrada se redondea a unos 17 ms y se quita el silbido de 1.000 Hz de la losa. Piedra que roza con piedra (roza): 799521, sin el retumbar grave

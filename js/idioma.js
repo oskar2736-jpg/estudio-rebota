@@ -563,7 +563,7 @@ Rodillos | Rollers
 Cuatro | Four
 El mismo bloque cae una y otra vez, cada vez en trozos más pequeños, hasta que se mueve como si fuera agua. | The same block drops again and again, in smaller and smaller bits, until it moves like water.
 De duro a blando | From hard to soft
-El mismo objeto baja cinco veces por un recorrido largo, cada vez más blando: al principio se atasca arriba y al final se escurre hasta abajo. | The same object goes down a long course five times, softer every time: first it gets stuck at the top, in the end it slips all the way down.
+Una gominola baja cinco veces por el mismo recorrido, cada vez más blanda y cada vez más lejos. Al 100 % se escurre hasta abajo, se derrite y vuelve a su forma. | A gummy goes down the same course five times, softer and further every time. At 100% it oozes all the way down, melts and gets its shape back.
 Circuito | Course
 Encaje exacto | Exact fit
 ¿Encaja el mármol? | Will the marble fit?
@@ -585,7 +585,7 @@ Turbina | Turbine
 Pieza | Piece
 Bola de láminas | Slatted ball
 Tres embudos | Three funnels
-Tres embudos de cristal, cada uno más estrecho. Cuanto más blando es el objeto, más lejos llega. | Three glass funnels, each one narrower. The softer the object, the further it gets.
+Una gominola tiene que colarse por tres embudos de cristal, cada uno más estrecho. Cada vez llega más lejos, hasta que llena el vaso justo al ras. | A gummy has to squeeze through three glass funnels, each one narrower. It gets further every time, until it fills the glass right to the rim.
 La prensa blanda | The soft press
 La misma prensa aplasta el mismo objeto con la misma fuerza: duro ni se inmuta, blando queda como una tortita y se recupera. | The same press squeezes the same object with the same force: when hard it doesn't flinch, when soft it goes flat as a pancake and springs back.
 Tarro de gelatinas | Jelly jar

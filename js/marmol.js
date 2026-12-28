@@ -166,7 +166,7 @@ const TORREM = [
   ['#2a2f4a', '#14172b', ['negroro', 'marino', 'negro'], ['calacata', 'miel', 'rosa'], 'negroro'], ['#ffe2b0', '#efb968', ['crema', 'carrara', 'crema'], ['rojo', 'turquesa', 'marino'], 'crema'], ['#f9d3df', '#eb9cb8', ['carrara', 'rosa', 'carrara'], ['chicle', 'negro', 'coral'], 'calacata'], ['#dfe4ea', '#a9b4c2', ['negro', 'gris', 'negro'], ['carrara', 'limon', 'coral'], 'gris'],
   ['#17433f', '#0a2422', ['calacata', 'salvia', 'crema'], ['turquesa', 'miel', 'verde'], 'negroro'], ['#ffd9bd', '#f2a67a', ['marino', 'azul', 'marino'], ['crema', 'coral', 'calacata'], 'calacata'], ['#d6f0f2', '#8fcdd2', ['carrara', 'turquesa', 'calacata'], ['limon', 'chicle', 'azul'], 'carrara'], ['#4a2338', '#26101d', ['ciruela', 'negroro', 'ciruela'], ['rosa', 'calacata', 'miel'], 'negroro'], ['#eef0e2', '#c3cba6', ['salvia', 'crema', 'salvia'], ['rojo', 'verde', 'miel'], 'crema'], ['#e3ddd4', '#b9ab99', ['negro', 'carrara', 'negroro'], ['calacata', 'gris', 'carrara'], 'crema'],
 ];
-const PRECIS = [50, 75, 90, 99, 99.9, 100], YPIE = .44;
+const PRECIS = [62, 79, 91, 98, 99.9, 100], YPIE = .44;
 
 /* ---------- la figura entera, de una pieza, y su corte en dos mitades con dientes ---------- */
 const Maciza = {
@@ -290,7 +290,7 @@ SCENES.pliega = class extends Ablanda {
       while (n % 4) n++, t += H; const t0 = t; let g1 = 0, fin = 0, ul = -1, fu = 0; const fi = this.gi * .42 - W * .55 + (k < U ? R.r(-.25, .25) : 0), fa = (1 - PRECIS[k] / 100) * PI / 2, a0 = fi - Math.sign(W) * fa - W * tc;
       if (k < U) {
         /* cae un poco ladeada: menos cuanto más se acerca al cien */
-        const b = [.44, .38, .32, .26, .20][k] * R.r(.8, 1.15), d = R.r(0, TAU), s = Math.sin(b / 2), q0 = [Math.cos(d) * s, 0, Math.sin(d) * s, Math.cos(b / 2)], c = Math.cos(fi / 2), z = Math.sin(fi / 2), q = [q0[0] * c - q0[2] * z, q0[3] * z, q0[2] * c + q0[0] * z, q0[3] * c], la = R.r(0, TAU), lr = R.r(.12, .36), lx = Math.cos(la) * lr, lz = Math.sin(la) * lr; C.suelta(lx, y1 + C.c[1], lz, q, [0, -v0, 0], [R.r(-.5, .5), R.r(-.2, .2), R.r(-.5, .5)]);
+        const b = [.40, .35, .30, .25, .20][k] * R.r(.8, 1.15), d = R.r(0, TAU), s = Math.sin(b / 2), q0 = [Math.cos(d) * s, 0, Math.sin(d) * s, Math.cos(b / 2)], c = Math.cos(fi / 2), z = Math.sin(fi / 2), q = [q0[0] * c - q0[2] * z, q0[3] * z, q0[2] * c + q0[0] * z, q0[3] * c], la = R.r(0, TAU), lr = R.r(.12, .34), lx = Math.cos(la) * lr, lz = Math.sin(la) * lr; C.suelta(lx, y1 + C.c[1], lz, q, [0, -v0, 0], [R.r(-.5, .5), R.r(-.2, .2), R.r(-.5, .5)]);
         for (;;) { const a = a0 + W * (t - t0), go = C.paso(H, a, W, G); t += H; if (go > .55) { if (!g1) g1 = t; if (t - ul > .075) { gol.push([t, go, 0]); ul = t; } else { const q = gol[gol.length - 1]; q[1] = Math.max(q[1], go); } } if (!g1 && t > t0 + 1.2) g1 = t; if (++n % 4 === 0) { M.push([...C.sitio(), ...C.q, a + W * H]); roz.push(0); } if (Math.hypot(C.x[0], C.x[2]) > 3.1) fu += H; if (g1 && (t > g1 + 1.65 || fu > .10 && t > g1 + .9) && n % 4 === 0) break; }
       } else {
         /* las láminas se cruzan: entra frenada por el roce, ya girando con la base, y baja sin prisa hasta el fondo */

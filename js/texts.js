@@ -49,7 +49,7 @@ const TEXTS = {
   ranura: ['Can it squeeze through? 👀', 'Only 100% soft gets out 😮‍💨', 'Wait for the last one 🤏', 'From solid to jelly 🫠'],
   pliega: ['Wait for 100% 😮‍💨', 'Will the marble fit? 🤔', 'It only works at 100% 👀', 'The last drop is so satisfying 🤍'],
   laminas: ['Wait for the perfect fit 👀', 'Only 100% fits 📐', 'The last one is so satisfying 😮‍💨', 'Will it ever fit? 🤔'],
-  embudos: ['How soft does it need to be? 🫠', 'Three funnels, five levels 👀', 'Wait until it is 100% soft 🫠', 'Will it reach the bottom? 👇'],
+  embudos: ['How soft does it need to be? 🫠', 'Will it fill the glass perfectly? 👀', 'Wait for the 100% one 😮‍💨', 'Will it reach the bottom? 👇'],
   prensa: ['Same force, softer every time 🫠', 'Watch it bounce back 👀', '0% vs 100% soft 🫠', 'So squishy 😮‍💨'],
   tarro: ['Filling the jar with jelly 🍬', 'How many will fit? 👀', 'So squishy 😮‍💨', 'Guess the number 👇'],
   blando: ['Same shape, softer every time 🫠', 'Will it fit? 👀', 'Wait until it is 100% soft 🫠', 'Which level is the best? 👇'],

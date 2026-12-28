@@ -84,7 +84,7 @@ float granos(vec3 p){ vec4 a=n4(p), b=n4(p*2.17+3.3); return a.x*.6+b.y*.4; }
 float hoyos(vec3 p){ vec3 i=floor(p); vec4 h=texture(N3,(i+.5)/64.); float R=h.w*h.w*.30*step(.62,h.x); vec3 c=i+.5+(vec3(h.y,h.z,h.x*7.-floor(h.x*7.))-.5)*.4; return 1.-smoothstep(R*.55,R+.02,length(p-c)); }
 float poros(vec3 p){ return -hoyos(p*5.)*.10-hoyos(p*11.+3.7)*.045+fbm(p*9.)*.05; }`;
 const MATSRC = `
-  vec3 q=vL;
+  vec3 q=vL; if((m==6||m==7)&&vW>7.) b=vU;      // color propio en cada punto
   if(m==1){ float f=fbm(q*2.3), h=fbm(q*11.+4.); b*=.78+.34*f+.16*(h-.5); float po=max(hoyos(q*5.),hoyos(q*11.+3.7)); b*=1.-po*.55; g=GRAD(poros,q,.012); float v=abs(fbm(q*1.6+9.)-.5); b*=1.-.38*smoothstep(.016,.0,v)*smoothstep(.45,.6,nz(q*2.+3.)); r=clamp(r+.2*(f-.5),.2,1.); }
   else if(m==2){ vec3 w=q+.55*(vec3(fbm(q*1.1),fbm(q*1.1+5.),fbm(q*1.1+11.))-.5)*2.; float v=abs(fbm(w*1.25)-.5), u=abs(fbm(w*3.1+8.)-.5); float k=pow(1.-smoothstep(0.,.07,v),2.)*.85+(1.-smoothstep(0.,.022,u))*.28*smoothstep(.4,.6,nz(q*1.3)); b=mix(b*(.92+.14*fbm(q*3.)),C2,clamp(k,0.,1.)); if(A.x>0.){ float z=1.-smoothstep(.0,.012,abs(fbm(w*.95+21.)-.5)); b=mix(b,C3,z); me=z; r=mix(r,.25,z); } }
   else if(m==3||m>14){ if(A.x<0.){ vec2 u=q.zy*A.y; u+=(vec2(nz(q*vec3(1.2,7.,7.)),nz(q*vec3(1.2,7.,7.)+9.))-.5)*.035*-A.x+(vec2(nz(q*26.),nz(q*26.+5.))-.5)*.030*-A.x; b=texture(Tm,vec2(.5+u.x,.5-u.y)).rgb; b*=b; }

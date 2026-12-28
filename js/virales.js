@@ -8,10 +8,10 @@ const Traba = {
   HU: .016,
   /* sim: cada cuántos grados vuelve a casar · e: grados que le faltan en cada intento · yi: altura del centro al empezar a entrar · yf: ya dentro */
   F: {
-    capsulas: { sim: 180, e: [64, 37, 17, 7, 0], R: .98, H: 1.62, p: .245, n: 7, yc: .42, O: 1.62, H0: 7.3, hb: 1.62 },
-    arcos: { sim: 60, e: [28, 19, 12, 6, 0], R: 1.50, nr: 5, r0: .20, ns: 12, H0: 5.4 },
-    puas: { sim: 90, e: [43, 27, 15, 6, 0], R: 1.42, p: .258, H0: 4.8 },
-    turbina: { sim: 40, e: [19, 13, 8, 4, 0], R: 1.50, r0: .30, n: 9, h: .60, H0: 4.8 }
+    capsulas: { sim: 180, e: [38, 24, 12, 5, 0], R: .98, H: 1.62, p: .245, n: 7, yc: .42, O: 1.62, H0: 7.3, hb: 1.62 },
+    arcos: { sim: 60, e: [14, 10, 6, 3, 0], R: 1.50, nr: 5, r0: .20, ns: 12, H0: 5.4 },
+    puas: { sim: 90, e: [20, 13, 7, 3, 0], R: 1.42, p: .258, H0: 4.8 },
+    turbina: { sim: 40, e: [9, 6.4, 4, 2, 0], R: 1.50, r0: .30, n: 9, h: .60, H0: 4.8 }
   },
   crea(id) {
     const T = { id, ...Traba.F[id] }, g = Traba.HU, P = [], M = [];
