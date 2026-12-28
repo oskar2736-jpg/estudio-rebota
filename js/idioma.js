@@ -600,6 +600,15 @@ Bolas en cuadros | Balls in squares
 Bolas en panal | Balls in honeycomb
 Dados en panal | Dice in honeycomb
 Cae sobre | Drops onto
+Sitio | Place
+Lago con globos | Balloon lake
+Entre nubes | Above the clouds
+Patio de arcos | Arches courtyard
+Neones | Neon lights
+Lago de montaña | Mountain lake
+Aurora boreal | Northern lights
+Cerezos en flor | Cherry blossoms
+Teatro | Velvet theater
 Cono | Cone
 Escalera | Stairs
 Pasa por | Goes through

@@ -39,14 +39,13 @@ class Riada extends Estudio {
     const { R } = this; this.v = this.o('v', () => 1); const P = this.P = R.pick(RIADAS), a = hex(P[0]), b = hex(P[1]), lum = a[0] * .3 + a[1] * .59 + a[2] * .11; this.gi = R.pick([1, -1]); this.pal = R.shuffle(P[2].slice()).map(hex); this.pul = { mat: 'plastico', r: P[4] ? .17 : .3, me: P[4] }; this.co = hex(P[3]);
     /* que el primer color no se confunda con el obstáculo ni con el fondo */
     const dif = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]); while (this.pal.length && Math.min(dif(this.pal[0], this.co), dif(this.pal[0], b), dif(this.pal[0], a)) < .35 && (this.pg = (this.pg || 0) + 1) < 7) this.pal.push(this.pal.shift());
-    this.luces({ bg0: a, bg1: b, cielo: mixL(mixL([.64, .67, .74], a, .35), [1, 1, 1], lum > .5 ? .15 : 0), tierra: mixL(b, [.42, .42, .45], .45), kc: [2.9, 2.8, 2.65], osc: lum < .5, bloom: .12 }); this.fadeT = .001; this.pide(...n);
+    this.luces({ bg0: a, bg1: b, cielo: mixL(mixL([.64, .67, .74], a, .35), [1, 1, 1], lum > .5 ? .15 : 0), tierra: mixL(b, [.42, .42, .45], .45), kc: [2.9, 2.8, 2.65], osc: lum < .5, bloom: .12 }); this.fadeT = .001; this.sitio3(this.gi * this.azm, this.ysu); this.pide(...n);
   }
   /* un color por pieza, con un pelín de variación: f(i) = qué color de la paleta */
   tinta(T, f) { const c = new Float32Array(T.N * 3), h = new RNG(7); for (let i = 0; i < T.N; i++) { const q = this.pal[f(i) % this.pal.length], z = 1 + (h.n() - .5) * .12; for (let e = 0; e < 3; e++) c[i * 3 + e] = q[e] * z; } return c; }
   cubos3(t3, T, u, c) { const n0 = t3.ni || 0, n = Flujo.pon(T, u, t3.ia, n0 * 20, t3.cap - n0, c); if (n) { t3.ni = n0 + n; t3.L.push({ m: cubito3(t3), i: n0, n, k: { mat: 'plastico', r: .2, B: T.s * .13 } }); } }
   /* cuántas piezas han salido ya */
   salidas(T, u) { const o = T.oa || (T.oa = T.a.slice().sort()), f = u * T.fps; let a = 0, b = o.length; while (a < b) { const m = (a + b) >> 1; if (o[m] <= f) a = m + 1; else b = m; } return a; }
-  suelo4(t3, D) { t3.pon(suelo3(t3), [{ s: [70, 1, 70], c: hex(this.P[1]) }], { mat: 'plastico', r: .5, A: [0, 0, 0, D * .95], fog: 1, sin: 1, sinU: 1 }); }
   num(g, n, z = 1) { this.cartel(g, String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g, ','), -690, 124 * z); }
   /* lluvia de cubos: un solo manto de golpecitos, más lleno cuantos más chocan */
   manto(e, ref, tono = .9, vol = .62) { if (e > .02) this.cama('cuentas', vol * Math.pow(Math.min(1, e / ref), .45), 2, 0, tono); }
@@ -54,13 +53,13 @@ class Riada extends Estudio {
 
 /* ===== Pirámide: bloques de cubos de cada color caen sobre ella y la van cubriendo ===== */
 SCENES.piramide = class extends Riada {
-  init() { this.fo = this.o('fo', () => this.R.pick(['cua', 'red', 'bolas'])); this.prep4('piramide_' + this.fo); }
+  init() { this.azm = .70; this.fo = this.o('fo', () => this.R.pick(['cua', 'red', 'bolas'])); this.prep4('piramide_' + this.fo); }
   monta3([T]) { this.endT = ((T.nf - 1) / T.fps - .9) / this.v; this.col = this.tinta(T, i => T.g[i]); if (!T.G) { T.G = this.golpes(T, f => T.ev[f][0], .5, .16, f => T.ev[f][2]); T.gc = []; for (let k = 0; k < T.nb; k++) { const f0 = Math.round((k * T.per + .45) * T.fps); let f = f0; while (f < f0 + 40 && T.ev[f][0] < 1.2) f++; T.gc.push([f / T.fps, 1, 0]); } } }
   update(dt) { const [T] = this.TT; if (!T) return; const u = this.t * this.v; this.toca('b', T.gc, u, this.v, (q, x, en) => this.so('taco', .6, 0, .82, 0, en)); this.toca('g', T.G, u, this.v, (q, x, en) => this.so('tac', clamp(.12 + q * .07, .10, .36), x, this.R.r(.92, 1.08), 0, en)); this.manto(this.ev(T, u), 4.5); }
   render(g) {
-    const t3 = Tres.de(g), t = this.td(g), [T] = this.TT; this.cam(g); if (!T) return; const D = 26.5, el = .37, cy = 2.75, c1 = mallas(t3)[1], u0 = t * this.v;
+    const t3 = Tres.de(g), t = this.td(g), [T] = this.TT; this.cam(g); if (!T) return; const D = 25, el = .135, cy = 3.9, c1 = mallas(t3)[1], u0 = t * this.v;
     Revelado.foto(t3, g, (t3, d) => {
-      const tt = Math.max(0, t - d), a = this.gi * (.45 + .5 * tt / this.endT); t3.empieza({ ...this.F0, ojo: [Math.sin(a) * Math.cos(el) * D, cy + Math.sin(el) * D, Math.cos(a) * Math.cos(el) * D], centro: [0, cy, 0], campo: 27, R: 6.6, C: [0, 1.6, 0], luz: [Math.sin(a - .7) * .85, 1.05, Math.cos(a - .7) * .85], ao: .95, blando: 1.3, banda: .5 }); this.suelo4(t3, D);
+      const tt = Math.max(0, t - d), a = this.gi * (.45 + .5 * tt / this.endT); t3.empieza({ ...this.F0, ojo: [Math.sin(a) * Math.cos(el) * D, cy + Math.sin(el) * D, Math.cos(a) * Math.cos(el) * D], centro: [0, cy, 0], campo: 30, R: 6.6, C: [0, 1.6, 0], luz: [Math.sin(a - .7) * .85, 1.05, Math.cos(a - .7) * .85], ao: .95, blando: 1.3, banda: .5 }); this.lugar3(t3, tt);
       if (T.B) t3.pon(t3.malla('bolaG', () => Malla.esfera(64, 40)), T.B.map(b => ({ x: b[0], y: b[1], z: b[2], s: T.r, c: this.co })), this.pul); else { const Y = T.top, f = (r, i) => ({ y: Y - T.al * (i + .5), s: this.fo === 'red' ? [r * 1.12, T.al / 2, r * 1.12] : [r, T.al / 2, r], c: this.co }); t3.pon(this.fo === 'red' ? cil3(t3) : c1, T.tr.map(f), this.fo === 'red' ? this.pul : { ...this.pul, B: .045 }); }
       this.cubos3(t3, T, tt * this.v, this.col);
     }, { foco: D - 1.5, ap: .020, mx: .008, velo: [.80, .90] });
@@ -78,15 +77,15 @@ class Chorro extends Riada {
 
 /* ===== Catarata: un río de cubos baja por una escalera gigante ===== */
 SCENES.catarata = class extends Chorro {
-  init() { this.ini = 1.6; this.prep4('catarata'); }
+  init() { this.ini = 1.6; this.azm = .12; this.ysu = -9; this.prep4('catarata'); }
   update(dt) { const [T] = this.TT; if (T) this.sale3(T, dt, 6, .92); }
   render(g) {
-    const t3 = Tres.de(g), t = this.td(g), [T] = this.TT; this.cam(g); if (!T) return; const D = 24, el = .30, cy = 2.9, cz = 3.4, c1 = mallas(t3)[1], S = this.co, L = T.n * T.ru, H = T.n * T.ri, p0 = hex(this.P[0]), pa = p0[0] * .3 + p0[1] * .59 + p0[2] * .11 > .5 ? mul(p0, .74) : mixL(p0, [1, 1, 1], .10), pul = { mat: 'plastico', r: .32 };
+    const t3 = Tres.de(g), t = this.td(g), [T] = this.TT; this.cam(g); if (!T) return; const D = 27, el = .19, cy = 3.2, cz = 3.4, c1 = mallas(t3)[1], S = this.co, L = T.n * T.ru, H = T.n * T.ri, p0 = hex(this.P[0]), pa = p0[0] * .3 + p0[1] * .59 + p0[2] * .11 > .5 ? mul(p0, .74) : mixL(p0, [1, 1, 1], .10), pul = { mat: 'plastico', r: .32 };
     Revelado.foto(t3, g, (t3, d) => {
-      const tt = Math.max(0, t - d), a = (.12 + .12 * Math.sin(tt / this.endT * TAU)) * this.gi; t3.empieza({ ...this.F0, ojo: [Math.sin(a) * Math.cos(el) * D, cy + Math.sin(el) * D, cz + Math.cos(a) * Math.cos(el) * D], centro: [0, cy, cz], campo: 27, R: 7.4, C: [0, .8, 3.6], luz: [-.75 * this.gi, 1.25, .55], ao: .95, blando: 1.2, banda: .5 });
-      const I = []; for (let i = 0; i < T.n; i++) I.push({ y: T.Y0 - i * T.ri - 2.6, z: (i + .5) * T.ru, s: [T.W, 2.6, T.ru / 2 + .02], c: S }); t3.pon(c1, I, { ...pul, B: .05 });
-      const an = Math.atan2(H, L), q = [Math.sin(an / 2), 0, 0, Math.cos(an / 2)]; t3.pon(c1, [-1, 1].map(s => ({ x: s * (T.W + 3.0), y: T.Y0 - H / 2 + .45, z: L / 2, s: [3.0, .8, Math.hypot(H, L) / 2 + 2.5], q, c: pa })), { mat: 'plastico', r: .42, B: .06 });
-      t3.pon(c1, [{ y: T.Y0 + 1.15 + 5, z: -2, s: [12, 5, 1.95], c: pa }], { mat: 'plastico', r: .42, B: .08 }); t3.pon(c1, [{ y: T.Y0 + 1, z: -4.4, s: [12, 6, .2], c: mul(pa, .35) }], { mat: 'plastico', r: .6 });
+      const tt = Math.max(0, t - d), a = (.12 + .12 * Math.sin(tt / this.endT * TAU)) * this.gi; t3.empieza({ ...this.F0, ojo: [Math.sin(a) * Math.cos(el) * D, cy + Math.sin(el) * D, cz + Math.cos(a) * Math.cos(el) * D], centro: [0, cy, cz], campo: 29, R: 7.4, C: [0, .8, 3.6], luz: [-.75 * this.gi, 1.25, .55], ao: .95, blando: 1.2, banda: .5 }); this.lugar3(t3, tt);
+      const I = []; for (let i = 0; i < T.n; i++) I.push({ y: T.Y0 - i * T.ri - 7, z: (i + .5) * T.ru, s: [T.W, 7, T.ru / 2 + .02], c: S }); t3.pon(c1, I, { ...pul, B: .05 });
+      const an = Math.atan2(H, L), q = [Math.sin(an / 2), 0, 0, Math.cos(an / 2)]; t3.pon(c1, [-1, 1].map(s => ({ x: s * (T.W + .30), y: T.Y0 - H / 2 + .45 - 2.3 * Math.sin(an), z: L / 2 + 2.3 * Math.cos(an), s: [.30, .8, Math.hypot(H, L) / 2 + 2.5], q, c: pa })), { mat: 'plastico', r: .42, B: .06 });
+      t3.pon(c1, [{ y: T.Y0 + 1.15 + .75, z: -1.9, s: [T.W + .60, .75, 1.95], c: pa }, ...[-1, 1].map(s => ({ x: s * (T.W + .30), y: T.Y0 - 4.6, z: -1.9, s: [.30, 5.9, 1.93], c: pa }))], { mat: 'plastico', r: .42, B: .07 }); t3.pon(c1, [{ y: T.Y0 - 4, z: -3.7, s: [T.W + .5, 5.6, .15], c: mul(pa, .35) }], { mat: 'plastico', r: .6 });
       this.chorros(t3, T, tt * this.v);
     }, { foco: D - .5, ap: .018, mx: .008 });
     this.num(g, this.caidos(T, t * this.v));
@@ -95,13 +94,13 @@ SCENES.catarata = class extends Chorro {
 
 /* ===== Rodillos de aspas: tres molinos se pasan la lluvia de cubos ===== */
 SCENES.giros = class extends Chorro {
-  init() { this.ini = 1.4; this.mo = this.o('mo', () => this.R.pick(['tres', 'cuatro'])); this.prep4('rodillos_' + this.mo); }
+  init() { this.ini = 1.4; this.azm = .20; this.ysu = -4.5; this.mo = this.o('mo', () => this.R.pick(['tres', 'cuatro'])); this.prep4('rodillos_' + this.mo); }
   update(dt) { const [T] = this.TT; if (T) this.sale3(T, dt, 9, .86); }
   render(g) {
-    const t3 = Tres.de(g), t = this.td(g), [T] = this.TT; this.cam(g); if (!T) return; const D = 24, el = .10, cy = 4.55, c1 = mallas(t3)[1], cil = cil3(t3), OR = hex(METAL3.oro), met = { mat: 'plastico', r: .16, me: 1 }, pa = mul(hex(this.P[0]), .82), pul = { mat: 'plastico', r: .2 };
+    const t3 = Tres.de(g), t = this.td(g), [T] = this.TT; this.cam(g); if (!T) return; const D = 24, el = .10, cy = 4.55, c1 = mallas(t3)[1], cil = cil3(t3), OR = hex(METAL3.oro), met = { mat: 'plastico', r: .16, me: 1 }, pul = { mat: 'plastico', r: .2 };
     Revelado.foto(t3, g, (t3, d) => {
-      const tt = Math.max(0, t - d), a = this.gi * (.20 + .16 * Math.sin(tt / this.endT * TAU)), u = tt * this.v; t3.empieza({ ...this.F0, ojo: [Math.sin(a) * Math.cos(el) * D, cy + Math.sin(el) * D, Math.cos(a) * Math.cos(el) * D], centro: [0, cy, 0], campo: 27, R: 7, C: [0, 2.6, 0], luz: [-.6 * this.gi, 1.0, 1.05], ao: .95, blando: 1.2, banda: .5 });
-      t3.pon(c1, [{ y: 3, z: -T.dz - .2, s: [14, 14, .2], c: pa }], { mat: 'plastico', r: .5 }); t3.pon(c1, [-1, 1].map(s => ({ x: s * (2.62 + .11), y: 3, s: [.11, 14, T.dz + .1], c: this.co })), { ...pul, B: .04 });
+      const tt = Math.max(0, t - d), a = this.gi * (.20 + .16 * Math.sin(tt / this.endT * TAU)), u = tt * this.v; t3.empieza({ ...this.F0, ojo: [Math.sin(a) * Math.cos(el) * D, cy + Math.sin(el) * D, Math.cos(a) * Math.cos(el) * D], centro: [0, cy, 0], campo: 29, R: 7, C: [0, 2.6, 0], luz: [-.6 * this.gi, 1.0, 1.05], ao: .95, blando: 1.2, banda: .5 }); this.lugar3(t3, tt);
+      t3.pon(c1, [-1, 1].map(s => ({ x: s * (2.62 + .11), y: 3, s: [.11, 14, T.dz + .1], c: this.co })), { ...pul, B: .04, fog: .001, A: [0, 0, 0, 90] });
       const I = [], C = []; T.C.forEach(([x, y, s]) => { const w = s * T.om * (u + this.tin), q = [0, 0, Math.sin(w / 2), Math.cos(w / 2)]; for (let i = 0; i < T.A; i++) { const b = w + i / T.A * TAU, r = (T.R1 + .2) / 2; I.push({ x: x + Math.cos(b) * r, y: y + Math.sin(b) * r, q: [0, 0, Math.sin(b / 2), Math.cos(b / 2)], s: [(T.R1 - .2) / 2, .045, T.dz - .01], c: this.co }); } C.push({ x, y, q: QX3, s: [.34, T.dz, .34], c: this.co }, { x, y, z: .03, q: QX3, s: [.17, T.dz + .03, .17], c: OR }); });
       t3.pon(c1, I, { ...pul, B: .035 }); t3.pon(cil, C.filter((_, i) => !(i & 1)), pul); t3.pon(cil, C.filter((_, i) => i & 1), met); this.chorros(t3, T, u);
     }, { foco: D - .7, ap: .014, mx: .007, velo: [.765, .845] });
@@ -111,15 +110,15 @@ SCENES.giros = class extends Chorro {
 
 /* ===== Vitrina: miles de cubos bajan entre clavos y la llenan por capas; se levanta el cristal y se viene todo abajo ===== */
 SCENES.vitrina = class extends Riada {
-  init() { this.dib = this.R.pick(['capas', 'capas', 'arcoiris']); this.prep4('vitrina_clavos'); }
+  init() { this.azm = .39; this.dib = this.R.pick(['capas', 'capas', 'arcoiris']); this.prep4('vitrina_clavos'); }
   /* el derrumbe, a cámara lenta */
   ur(t) { const T = this.TT[0], u = t * this.v; return u < T.tl ? u : T.tl + (u - T.tl) * .5; }
   monta3([T]) { this.endT = (T.tl + 2.7 / .5) / this.v; const m = this.dib === 'capas' ? 12 : 6; this.col = this.tinta(T, i => Math.floor(T.g[i] / T.N * m)); if (!T.G) T.G = this.golpes(T, f => T.ev[f][0], .5, .16, f => T.ev[f][2]); }
   update(dt) { const [T] = this.TT; if (!T) return; const u = this.ur(this.t); this.toca('g', T.G, u, u < T.tl - .13 ? this.v : this.v * .5, (q, x, en) => this.so('tac', clamp(.10 + q * .045, .08, .30), x, this.R.r(.92, 1.08), 0, en)); if (u > T.tl - .35 && !this.lv) { this.lv = 1; this.so('desliza', .6, 0, 1.15); } this.manto(this.ev(T, u), u > T.tl ? 14 : 5, u > T.tl ? .8 : .96); }
   render(g) {
-    const t3 = Tres.de(g), t = this.td(g), [T] = this.TT; this.cam(g); if (!T) return; const u0 = this.ur(t), q0 = clamp((u0 - this.TT[0].tl) / 1.8), k0 = q0 * q0 * (3 - 2 * q0), D = 26 + 7 * k0, el = .17 + .10 * k0, cy = 4.45 - .6 * k0, c1 = mallas(t3)[1], cil = cil3(t3), OR = hex(METAL3.oro), met = { mat: 'plastico', r: .16, me: 1 };
+    const t3 = Tres.de(g), t = this.td(g), [T] = this.TT; this.cam(g); if (!T) return; const u0 = this.ur(t), q0 = clamp((u0 - this.TT[0].tl) / 1.8), k0 = q0 * q0 * (3 - 2 * q0), D = 26 + 7 * k0, el = .11 + .06 * k0, cy = 4.6 - .3 * k0, c1 = mallas(t3)[1], cil = cil3(t3), OR = hex(METAL3.oro), met = { mat: 'plastico', r: .16, me: 1 };
     Revelado.foto(t3, g, (t3, d) => {
-      const tt = Math.max(0, t - d), u = this.ur(tt), a = this.gi * (.28 + .22 * tt / this.endT), s = clamp((u - T.tl + .10) / .75), Y = 13 * s * s; t3.empieza({ ...this.F0, ojo: [Math.sin(a) * Math.cos(el) * D, cy + Math.sin(el) * D, Math.cos(a) * Math.cos(el) * D], centro: [0, cy, 0], campo: 27, R: 6.6, C: [0, 2.6, 0], luz: [-.7 * this.gi, 1.1, .85], ao: .95, blando: 1.3, banda: .5 }); this.suelo4(t3, D);
+      const tt = Math.max(0, t - d), u = this.ur(tt), a = this.gi * (.28 + .22 * tt / this.endT), s = clamp((u - T.tl + .10) / .75), Y = 13 * s * s; t3.empieza({ ...this.F0, ojo: [Math.sin(a) * Math.cos(el) * D, cy + Math.sin(el) * D, Math.cos(a) * Math.cos(el) * D], centro: [0, cy, 0], campo: 29, R: 6.6, C: [0, 2.6, 0], luz: [-.7 * this.gi, 1.1, .85], ao: .95, blando: 1.3, banda: .5 }); this.lugar3(t3, tt);
       this.cubos3(t3, T, u, this.col);
       if (s < 1) {
         t3.pon(cil, T.C.map(([x, y]) => ({ x, y: y + Y, q: QX3, s: [T.r, T.dz, T.r], c: this.P[4] ? this.co : OR })), met); const h = 4.15, W = T.W + .05, z = T.dz + .05, V = []; for (const i of [-1, 1]) for (const k of [-1, 1]) V.push({ x: i * W, z: k * z, y: Y + h, s: [.035, h, .035], c: OR }); for (const y of [.05]) for (const k of [-1, 1]) V.push({ y: y + Y, z: k * z, s: [W, .05, .035], c: OR }, { x: k * W, y: y + Y, s: [.035, .05, z], c: OR }); t3.pon(c1, V, { ...met, B: .01 });
@@ -133,7 +132,7 @@ SCENES.vitrina = class extends Riada {
 /* ===== ¿Cabe por el embudo?: el mismo bloque lo intenta entero y cada vez partido en más cubos, hasta que cae como agua y llena la vitrina ===== */
 const TRAMOS4 = [[1, 2.1], [2, 2.2], [4, 2.7], [8, 3.2], [16, 4.6], [24, 10.4]];
 SCENES.cuela = class extends Riada {
-  init() { let t = 0; this.dib = this.R.pick(['capas', 'capas', 'damero', 'columnas']); this.prep4(...TRAMOS4.map(q => 'cuela_' + q[0])); this.TR = TRAMOS4.map(([n, d]) => { const x = { n, a: t, d: d / this.v }; t += x.d; return x; }); this.endT = t; }
+  init() { let t = 0; this.azm = .47; this.dib = this.R.pick(['capas', 'capas', 'damero', 'columnas']); this.prep4(...TRAMOS4.map(q => 'cuela_' + q[0])); this.TR = TRAMOS4.map(([n, d]) => { const x = { n, a: t, d: d / this.v }; t += x.d; return x; }); this.endT = t; }
   monta3(L) { const m = this.pal.length; this.cols = L.map(T => { const n = T.n, f = { capas: i => Math.floor((i / (n * n) | 0) / n * m), columnas: i => Math.floor((i / n | 0) % n / n * m), damero: i => { const g = Math.min(n, 4), k = q => Math.floor(q / n * g); return k(i / (n * n) | 0) + k((i / n | 0) % n) + k(i % n); } }[this.dib]; return this.tinta(T, n === 1 ? () => 0 : f); }); }
   tramo(t) { let i = 0; while (i < this.TR.length - 1 && t >= this.TR[i + 1].a) i++; return i; }
   update(dt) {
@@ -142,11 +141,11 @@ SCENES.cuela = class extends Riada {
     const e = this.ev(T, u) * k; if (n > 4 && e > .004) this.cama(n > 16 ? 'cuentas' : 'tacos', .95 * Math.pow(Math.min(1, e / .55), .5), 2, 0, n > 16 ? .82 : n > 8 ? 1.22 : .96);
   }
   render(g) {
-    const t3 = Tres.de(g), t = this.td(g); this.cam(g); if (!this.listo) return; const i = this.tramo(t), S = this.TR[i], T = this.TT[i], [cj, c1] = mallas(t3), D = 24, el = .20, cy = 4.15, OR = hex(METAL3.oro), met = { mat: 'plastico', r: .16, me: 1 }, { bo, ar, he, yb, W, Hc } = T, y1 = yb + he, cr = [.90, .97, 1];
+    const t3 = Tres.de(g), t = this.td(g); this.cam(g); if (!this.listo) return; const i = this.tramo(t), S = this.TR[i], T = this.TT[i], [cj, c1] = mallas(t3), D = 24, el = .12, cy = 4.4, OR = hex(METAL3.oro), met = { mat: 'plastico', r: .16, me: 1 }, { bo, ar, he, yb, W, Hc } = T, y1 = yb + he, cr = [.90, .97, 1];
     const emb = t3.malla('embC', () => { const v = [], x = []; for (let c = 0; c < 4; c++) { const a = c * PI / 2, C = Math.cos(a), Z = Math.sin(a), f = (r, y, s, n) => v.push(r * C + s * r * Z, y, -r * Z + s * r * C, n[0] * C, n[1], -n[0] * Z, 0, 0, 0, 0), l = Math.hypot(he, ar - bo), n = [he / l, -(ar - bo) / l], o = v.length / 10; for (const [r, y, m] of [[ar, y1, n], [bo, yb, n], [bo, yb, [1, 0]], [bo, yb - .32, [1, 0]]]) { f(r, y, -1, m); f(r, y, 1, m); } x.push(o, o + 1, o + 2, o + 1, o + 3, o + 2, o + 4, o + 5, o + 6, o + 5, o + 7, o + 6); } return derecha3({ v, x }); });
     const aro = (r, y, e) => [-1, 1].flatMap(k => [{ x: k * r, y, s: [e, e, r + e], c: OR }, { z: k * r, y, s: [r + e, e, e], c: OR }]), I = [...aro(ar + .03, y1, .05), ...aro(bo + .04, yb - .32, .045), ...aro(W + .04, .05, .05), ...aro(W + .04, Hc, .035)]; for (const a of [-1, 1]) for (const b of [-1, 1]) { I.push({ x: a * (W + .04), z: b * (W + .04), y: Hc / 2, s: [.035, Hc / 2, .035], c: OR }, { x: a * (ar + .03), z: b * (ar + .03), y: y1 / 2, s: [.045, y1 / 2, .045], c: OR }); }
     Revelado.foto(t3, g, (t3, d) => {
-      const tt = Math.max(S.a, t - d), a = this.gi * (.34 + .26 * t / this.endT), u = (tt - S.a) * this.v; t3.empieza({ ...this.F0, ojo: [Math.sin(a) * Math.cos(el) * D, cy + Math.sin(el) * D, Math.cos(a) * Math.cos(el) * D], centro: [0, cy, 0], campo: 27, R: 6.2, C: [0, 3.2, 0], luz: [Math.sin(a - .7) * .85, 1.15, Math.cos(a - .7) * .85], ao: .95, blando: 1.3, banda: .5 }); this.suelo4(t3, D);
+      const tt = Math.max(S.a, t - d), a = this.gi * (.34 + .26 * t / this.endT), u = (tt - S.a) * this.v; t3.empieza({ ...this.F0, ojo: [Math.sin(a) * Math.cos(el) * D, cy + Math.sin(el) * D, Math.cos(a) * Math.cos(el) * D], centro: [0, cy, 0], campo: 29, R: 6.2, C: [0, 3.2, 0], luz: [Math.sin(a - .7) * .85, 1.15, Math.cos(a - .7) * .85], ao: .95, blando: 1.3, banda: .5 }); this.lugar3(t3, tt);
       t3.pon(c1, I, { ...met, B: .02 }); if (T.n > 8) this.cubos3(t3, T, u, this.cols[i]); else { const n0 = t3.ni || 0, n = Flujo.pon(T, u, t3.ia, n0 * 20, t3.cap - n0, this.cols[i]); t3.ni = n0 + n; t3.L.push({ m: cj, i: n0, n, k: { mat: 'plastico', r: .2, B: T.s * .10 } }); }
       t3.pon(c1, [{ y: Hc / 2, s: [W, Hc / 2, W], c: cr }], { mat: 'cristal', al: .999, sin: 1, nz: 1, B: .03 }); t3.pon(emb, [{ c: cr }], { mat: 'cristal', al: .999, sin: 1, nz: 1 });
     }, { foco: D - 1, ap: .014, mx: .007, velo: [.82, .90] });
