@@ -15,13 +15,12 @@ Las posiciones de cada sonido están en la constante RELAX de js/sound.js. El te
 # prueba.mp3
 
 Sonidos del apartado Prueba, hechos igual, sólo con grabaciones reales de dominio público (CC0 1.0, comprobada en la página de cada una, https://freesound.org/s/NÚMERO/). Las lluvias de piezas son la suma de muchos golpes sueltos de verdad, cada uno a su tiempo.
-- piezas de plástico (tac, cuentas): 345511, 721043, 833732
-- bloques de madera (taco, tacos): 746613, 746614, 873306
 - cosas blandas (pluf, chuf, goma): 680447, 172489
 - gominola que se estruja (estruja), sale de un cuello (ploc) y se posa (plaf): 559768, 575333, 258269, 609207, 548521, 523687, 794272, 172489
-- golpe seco (toc): 640204, 847272, 470710
 - madera que se desliza y encaja (desliza, encaja): 649898, un cajón de madera
-- mármol (losa, losita, posa): cada golpe junta dos tomas en el mismo instante, piezas de ajedrez que se posan en su tablero (629181, Amatsuuu) y, por debajo, losas pequeñas de mármol bajadas de tono (166081); la entrada se redondea a unos 17 ms y se quita el silbido de 1.000 Hz de la losa. Piedra que roza con piedra (roza): 799521, sin el retumbar grave
+- piezas y cubos (tecla; teclas y granitos son lluvias de cientos de esas mismas teclas, cada una a su tiempo): teclados mecánicos de sonido hondo, 869164 y 869165 (aliyahb) y 868632 (adamlenhart), más graves y sin la punta aguda
+- mármol (losa, losita, posa): piezas de ajedrez que se posan (629181, Amatsuuu) y losas pequeñas de mármol (166081), bajadas de tono, sin punta y con una entrada de unos 40 ms, como sobre un paño. Piedra que rueda (gira): 316688 (Alex_hears_things). Piedra que roza (roza): 583994 (theoratkin) y 799521
+- seda (seda, manto): roce de tela suave 850705 y 850704 (IENBA); manto lleva debajo una palmada blanda en una manta, 481200 (khenshom)
 
 Las posiciones están en la constante RELAX2 de js/sound.js, con el mismo formato.
 

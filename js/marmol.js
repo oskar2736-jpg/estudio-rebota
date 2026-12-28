@@ -255,7 +255,7 @@ class Rigida {
       K.push({ p: [X + x[0], Y + x[1], Z + x[2]], d: -d, e: t => { const p = f(U + e, T, W) - d, r = f(U, T + e, W) - d, s = f(U, T, W + e) - d, m = -H(p, r, s) || 1; t.n = [(R[0] * p + R[1] * r + R[2] * s) / m, (R[3] * p + R[4] * r + R[5] * s) / m, (R[6] * p + R[7] * r + R[8] * s) / m]; t.d = d * e / m; t.o = o; t.m = .30; } });
     }
     /* unos pocos contactos bien repartidos bastan */
-    let go = 0; if (K.length) {
+    let go = 0; this.nk = K.length; if (K.length) {
       K.sort((a, b) => b.d - a.d); const L = []; for (const q of K) { if (L.length > 13) break; if (L.every(t => H(t.p[0] - q.p[0], t.p[1] - q.p[1], t.p[2] - q.p[2]) > .16)) L.push(q); } for (const t of L) t.e(t);
       const M = [0, 1, 2].map(r => [0, 1, 2].map(s => { let t = 0; for (let m = 0; m < 3; m++) for (let n = 0; n < 3; n++) t += R[r * 3 + m] * J[m * 3 + n] * R[s * 3 + n]; return t; })), por = u => [M[0][0] * u[0] + M[0][1] * u[1] + M[0][2] * u[2], M[1][0] * u[0] + M[1][1] * u[1] + M[1][2] * u[2], M[2][0] * u[0] + M[2][1] * u[1] + M[2][2] * u[2]], cr = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], dt = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
       const vel = t => { const { r, p, o } = t; return [v[0] + w[1] * r[2] - w[2] * r[1] - o * p[2], v[1] + w[2] * r[0] - w[0] * r[2], v[2] + w[0] * r[1] - w[1] * r[0] + o * p[0]]; }, da = (n, u, s) => { v[0] += n[0] * s; v[1] += n[1] * s; v[2] += n[2] * s; w[0] += u[0] * s; w[1] += u[1] * s; w[2] += u[2] * s; };
@@ -285,32 +285,36 @@ SCENES.pliega = class extends Ablanda {
      mismo plano. El número es lo que coincide el giro de la pieza con el de la base: sólo si llega clavada, se cuela.
      M: 120 veces por segundo, [x, y, z, giro de la pieza (4), giro de la base]; gol: [momento, fuerza, ¿final?]; roz: cuánto roza; in4: [corte, golpe, reposo] */
   ensaya() {
-    const { R } = this, H = 1 / 480, G = 11.5, U = PRECIS.length - 1, M = [], gol = [], roz = [], in4 = [], su = YPIE, pr = this.dz, te = su + pr, y1 = te + 1.15, v0 = 1, W = .62 * this.la, C = new Rigida(this.pt[1], this.pt[0], YPIE), tc = (Math.sqrt(v0 * v0 + 2 * G * (y1 - te)) - v0) / G; let t = 0, n = 0;
+    const { R } = this, H = 1 / 480, G = 11.5, U = PRECIS.length - 1, M = [], gol = [], roz = [], gir = [], in4 = [], su = YPIE, pr = this.dz, te = su + pr, y1 = te + 1.15, v0 = 1, W = .62 * this.la, C = new Rigida(this.pt[1], this.pt[0], YPIE), tc = (Math.sqrt(v0 * v0 + 2 * G * (y1 - te)) - v0) / G; let t = 0, n = 0;
     for (let k = 0; k <= U; k++) {
       while (n % 4) n++, t += H; const t0 = t; let g1 = 0, fin = 0, ul = -1, fu = 0; const fi = this.gi * .42 - W * .55 + (k < U ? R.r(-.25, .25) : 0), fa = (1 - PRECIS[k] / 100) * PI / 2, a0 = fi - Math.sign(W) * fa - W * tc;
       if (k < U) {
         /* cae un poco ladeada: menos cuanto más se acerca al cien */
         const b = [.40, .35, .30, .25, .20][k] * R.r(.8, 1.15), d = R.r(0, TAU), s = Math.sin(b / 2), q0 = [Math.cos(d) * s, 0, Math.sin(d) * s, Math.cos(b / 2)], c = Math.cos(fi / 2), z = Math.sin(fi / 2), q = [q0[0] * c - q0[2] * z, q0[3] * z, q0[2] * c + q0[0] * z, q0[3] * c], la = R.r(0, TAU), lr = R.r(.12, .34), lx = Math.cos(la) * lr, lz = Math.sin(la) * lr; C.suelta(lx, y1 + C.c[1], lz, q, [0, -v0, 0], [R.r(-.5, .5), R.r(-.2, .2), R.r(-.5, .5)]);
-        for (;;) { const a = a0 + W * (t - t0), go = C.paso(H, a, W, G); t += H; if (go > .55) { if (!g1) g1 = t; if (t - ul > .075) { gol.push([t, go, 0]); ul = t; } else { const q = gol[gol.length - 1]; q[1] = Math.max(q[1], go); } } if (!g1 && t > t0 + 1.2) g1 = t; if (++n % 4 === 0) { M.push([...C.sitio(), ...C.q, a + W * H]); roz.push(0); } if (Math.hypot(C.x[0], C.x[2]) > 3.1) fu += H; if (g1 && (t > g1 + 1.65 || fu > .10 && t > g1 + .9) && n % 4 === 0) break; }
+        for (;;) { const a = a0 + W * (t - t0), go = C.paso(H, a, W, G); t += H; if (go > .55) { if (!g1) g1 = t; if (t - ul > .075) { gol.push([t, go, 0]); ul = t; } else { const q = gol[gol.length - 1]; q[1] = Math.max(q[1], go); } } if (!g1 && t > t0 + 1.2) g1 = t; if (++n % 4 === 0) { M.push([...C.sitio(), ...C.q, a + W * H]); roz.push(0); gir.push(C.nk ? Math.hypot(...C.w) * .17 + Math.hypot(C.v[0], C.v[2]) * .30 : 0); } if (Math.hypot(C.x[0], C.x[2]) > 3.1) fu += H; if (g1 && (t > g1 + 1.65 || fu > .10 && t > g1 + .9) && n % 4 === 0) break; }
       } else {
         /* las láminas se cruzan: entra frenada por el roce, ya girando con la base, y baja sin prisa hasta el fondo */
-        const vm = Math.max(.34, pr / 1.35); let y = y1, v = -1, a = a0, g = fi, w = W; while (!fin || t < fin + 2.4) { v -= G * H; if (y < te) { if (!g1) g1 = t; const h = clamp((te - y) / .10); if (v < -vm) v += (-vm - v) * (1 - Math.exp(-H * 42 * h)); } y += v * H; if (y <= su) { y = su; if (!fin) { fin = t; gol.push([t, -v, 1]); } v = 0; } if (g1) w += (W * .34 - w) * H * 1.1; a += w * H; if (g1) g = a; t += H; if (++n % 4 === 0) { M.push([0, y, 0, 0, Math.sin(g / 2), 0, Math.cos(g / 2), a]); roz.push(!fin && y < te ? -v : 0); } }
+        const vm = Math.max(.34, pr / 1.35); let y = y1, v = -1, a = a0, g = fi, w = W; while (!fin || t < fin + 2.4) { v -= G * H; if (y < te) { if (!g1) g1 = t; const h = clamp((te - y) / .10); if (v < -vm) v += (-vm - v) * (1 - Math.exp(-H * 42 * h)); } y += v * H; if (y <= su) { y = su; if (!fin) { fin = t; gol.push([t, -v, 1]); } v = 0; } if (g1) w += (W * .34 - w) * H * 1.1; a += w * H; if (g1) g = a; t += H; if (++n % 4 === 0) { M.push([0, y, 0, 0, Math.sin(g / 2), 0, Math.cos(g / 2), a]); roz.push(!fin && y < te ? -v : 0); gir.push(0); } }
       } in4.push([t0, g1, fin || t]);
-    } return { M, gol, roz, in4, T: t, alto: y1 + this.y1, fin: su + this.y1, W };
+    } return { M, gol, roz, gir: this.funde(gir, in4), in4, T: t, alto: y1 + this.y1, fin: su + this.y1, W };
   }
+  /* el rodar, sin saltos: sube y baja despacio dentro de cada toma */
+  funde(A, I) { const o = new Float32Array(A.length); let e = 0, k = 1; for (let i = 0; i < A.length; i++) { if (k < I.length && i >= Math.round(I[k][0] * 120)) { e = 0; k++; } e += (A[i] - e) * (A[i] > e ? .06 : .05); o[i] = e; } return o; }
   /* qué toma se ve en el momento u */
   toma(u) { const I = this.fz3.in4; let n = 0; while (n < I.length - 1 && u >= I[n + 1][0] - 1e-6) n++; return n; }
   /* valor entre dos muestras, sin mezclar nunca dos tomas */
   lee3(A, u) { const I = this.fz3.in4, n = this.toma(u), f = clamp(u * 120, Math.round(I[n][0] * 120), A.length - 1.001), i = f | 0, c = I[n + 1], j = c && i + 1 >= Math.round(c[0] * 120) ? i : i + 1, k = f - i; return Array.isArray(A[0]) ? A[i].map((q, m) => lerp(q, A[j][m], k)) : lerp(A[i], A[j], k); }
   update(dt) {
-    const E = this.fz3, u = this.t * this.v; this.gs ||= new Set(); E.gol.forEach(([t, w, f], n) => {
-      if (u < t - .12 || u > t + .05 || this.gs.has(n)) return; this.gs.add(n); const an = E.gol[n - 1]; if (!f && w < 1.1 && an && t - an[0] < .16) return;      // el tembleque de después de un golpe no suena: ensucia
-      const r = this.R.r(.97, 1.03), en = Math.max(1e-4, (t - u) / this.v - .020);
-      /* fuerte: piedra redonda sobre fieltro, más grave cuanto más pesa; flojo: el mismo toque, casi un susurro */
-      if (f) this.so('posa', 1, 0, r, 0, en); else if (w > 2.2) this.so('losa', clamp(.50 + .05 * w, .1, .95), 0, lerp(1.07, .92, clamp(w / 9)) * r, 0, en); else this.so('losita', .16 + .16 * w, 0, 1.03 * r, 0, en);
+    const E = this.fz3, u = this.t * this.v; this.gs ||= new Set(); E.goz ||= this.toques(E.gol); E.goz.forEach(([t, w, f], n) => {
+      if (u < t - .14 || u > t + .05 || this.gs.has(n)) return; this.gs.add(n); const r = this.R.r(.97, 1.03), en = Math.max(1e-4, (t - u) / this.v - .015);
+      /* mármol pulido que se posa sobre paño: más grave cuanto más pesa; flojo, casi un susurro */
+      if (f) this.so('posa', .9, 0, r, 0, en); else if (w > 2.6) this.so('losa', clamp(.36 + .05 * w, .1, .75), 0, lerp(1.0, .86, clamp(w / 9)) * r, 0, en); else this.so('losita', .16 + .12 * w, 0, .96 * r, 0, en);
     });
-    const s = this.lee3(E.roz, u); if (s > .05) this.cama('roza', .9 * Math.pow(Math.min(1, s / 1.1), .7), 2, 0, .96);
+    /* y entre toque y toque, la piedra que rueda y se acomoda, muy bajito */
+    const s = this.lee3(E.roz, u), g = this.lee3(E.gir, u); if (s > .05) this.cama('roza', .8 * Math.pow(Math.min(1, s / 1.1), .7), 2, 0, .92); if (g > .06) this.cama('gira', .7 * Math.pow(Math.min(1, g), .8), 2, 0, .95);
   }
+  /* de una ristra de golpecitos sólo se oye el que manda: los demás son el mismo apoyo y ensucian */
+  toques(G) { const o = []; for (const q of G) { const a = o[o.length - 1]; if (q[2] || !a || q[0] - a[0] > .30 && q[1] > .9 || q[0] - a[0] > .17 && q[1] > 1.5 && q[1] > a[1] * .8) o.push([...q]); else if (q[0] - a[0] < .05) a[1] = Math.max(a[1], q[1]); } return o; }
   render(g) {
     const t3 = Tres.de(g), t = this.td(g), E = this.fz3, u0 = clamp(t * this.v, 0, E.T), P = this.P, Q = this.pt, cil = cil3(t3), OR = hex(METAL3.oro), met = { mat: 'plastico', r: .16, me: 1 }; this.cam(g); const su = k => k * k * (3 - 2 * k), UL = E.in4.length - 1, [, ge, pl] = E.in4[UL], n = this.toma(u0), [t0, gp] = E.in4[n], k = su(clamp((u0 - ge + .1) / (pl - ge + .7))), alt = E.alto + .12, D0 = Math.max(11.3, alt * 2.5, this.rh * 7.4), D1 = Math.max(10.2, E.fin * 3.6, this.rh * 7.6), D = lerp(D0, D1, k), cy = lerp(alt * .50, E.fin * .70, k), el = lerp(.30, .40, k), mm = q => ({ mat: 'marmol', r: .15, C2: mixL(hex(q[0]), hex(q[1]), .62), C3: OR, ...(q[2] ? { A: [1, 0, 0, 0] } : {}), rel: .25 }), pie = MARMO[P[4]], piel = m => m === 'oro' ? [OR, met] : m === 'corte' ? [hex(MARMO[this.mc][0]), mm(MARMO[this.mc])] : m === 'ojo' ? [hex('#0b0b0f'), { mat: 'plastico', r: .10 }] : [hex(MARMO[m][0]), mm(MARMO[m])], T3 = Q.map(q => q.me.map(([id, M, m]) => [t3.malla('torre' + id, () => M), ...piel(m), q.o, m]));
     Revelado.foto(t3, g, (t3, d) => {

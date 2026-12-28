@@ -28,8 +28,8 @@ class Ablanda extends Estudio {
   update(dt) {
     if (!this.listo) return; const i = this.tramo(this.t), S = this.TR[i], T = this.TT[i], u = (this.t - S.a) * this.v, E = T.ev, F = T.fps; if (!T.G) { const vy = f => f < 1 || f >= E.length ? (f < 1 ? -2.5 : 0) : (E[f][1] - E[f - 1][1]) * F; T.G = this.golpes(T, f => E[f][0] > .3 || E[f + 1] && E[f + 1][0] > .3 ? vy(f + 1) - vy(f) : 0, .7, .14); T.mx = Math.max(8, ...E.map(e => e[0])); T.bv = E.map((_, f) => Math.abs((vy(f - 1) + vy(f) + vy(f + 1)) / 3));
       if (T.py) { const p = T.py, vp = f => f < 1 || f >= p.length ? 0 : (p[f] - p[f - 1]) * F; T.GP = this.golpes(T, f => vp(f) < -.8 ? vp(f + 1) - vp(f) : 0, .9, .3); T.vp = p.map((_, f) => vp(f)); } }
-    this.toca(i, T.G, u, this.v, (q, x, en) => { const v = clamp(.30 + q * .13, .3, 1); if (!S.n) this.so('toc', v * .9, 0, 1.15, 0, en); else this.so(q > 1.6 || S.n < 50 ? 'pluf' : 'chuf', v, 0, 1.12 - S.n * .003, 0, en); });
-    if (T.GP) this.toca('p' + i, T.GP, u, this.v, (q, x, en) => { if (!S.n) this.so('toc', 1, 0, .82, 0, en); else this.so('pluf', clamp(.5 + q * .1, .5, 1), 0, 1 - S.n * .003, 0, en); });
+    this.toca(i, T.G, u, this.v, (q, x, en) => { const v = clamp(.30 + q * .13, .3, 1); if (!S.n) this.so('tecla', v * .75, 0, .74, 0, en); else this.so(q > 1.6 || S.n < 50 ? 'pluf' : 'chuf', v, 0, 1.12 - S.n * .003, 0, en); });
+    if (T.GP) this.toca('p' + i, T.GP, u, this.v, (q, x, en) => { if (!S.n) this.so('tecla', .8, 0, .60, 0, en); else this.so('pluf', clamp(.5 + q * .1, .5, 1), 0, 1 - S.n * .003, 0, en); });
     const f = clamp(Math.floor(u * F), 0, E.length - 1), m = T.vp ? clamp(Math.abs(T.vp[f]) / 2.4) * (T.py[f] < (this.qo === 'cubo' ? 2.25 : 2.6) ? 1 : 0) + .3 * Math.min(1, E[f][2] / 6) * (E[f][0] > .3 ? 1 : 0) : Math.tanh((T.bv[f] + (S.n ? .22 * E[f][2] : 0)) / 2.2) * Math.min(1, E[f][0] / T.mx * 1.6); if (S.n && m > .03) this.cama('goma', .66 * Math.pow(Math.min(1, m), .8), 2, 0, 1.1 - S.n * .002);
   }
   render(g) {
@@ -95,7 +95,7 @@ class Derrite extends Ablanda {
   update(dt) {
     if (!this.listo) return; const i = this.tramo(this.t), S = this.TR[i], T = this.TT[i], u = (this.t - S.a) * this.v, E = T.ev, F = T.fps, vy = f => f < 1 || f >= E.length ? (f < 1 ? -2.5 : 0) : (E[f][1] - E[f - 1][1]) * F;
     if (!T.G) { T.G = this.golpes(T, f => (E[f][0] > .3 || E[f + 1] && E[f + 1][0] > .3) && (f + 1) / F < T.plano + .12 ? vy(f + 1) - vy(f) : 0, S.n ? 1.1 : .7, .22); T.GS = T.ps.filter(t => t < 1e8).map(t => [Math.max(.05, t), 1, 0]); T.bv = E.map((_, f) => Math.abs((vy(f - 1) + vy(f) + vy(f + 1)) / 3)); }
-    this.toca(i, T.G, u, this.v, (q, x, en) => { const v = clamp(.26 + q * .12, .25, .95); if (!S.n) this.so('toc', v * .8, 0, 1.05, 0, en); else this.so('plaf', v * .72, 0, 1.16 - S.n * .0026, 0, en); });
+    this.toca(i, T.G, u, this.v, (q, x, en) => { const v = clamp(.26 + q * .12, .25, .95); if (!S.n) this.so('tecla', v * .75, 0, .70, 0, en); else this.so('plaf', v * .72, 0, 1.16 - S.n * .0026, 0, en); });
     if (S.n) this.toca('s' + i, T.GS, u, this.v, (q, x, en) => this.so('ploc', .52, 0, 1.12 - S.n * .0022 - .04 * this.R.r(0, 1), 0, en));
     /* roce húmedo: según lo que resbala contra las paredes y lo que se estruja */
     const f = clamp(Math.floor(u * F), 0, E.length - 1), m = Math.tanh((E[f][3] || 0) / 9 + T.bv[f] * (E[f][0] > .3 ? .30 : 0)); if (S.n && m > .03) this.cama('estruja', .58 * Math.pow(m, .75), 2, 0, 1.12 - S.n * .0024);

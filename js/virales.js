@@ -66,7 +66,7 @@ SCENES.laminas = class extends Ablanda {
   /* grados que le faltan al hueco para coincidir con la pieza */
   falta(T, u) { const a = this.ev(T, u, 3) % T.sim, e = (a + T.sim) % T.sim; return Math.min(e, T.sim - e); }
   update(dt) {
-    const [T] = this.TT; if (!T) return; const u = this.t * this.v, mad = this.P[5] === 'madera'; this.toca('l', T.G, u, this.v, (q, x, en) => { const v = clamp(.22 + q * .075, .2, 1), k = q > 3; this.so(k ? 'toc' : 'taco', k ? v : v * .8, 0, (this.P[5] === 'metal' ? 1.25 : mad ? .86 : 1) * this.R.r(.96, 1.05), 0, en); });
+    const [T] = this.TT; if (!T) return; const u = this.t * this.v, mad = this.P[5] === 'madera'; this.toca('l', T.G, u, this.v, (q, x, en) => { const v = clamp(.20 + q * .06, .2, .85), k = q > 3; this.so('tecla', k ? v : v * .7, 0, (k ? .70 : .86) * (this.P[5] === 'metal' ? 1.1 : mad ? .92 : 1) * this.R.r(.96, 1.05), 0, en); });
     if (u > T.ti[4] - .02) { const vy = Math.abs(this.ev(T, u, 2)); if (vy > .06) this.cama('desliza', .9 * Math.pow(Math.min(1, vy / 3.2), .6), 2, 0, 1); }
     if (u > T.ti[4] && !this.enc && this.ev(T, u, 1) < (T.id === 'bola' ? 0 : T.yf) + .03) { this.enc = 1; this.so('encaja', 1, 0, mad ? .95 : 1.1); }
   }
@@ -122,8 +122,8 @@ SCENES.sabana = class extends Estudio {
   /* tabla, luego tela: el golpe se vuelve cada vez más blando y queda sólo el roce al posarse */
   update(dt) {
     if (!this.listo) return; const i = this.tramo(this.t), S = this.TR[i], T = this.TT[i], u = (this.t - S.a) * this.v;
-    this.toca(i, T.G, u, this.v, (q, x, en) => { if (T.n < 16) this.so(q > 3 ? 'toc' : 'taco', clamp(.25 + q * .08, .25, .9), 0, T.n > 1 ? 1.15 : .9, 0, en); else this.so('chuf', T.n > 100 ? .5 : .75, 0, T.n > 16 ? .85 : 1.05, 0, en); });
-    const v = this.ev(T, u, 3) ? this.ev(T, u, 2) : 0; if (T.n > 1 && v > .12) this.cama('desliza', (T.n < 16 ? .4 : .8) * Math.pow(Math.min(1, v / 3), .7), 2, 0, T.n > 100 ? .8 : T.n > 16 ? .9 : 1.1);
+    this.toca(i, T.G, u, this.v, (q, x, en) => { if (T.n < 16) { this.so('manto', clamp(.35 + q * .07, .35, .85), 0, T.n > 1 ? 1.08 : .92, 0, en); if (T.n < 2) this.so('tecla', clamp(.12 + q * .05, .12, .5), 0, .62, 0, en); } else this.so('manto', T.n > 100 ? .45 : .6, 0, T.n > 16 ? .9 : 1, 0, en); });
+    const v = this.ev(T, u, 3) ? this.ev(T, u, 2) : 0; if (T.n > 1 && v > .12) this.cama('seda', (T.n < 16 ? .4 : .75) * Math.pow(Math.min(1, v / 3), .7), 2, 0, T.n > 100 ? .86 : T.n > 16 ? .93 : 1);
   }
   render(g) {
     const t3 = Tres.de(g), t = this.td(g); this.cam(g); if (!this.listo) return; const i = this.tramo(t), S = this.TR[i], T = this.TT[i], P = this.P, liso = T.n > 100, k0 = clamp((t - S.a) * this.v / 2.6 - .25), D = 22.5 - (liso ? 5 * k0 * k0 * (3 - 2 * k0) : 0), el = .32, cy = 1.45, ob = { mat: 'plastico', r: P[5] ? .15 : .2, me: P[5] }, co = hex(P[4]), tela = { mat: 'plastico', r: liso ? .34 : .42 };

@@ -106,8 +106,8 @@ SCENES.panal = class extends Estudio {
   mezcla(C) { let o; for (let k = 0; k < 40; k++) { o = this.R.shuffle(C.slice()); if (o.every((c, i) => c !== o[i + 1] && (!o[i + 1] || c.join() !== o[i + 1].join()))) break; } return o; }
   /* bolitas de plástico: el montón que se cuela es un reguero que sube y baja con los choques; el bloque, al dar en la reja, un golpe blando; y las últimas, una a una */
   update(dt) {
-    const [T] = this.TT; if (!T) return; let e = 0; for (let k = -1; k < this.nc; k++) { const u = (this.t - k * this.Pc) * this.v; if (u < 0 || u > T.nf / T.fps) continue; e += this.ev(T, u); if (k < 0) continue; this.toca(k, this.G, u, this.v, (q, x, en) => this.so('tac', clamp(.25 + q / 90, .2, .7), x, this.R.r(.9, 1.15), 0, en)); if (this.G0 === undefined) this.G0 = T.ev.findIndex(a => a[0] > 200) / T.fps; this.toca('b' + k, [[this.G0, 1, 0]], u, this.v, (q, x, en) => this.so('tac', .85, 0, .68, 0, en)); }
-    if (e > 4) this.cama('cuentas', .95 * Math.pow(Math.min(1, e / 1500), .42), 2, 0, T.p === 'rod' ? 1.06 : T.p === 'bola' ? .92 : .84);
+    const [T] = this.TT; if (!T) return; let e = 0; for (let k = -1; k < this.nc; k++) { const u = (this.t - k * this.Pc) * this.v; if (u < 0 || u > T.nf / T.fps) continue; e += this.ev(T, u); if (k < 0) continue; this.toca(k, this.G, u, this.v, (q, x, en) => this.so('tecla', clamp(.2 + q / 110, .2, .55), x, this.R.r(.85, 1.05), 0, en)); if (this.G0 === undefined) this.G0 = T.ev.findIndex(a => a[0] > 200) / T.fps; this.toca('b' + k, [[this.G0, 1, 0]], u, this.v, (q, x, en) => this.so('tecla', .7, 0, .62, 0, en)); }
+    if (e > 4) this.cama('granitos', .9 * Math.pow(Math.min(1, e / 1500), .42), 2, 0, T.p === 'rod' ? 1.06 : T.p === 'bola' ? .92 : .84);
   }
   render(g) {
     const [T] = this.TT, t3 = Tres.de(g); this.cam(g); if (!T) return; const [P, C] = this.cel || (this.cel = REJA3[T.g](T.a)), D = T.p === 'rod' ? 13.4 : 15.2, el = .40, cy = 1.5, t = this.td(g), ne = hex('#ffffff');
@@ -134,11 +134,11 @@ SCENES.cubos = class extends Estudio {
     const C = this.P[2].map(hex), m = C.length; this.col = L.map(T => { const { N, n } = T, c = new Float32Array(N * 3), h = new RNG(this.az); let q = 0; for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) for (let k = 0; k < n; k++) { const u = (i + .5) / n, v = (j + .5) / n, w = (k + .5) / n; let e; if (this.dib === 'capas') e = (1 - v) * m * .999; else if (this.dib === 'mezcla') e = h.i(0, m - 1); else if (this.dib === 'diagonal') e = (u + v + w) / 3 * m * .999; else if (this.dib === 'dentro') e = Math.max(Math.abs(u - .5), Math.abs(v - .5), Math.abs(w - .5)) * 2 * m * .999; else { const g = Math.min(n, 4); e = (Math.floor(u * g) + Math.floor(v * g) + Math.floor(w * g)) % m; } const p = C[Math.floor(e)], z = 1 + (h.n() - .5) * .10; c[q++] = p[0] * z; c[q++] = p[1] * z; c[q++] = p[2] * z; } return c; });
   }
   tramo(t) { let i = 0; while (i < this.TR.length - 1 && t >= this.TR[i + 1].a) i++; return i; }
-  /* bloques de madera lacada: con pocos se oye cada golpe; con muchos, el derrumbe entero, más fino cuanto más pequeños */
+  /* suena como teclas hondas y blandas: con pocos bloques se oye cada una; con muchos, una lluvia, más fina cuanto más pequeños */
   update(dt) {
     if (!this.listo) return; const i = this.tramo(this.t), S = this.TR[i], T = this.TT[i], u = (this.t - S.a) * this.v, n = T.n, G = T.G || (T.G = this.golpes(T, f => T.ev[f][0], n < 3 ? .04 : n < 8 ? .10 : .5, n < 8 ? .13 : .16, f => T.ev[f][2]));
-    this.toca(i, G, u, this.v, (q, x, en) => this.so('tac', clamp(.12 + .62 * Math.pow(q, .6), .12, 1) * (n > 8 ? .7 : n > 4 ? .8 : 1), x, ({ 1: .66, 2: .74, 4: .84 }[n] || 1) * this.R.r(.97, 1.03), 0, en));
-    const e = this.ev(T, u); if (n > 4 && e > .004) this.cama('cuentas', .95 * Math.pow(Math.min(1, e / 1.5), .5), 2, 0, n > 16 ? .8 : n > 8 ? .76 : .72);
+    this.toca(i, G, u, this.v, (q, x, en) => this.so('tecla', clamp(.12 + .55 * Math.pow(q, .6), .12, .85) * (n > 8 ? .55 : n > 4 ? .7 : 1), x, ({ 1: .58, 2: .70, 4: .82 }[n] || .95) * this.R.r(.97, 1.03), 0, en));
+    const e = this.ev(T, u); if (n > 4 && e > .004) this.cama(n > 16 ? 'granitos' : 'teclas', .9 * Math.pow(Math.min(1, e / 1.5), .5), 2, 0, n > 20 ? 1.05 : n > 16 ? .95 : n > 8 ? 1.1 : .92);
   }
   render(g) {
     const t3 = Tres.de(g), t = this.td(g); this.cam(g); if (!this.listo) return; const i = this.tramo(t), S = this.TR[i], T = this.TT[i], [cj, c1] = mallas(t3), P = this.P, me = P[4], co = hex(P[3]), esc = this.ob === 'escalera', D = esc ? 25.5 : 19.4, el = esc ? .17 : .15, cx = esc ? -1.1 : 0, cy = esc ? 3.8 : 3.7, pul = { mat: 'plastico', r: me ? .16 : .3, me };
