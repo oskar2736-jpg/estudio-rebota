@@ -122,7 +122,7 @@ SCENES.sabana = class extends Estudio {
   /* una almohada de verdad cayendo, a su velocidad: empieza un cuarto de segundo antes (el aire) y se posa justo al tocar */
   update(dt) {
     if (!this.listo) return; const i = this.tramo(this.t), S = this.TR[i], T = this.TT[i], n = T.n, A = .27, H = T.H || (T.H = T.G.slice(0, 1).map(([t, q, x]) => [t - A * this.v, q, x]));
-    this.toca(i, H, (this.t - S.a) * this.v, this.v, (q, x, en) => this.so(n < 2 ? 'manto' : 'velo', n < 2 ? .8 : n < 16 ? .8 : 1, 0, 1, 0, en + A));
+    this.toca(i, H, (this.t - S.a) * this.v, this.v, (q, x, en) => this.so(n < 2 ? 'manto' : 'velo', n < 2 ? .75 : n < 16 ? .9 : 1, 0, 1, 0, en + A));
   }
   render(g) {
     const t3 = Tres.de(g), t = this.td(g); this.cam(g); if (!this.listo) return; const i = this.tramo(t), S = this.TR[i], T = this.TT[i], P = this.P, liso = T.n > 100, k0 = clamp((t - S.a) * this.v / 2.6 - .25), D = 22.5 - (liso ? 5 * k0 * k0 * (3 - 2 * k0) : 0), el = .32, cy = 1.45, ob = { mat: 'plastico', r: P[5] ? .15 : .2, me: P[5] }, co = hex(P[4]), tela = { mat: 'plastico', r: liso ? .34 : .42 };
