@@ -70,7 +70,7 @@ class Estudio extends Calma {
   /* los hace sonar justo en su sitio: se piden una décima antes, para que el momento fuerte de la grabación caiga en el golpe */
   toca(id, G, u, v, f) { for (let i = 0; i < G.length; i++) { const [t, q, x] = G[i]; if (u < t - .12) break; if (u > t + .05) continue; const k = id + '_' + i, A = this._to || (this._to = new Set()); if (A.has(k)) continue; A.add(k); f(q, clamp(x / 2.5, -.6, .6), Math.max(1e-4, (t - u) / v - .012)); } }
   /* cartel de arriba, con sombra suave */
-  cartel(g, s, y = -640, z = 96) { const q = g.tc ? (g.tc.bajo - 960 + 26 + z * .42 * g.s - g.oy) / g.s : y; g.txt(s, 0, Math.max(y, q), z, [1, 1, 1], 1); }
+  cartel(g, s, z = 96) { const q = ((g.tc ? g.tc.bajo : 150) - 960 + 16 + z * .42 * g.s - g.oy) / g.s; g.txt(s, 0, q, z, [1, 1, 1], 1); }
 }
 
 /* ===== Panal: bloques de miles de piezas brillantes caen sobre una reja y se cuelan por los huecos, en bucle ===== */
@@ -148,7 +148,7 @@ SCENES.cubos = class extends Estudio {
       if (this.ob === 'bola') t3.pon(t3.malla('bolaG', () => Malla.esfera(64, 40)), [{ y: 1.05, s: 1.05, c: co }], pul); else if (this.ob === 'cono') t3.pon(t3.malla('conoG', () => Malla.torno([[0, 1.95], [.03, 1.945, 1], [.07, 1.92, 1], [1.22, .10, 1], [1.25, .05, 1], [1.24, 0, 1]], 72)), [{ c: co }], pul); else { const I = []; for (let k = 0; k < 7; k++) { const h = (7 - k) * .42; I.push({ x: -2.5 + k * .72, y: h / 2, s: [.36, h / 2, 1.9], c: co }); } I.push({ x: -4.16, y: 1.47, s: [1.3, 1.47, 1.9], c: co }); t3.pon(c1, I, { ...pul, B: .05 }); }
       const n0 = t3.ni || 0, n = Toma.pon(T, u, t3.ia, n0 * 20, t3.cap - n0, { s: [T.s, T.s, T.s], c: this.col[i], y0: -1 }); t3.ni = n0 + n; t3.L.push({ m: T.n > 16 ? cubito3(t3) : T.n > 8 ? c1 : cj, i: n0, n, k: { mat: 'plastico', r: .2, B: T.s * .10 } });    // los pequeños, con menos caras: no se nota y va mucho más ligero
     }, { foco: D - .8, ap: .022, mx: .009 });
-    const n = T.N, z = 1 + .10 * Math.exp(-(t - S.a) * 9); this.cartel(g, 'x' + String(n).replace(/(?=\d{3}$)/, n > 999 ? ',' : ''), -660, 128 * z);
+    const n = T.N, z = 1 + .10 * Math.exp(-(t - S.a) * 9); this.cartel(g, 'x' + String(n).replace(/(?=\d{3}$)/, n > 999 ? ',' : ''), 112 * z);
   }
 };
 

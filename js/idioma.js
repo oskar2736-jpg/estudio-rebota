@@ -559,29 +559,20 @@ Prueba | Test lab
 Lluvia sobre el panal | Honeycomb rain
 Bloques de miles de piezas brillantes caen sobre una reja y se cuelan por los huecos, en bucle. | Blocks made of thousands of glossy pieces drop onto a grid and pour through the holes, on a loop.
 De 1 a 15.000 cubos | From 1 to 15,000 cubes
-¿Cabe por el embudo? | Will it fit the funnel?
-El mismo bloque intenta pasar por un embudo estrecho, cada vez partido en más cubos, hasta que cae como agua. | The same block tries to get through a narrow funnel, split into more cubes each time, until it pours like water.
-Pirámide de cubos | Cube pyramid
-Nueve bloques de cubitos caen uno tras otro y se deshacen por los escalones, hasta amontonar 15.000. | Nine blocks of tiny cubes drop one after another and crumble down the steps, piling up to 15,000.
-Torre redonda | Round tower
-Montaña de bolas | Pile of balls
-Catarata de cubos | Cube waterfall
-Un río de más de 30.000 cubos baja sin parar por una escalera gigante, en oleadas de colores. | A river of over 30,000 cubes pours nonstop down a giant staircase, in waves of color.
-Rodillos de aspas | Paddle rollers
-La lluvia de cubos pasa de un rodillo a otro mientras giran sin parar. | The rain of cubes passes from one roller to the next as they keep spinning.
 Rodillos | Rollers
 Cuatro | Four
-Lluvia y derrumbe | Rain and collapse
-12.000 cubos bajan entre clavos y llenan una vitrina por capas. Al levantar el cristal, se viene todo abajo. | 12,000 cubes fall between pegs and fill a glass case in layers. When the glass lifts, everything comes tumbling down.
 El mismo bloque cae una y otra vez, cada vez en trozos más pequeños, hasta que se mueve como si fuera agua. | The same block drops again and again, in smaller and smaller bits, until it moves like water.
 De duro a blando | From hard to soft
 El mismo objeto baja cinco veces por un recorrido largo, cada vez más blando: al principio se atasca arriba y al final se escurre hasta abajo. | The same object goes down a long course five times, softer every time: first it gets stuck at the top, in the end it slips all the way down.
 Circuito | Course
 Encaje exacto | Exact fit
-Una pieza cae sobre una mesa que gira. Si llega torcida, rebota y se va rodando; cuando coincide, entra perfecta. | A piece drops onto a spinning table. If it lands crooked, it bounces and rolls away; when it lines up, it slides in perfectly.
+Una pieza llena de láminas, arcos o púas cae sobre su pareja, que no para de girar. Si llega torcida, rebota; al 100 %, se cruzan sin rozarse. | A piece full of fins, arcs or spikes drops onto its match, which never stops spinning. Off by a little, it bounces away; at 100%, they slide into each other without touching.
+Cápsulas que se cruzan | Interlocking capsules
+Rueda de arcos | Wheel of arcs
+Bola de púas | Spiked ball
+Turbina | Turbine
 Pieza | Piece
 Bola de láminas | Slatted ball
-Engranaje | Gear
 Tres embudos | Three funnels
 Tres embudos de cristal, cada uno más estrecho. Cuanto más blando es el objeto, más lejos llega. | Three glass funnels, each one narrower. The softer the object, the further it gets.
 La prensa blanda | The soft press

@@ -296,7 +296,7 @@ class Gfx {
   frase() {
     const gl = this.gl, k = this.w / this.vw, p = this.P.text; gl.activeTexture(gl.TEXTURE0);
     if (this.tt) gl.bindTexture(gl.TEXTURE_2D, this.tt); else { this.tt = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, this.tt); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, this.tc); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.generateMipmap(gl.TEXTURE_2D); for (const [a, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, a, v); }
-    gl.viewport(Math.round(this.w / 2 - TXT.w / 2 * k), Math.round(this.h / 2 + (H / 2 - TXT.top - TXT.h) * k), Math.round(TXT.w * k), Math.round(TXT.h * k)); gl.enable(gl.BLEND); gl.blendEquation(gl.FUNC_ADD); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.useProgram(p.p); gl.uniform1i(p.T, 0); this.full(); gl.disable(gl.BLEND);
+    gl.viewport(Math.round(this.w / 2 - TXT.w / 2 * k), Math.round(this.h / 2 + (H / 2 - (this.tc?.top ?? TXT.top) - TXT.h) * k), Math.round(TXT.w * k), Math.round(TXT.h * k)); gl.enable(gl.BLEND); gl.blendEquation(gl.FUNC_ADD); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.useProgram(p.p); gl.uniform1i(p.T, 0); this.full(); gl.disable(gl.BLEND);
   }
   /* devuelve el fotograma recién dibujado como I420 (ancho y alto múltiplos de 4) */
   yuv() {
