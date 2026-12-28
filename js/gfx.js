@@ -82,7 +82,7 @@ const FS_TEXT = GL_HEAD + `in vec2 u; uniform sampler2D T; out vec4 o; void main
 const VS_LET = GL_HEAD + `layout(location=0) in vec2 q; layout(location=1) in vec2 e; uniform vec4 V; uniform vec2 R; out vec2 u;
 void main(){ vec2 w=q-V.xy; w=vec2(w.x*R.x-w.y*R.y,w.x*R.y+w.y*R.x); gl_Position=vec4(w*V.zw,0.,1.); u=e; }`;
 const FS_LET = GL_HEAD + `in vec2 u; uniform sampler2D T; uniform vec4 C; out vec4 o; void main(){ vec4 c=texture(T,u); if(c.a<.01) discard; o=vec4(C.rgb*c.r*C.a,c.a*C.a); }`;
-const LETRAS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.-+!?xs' %=/,", LC = 144, LF = 88, LK = 8, LFONT = '700 ' + LF + 'px Unbounded,Figtree,sans-serif';
+const LETRAS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.-+!?xs' %=/,°", LC = 144, LF = 88, LK = 8, LFONT = '700 ' + LF + 'px Unbounded,Figtree,sans-serif';
 let ABC = null;                                            // se rehace una vez si la fuente llega más tarde
 function abecedario() {
   const ok = !!window.letrasOk; if (ABC && ABC.ok === ok) return ABC; const c = document.createElement('canvas'), x = c.getContext('2d'), f = Math.ceil(LETRAS.length / LK), an = {}; c.width = LC * LK; c.height = LC * f; x.font = LFONT; x.textAlign = 'center'; x.textBaseline = 'alphabetic'; x.lineJoin = 'round'; x.lineWidth = 17; x.strokeStyle = '#000'; x.fillStyle = '#fff'; const m = x.measureText('H'), alto = m.actualBoundingBoxAscent || LF * .7;

@@ -4,7 +4,7 @@
 
 /* ---------- tomas ---------- */
 const Toma = {
-  V: 1, m: new Map(),
+  V: 2, m: new Map(),
   /* promesa de la toma n; se guardan las últimas */
   trae(n) {
     let p = Toma.m.get(n); if (p) { Toma.m.delete(n); Toma.m.set(n, p); return p; }
@@ -42,14 +42,17 @@ const Revelado = {
     v.z = mk(gl.DEPTH_COMPONENT24, gl.NEAREST); v.fz = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, v.fz); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, v.z, 0); gl.drawBuffers([gl.NONE]); gl.readBuffer(gl.NONE);
     v.a = v.fa = null; if (v.hf) { v.a = mk(gl.RGBA16F, gl.LINEAR); v.fa = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, v.fa); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, v.a, 0); if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) { v.hf = false; v.fa = null; } } },
   /* dibuja(t3, dt) coloca la escena dt segundos antes de su instante. foco: distancia nítida; ap: apertura; ob: cuánto está abierto el obturador */
-  foto(t3, g, dibuja, { foco = 12, ap = .010, mx = .012, ob = 1 / 110 } = {}) {
+  foto(t3, g, dibuja, { foco = 12, ap = .010, mx = .012, ob = 1 / 110, velo = null } = {}) {
     const gl = t3.gl, v = Revelado.de(t3), n = g.fino && v.hf ? 5 : 1;
     for (let i = 0; i < n; i++) { dibuja(t3, n > 1 ? ob * (i + .5) / n : 0); if (n > 1) { const j = JIT3[i], ax = j[0] * 2 / (g.w * W / g.vw), ay = j[1] * 2 / g.h, m = t3.vp; for (let c = 0; c < 16; c += 4) { m[c] += ax * m[c + 3]; m[c + 1] += ay * m[c + 3]; } t3.o3.t = i * 5.588; } t3.acaba(() => {
       Revelado.capa(t3, v); const o = t3.o3; gl.bindFramebuffer(gl.READ_FRAMEBUFFER, t3.fm); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, v.fz); gl.blitFramebuffer(0, 0, v.w, v.h, 0, 0, v.w, v.h, gl.DEPTH_BUFFER_BIT, gl.NEAREST);
       if (n > 1) { gl.bindFramebuffer(gl.FRAMEBUFFER, v.fa); gl.viewport(0, 0, v.w, v.h); if (!i) { gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); } gl.enable(gl.BLEND); gl.blendEquation(gl.FUNC_ADD); gl.blendFunc(gl.ONE, gl.ONE); } else { g.bind('main'); gl.disable(gl.BLEND); }
       const p = v.p; gl.useProgram(p.p); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, v.z); gl.uniform1i(p.Z, 1); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t3.o.t); gl.uniform1i(p.T, 0); const q = !g.fino && Tres.nv < 1 ? 0 : ap; gl.uniform4f(p.F, foco, q, mx, v.w / v.h); gl.uniform2f(p.R, o.cerca || .5, o.lejos || 80); gl.uniform1f(p.w, 1 / n); g.full(); }); }
     if (n > 1) { g.bind('main'); gl.disable(gl.BLEND); const pc = t3.pc || (t3.pc = g.prog(VS_FULL, GL_HEAD + 'in vec2 u; uniform sampler2D T; out vec4 o; void main(){ o=vec4(texture(T,u).rgb,1.); }', 'T').p); gl.useProgram(pc); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, v.a); gl.uniform1i(gl.getUniformLocation(pc, 'T'), 0); g.full(); }
-    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); g.lleno = true;
+    gl.enable(gl.BLEND);
+    /* velo: lo que pasa por detrás del contador se desvanece en el propio fondo, sin que se note el corte */
+    if (velo) { const f = t3.pvelo || (t3.pvelo = g.prog(VS_FULL, GL_HEAD + 'in vec2 u; uniform vec3 A,B; uniform vec2 R; out vec4 o; vec3 aces(vec3 x){ x*=.82; return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.); } void main(){ float a=.97*smoothstep(R.x,R.y,u.y); o=vec4(aces(mix(B,A,smoothstep(0.,1.,u.y+.10*(u.x-.5))))*a,a); }', 'A B R')); gl.blendEquation(gl.FUNC_ADD); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.useProgram(f.p); gl.uniform3fv(f.A, t3.o3.bg0); gl.uniform3fv(f.B, t3.o3.bg1); gl.uniform2f(f.R, velo[0], velo[1]); g.full(); }
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); g.lleno = true;
   }
 };
 
@@ -93,15 +96,15 @@ SCENES.panal = class extends Estudio {
     this.luces({ bg0: mixL(mul(r, .55), [.02, .02, .03], .3), bg1: mul(r, .8), cielo: mixL([.62, .66, .74], r, .25), tierra: mixL(mul(r, .5), [.2, .2, .2], .4), kc: [2.7, 2.6, 2.45], osc: lum < .5, bloom: .12 }); this.pide('panal_' + this.q);
   }
   monta3([T]) {
-    const { N } = T, { R } = this; this.Pc = (T.P || 2.5) / this.v; this.nc = 4; this.col = []; const D = T.D[0], ys = [...new Set(Array.from({ length: N }, (_, i) => D[i * 7 + 1]))].sort((a, b) => a - b); let C = this.P[0][1].map(hex);
-    for (let k = 0; k < 4; k++) { const c = new Float32Array(N * 3), ord = this.mezcla(C), h = new RNG(R.i(1, 1e9)); for (let i = 0; i < N; i++) { const l = ys.indexOf(D[i * 7 + 1]), x = D[i * 7] / T.KP, z = D[i * 7 + 2] / T.KP, n = this.dib === 'capas' ? Math.floor(l * 6 / ys.length) : this.dib === 'mosaico' ? h.i(0, 5) : this.dib === 'diagonal' ? Math.floor((x + z + 9) * 2 + l * 12 / ys.length * .5) : Math.floor((x + 9) * 2.6) + Math.floor((z + 9) * 2.6), q = ord[n % ord.length]; for (let e = 0; e < 3; e++) c[i * 3 + e] = q[e]; } this.col.push(c); }
+    const { N } = T, { R } = this; this.Pc = (T.P || 2.5) / this.v; this.nc = T.P < 3 ? 5 : 4; this.col = []; const D = T.D[0], ys = [...new Set(Array.from({ length: N }, (_, i) => D[i * 7 + 1]))].sort((a, b) => a - b); let C = this.P[0][1].map(hex);
+    for (let k = 0; k < this.nc; k++) { const c = new Float32Array(N * 3), ord = this.mezcla(C), h = new RNG(R.i(1, 1e9)); for (let i = 0; i < N; i++) { const l = ys.indexOf(D[i * 7 + 1]), x = D[i * 7] / T.KP, z = D[i * 7 + 2] / T.KP, n = this.dib === 'capas' ? Math.floor(l * 6 / ys.length) : this.dib === 'mosaico' ? h.i(0, 5) : this.dib === 'diagonal' ? Math.floor((x + z + 9) * 2 + l * 12 / ys.length * .5) : Math.floor((x + 9) * 2.6) + Math.floor((z + 9) * 2.6), q = ord[n % ord.length]; for (let e = 0; e < 3; e++) c[i * 3 + e] = q[e]; } this.col.push(c); }
     this.endT = this.Pc * this.nc; this.fadeT = .001; this.G = this.golpes(T, f => T.ev[f][1] < 60 ? T.ev[f][1] : 0, .5, .08, f => T.ev[f][2] * 2);
   }
   /* baraja sin dos iguales seguidos */
   mezcla(C) { let o; for (let k = 0; k < 40; k++) { o = this.R.shuffle(C.slice()); if (o.every((c, i) => c !== o[i + 1] && (!o[i + 1] || c.join() !== o[i + 1].join()))) break; } return o; }
   /* bolitas de plástico: el montón que se cuela es un reguero que sube y baja con los choques; el bloque, al dar en la reja, un golpe blando; y las últimas, una a una */
   update(dt) {
-    const [T] = this.TT; if (!T) return; let e = 0; for (let k = -1; k < this.nc; k++) { const u = (this.t - k * this.Pc) * this.v; if (u < 0 || u > 4.2) continue; e += this.ev(T, u); if (k < 0) continue; this.toca(k, this.G, u, this.v, (q, x, en) => this.so('tac', clamp(.25 + q / 90, .2, .7), x, this.R.r(.9, 1.15), 0, en)); if (this.G0 === undefined) this.G0 = T.ev.findIndex(a => a[0] > 200) / T.fps; this.toca('b' + k, [[this.G0, 1, 0]], u, this.v, (q, x, en) => this.so('taco', .85, 0, .8, 0, en)); }
+    const [T] = this.TT; if (!T) return; let e = 0; for (let k = -1; k < this.nc; k++) { const u = (this.t - k * this.Pc) * this.v; if (u < 0 || u > T.nf / T.fps) continue; e += this.ev(T, u); if (k < 0) continue; this.toca(k, this.G, u, this.v, (q, x, en) => this.so('tac', clamp(.25 + q / 90, .2, .7), x, this.R.r(.9, 1.15), 0, en)); if (this.G0 === undefined) this.G0 = T.ev.findIndex(a => a[0] > 200) / T.fps; this.toca('b' + k, [[this.G0, 1, 0]], u, this.v, (q, x, en) => this.so('taco', .85, 0, .8, 0, en)); }
     if (e > 4) this.cama('cuentas', .95 * Math.pow(Math.min(1, e / 1500), .42), 2, 0, T.p === 'rod' ? 1.06 : T.p === 'bola' ? .92 : .84);
   }
   render(g) {
@@ -110,7 +113,7 @@ SCENES.panal = class extends Estudio {
     Revelado.foto(t3, g, (t3, d) => {
       const tt = t - d, a = this.an + .07 * Math.sin(tt * TAU / (this.Pc * this.nc)); t3.empieza({ ...this.F0, ojo: [Math.sin(a) * Math.cos(el) * D, cy + Math.sin(el) * D, Math.cos(a) * Math.cos(el) * D], centro: [0, cy, 0], campo: 27, R: 4.6, C: [0, .3, 0], luz: [Math.sin(a - .9) * .8, 1.15, Math.cos(a - .9) * .8], ao: .8, blando: 1.1, banda: .3 });
       const I = []; for (const c of C) { const p = t3.pt(c[0], 0, c[1]); if (p[2] < .5 || Math.abs(p[0]) > 640 || Math.abs(p[1]) > 1080) continue; I.push(c[2] ? { x: c[0], z: c[1], q: [0, 1, 0, 0], c: this.re } : { x: c[0], z: c[1], c: this.re }); if (I.length > 3000) break; } t3.pon(mr[0], I, { mat: 'plastico', r: this.P[0][3] ? .22 : .34, me: this.P[0][3] ? 1 : 0 }); for (const e of I) e.c = this.rf; t3.pon(mr[1], I, { mat: 'plastico', r: .4, A: [.62, .05, 0, 0] });
-      for (let k = -1; k < this.nc; k++) { const u = tt - k * this.Pc; if (u < 0) continue; const n0 = t3.ni || 0, n = Toma.pon(T, u * this.v, t3.ia, n0 * 20, t3.cap - n0, { s: sz, c: this.col[(k + 4) % 4], y0: -1.5 }); if (n) { t3.ni = n0 + n; t3.L.push({ m: mp, i: n0, n, k: { mat: 'plastico', r: .13, A: [1.2, .1, 0, 0], B: T.p === 'dado' ? .022 : 0 } }); } }
+      for (let k = -1; k < this.nc; k++) { const u = tt - k * this.Pc; if (u < 0) continue; const n0 = t3.ni || 0, n = Toma.pon(T, u * this.v, t3.ia, n0 * 20, t3.cap - n0, { s: sz, c: this.col[(k + this.nc) % this.nc], y0: -1.5 }); if (n) { t3.ni = n0 + n; t3.L.push({ m: mp, i: n0, n, k: { mat: 'plastico', r: .13, A: [1.2, .1, 0, 0], B: T.p === 'dado' ? .022 : 0 } }); } }
     }, { foco: D - .3, ap: .030, mx: .010 });
   }
 };
@@ -162,45 +165,12 @@ const Suave = {
     for (let v = 0; v < N; v++) { const n = val[v], i = 1 / (n * n); for (let k = 0; k < 3; k++) o[v * 3 + k] = o[v * 3 + k] * i + a[v * 3 + k] * (n - 3) / n; } return o;
   },
   /* de los puntos de la toma a una malla con normales, lista para dibujar */
-  malla(T, t) {
-    const c = Suave.c || (Suave.c = {}), L = c[T.n] || (c[T.n] = (() => { const a = Suave.prepara(T.Q, T.N), b = Suave.prepara(a.S, a.M), x = new Uint32Array(b.S.length * 1.5); for (let i = 0, j = 0; i < b.S.length; i += 4) { const [p, q, r, s] = [0, 1, 2, 3].map(k => b.S[i + k]); x.set([p, q, r, p, r, s], j); j += 6; } return { a, b, x, v: new Float32Array(b.M * 10), p: new Float32Array(T.N * 3) }; })());
-    const { D, nf, KP } = T, u = clamp(t * T.fps, 0, nf - 1.001), f = Math.floor(u), al = u - f, A = D[Math.max(0, f - 1)], B = D[f], C = D[Math.min(nf - 1, f + 1)], E = D[Math.min(nf - 1, f + 2)], k = 1 / KP, p = L.p, a2 = al * al, a3 = a2 * al, h1 = 2 * a3 - 3 * a2 + 1, h2 = a3 - 2 * a2 + al, h3 = -2 * a3 + 3 * a2, h4 = a3 - a2; for (let i = 0; i < p.length; i++) p[i] = (B[i] * h1 + C[i] * h3 + ((C[i] - A[i]) * h2 + (E[i] - B[i]) * h4) * .5) * k;
-    const o = Suave.pasa(L.b, Suave.pasa(L.a, p)), v = L.v, S = L.b.S; for (let i = 0, j = 0, m = L.b.M; i < m; i++, j += 10) { v[j] = o[i * 3]; v[j + 1] = o[i * 3 + 1]; v[j + 2] = o[i * 3 + 2]; v[j + 3] = v[j + 4] = v[j + 5] = 0; }
+  malla(T, t, w = 0) {   // w: qué cuerpo de la toma, si lleva varios
+    const c = Suave.c || (Suave.c = {}), L = c[T.n] || (c[T.n] = (() => { const a = Suave.prepara(T.Q, T.N / (T.nb || 1)), b = Suave.prepara(a.S, a.M), x = new Uint32Array(b.S.length * 1.5); for (let i = 0, j = 0; i < b.S.length; i += 4) { const [p, q, r, s] = [0, 1, 2, 3].map(k => b.S[i + k]); x.set([p, q, r, p, r, s], j); j += 6; } return { a, b, x, p: new Float32Array(T.N / (T.nb || 1) * 3), V: [] }; })()), v = L.V[w] || (L.V[w] = new Float32Array(L.b.M * 10)), z = w * L.p.length;
+    const { D, nf, KP } = T, u = clamp(t * T.fps, 0, nf - 1.001), f = Math.floor(u), al = u - f, A = D[Math.max(0, f - 1)], B = D[f], C = D[Math.min(nf - 1, f + 1)], E = D[Math.min(nf - 1, f + 2)], k = 1 / KP, p = L.p, a2 = al * al, a3 = a2 * al, h1 = 2 * a3 - 3 * a2 + 1, h2 = a3 - 2 * a2 + al, h3 = -2 * a3 + 3 * a2, h4 = a3 - a2; for (let i = 0; i < p.length; i++) { const j = z + i; p[i] = (B[j] * h1 + C[j] * h3 + ((C[j] - A[j]) * h2 + (E[j] - B[j]) * h4) * .5) * k; }
+    const o = Suave.pasa(L.b, Suave.pasa(L.a, p)), S = L.b.S; for (let i = 0, j = 0, m = L.b.M; i < m; i++, j += 10) { v[j] = o[i * 3]; v[j + 1] = o[i * 3 + 1]; v[j + 2] = o[i * 3 + 2]; v[j + 3] = v[j + 4] = v[j + 5] = 0; }
     for (let i = 0; i < S.length; i += 4) { const a = S[i] * 10, b = S[i + 1] * 10, c = S[i + 2] * 10, d = S[i + 3] * 10, ux = v[c] - v[a], uy = v[c + 1] - v[a + 1], uz = v[c + 2] - v[a + 2], wx = v[d] - v[b], wy = v[d + 1] - v[b + 1], wz = v[d + 2] - v[b + 2], nx = uy * wz - uz * wy, ny = uz * wx - ux * wz, nz = ux * wy - uy * wx; for (const e of [a, b, c, d]) { v[e + 3] += nx; v[e + 4] += ny; v[e + 5] += nz; } }
-    for (let j = 0; j < v.length; j += 10) { const l = 1 / (Math.hypot(v[j + 3], v[j + 4], v[j + 5]) || 1); v[j + 3] *= l; v[j + 4] *= l; v[j + 5] *= l; } return L;
+    for (let j = 0; j < v.length; j += 10) { const l = 1 / (Math.hypot(v[j + 3], v[j + 4], v[j + 5]) || 1); v[j + 3] *= l; v[j + 4] *= l; v[j + 5] *= l; } return { v, x: L.x };
   }
 };
 const toro3 = (R, r, a = 96, b = 28) => { const v = [], x = []; for (let j = 0; j <= b; j++) for (let i = 0; i <= a; i++) { const t = i / a * TAU, f = j / b * TAU, c = Math.cos(f), s = Math.sin(f); v.push(Math.cos(t) * (R + r * c), r * s, Math.sin(t) * (R + r * c), Math.cos(t) * c, s, Math.sin(t) * c, i / a, j / b, 0, 0); } Malla.tira(x, a, b); return derecha3({ v, x }); };
-/* [fondo arriba, fondo abajo y suelo, color de las piezas, segundo color, pedestal, su material, objeto, material del objeto] */
-const MATO = { oro: { c: '#f5b63f', r: .13, me: 1 }, cromo: { c: '#e3e7ee', r: .07, me: 1 }, cobre: { c: '#f0967a', r: .15, me: 1 }, laca: { r: .07 }, gelatina: { r: .10, mat: 'gelatina' } };
-const BLANDURAS = [['#c9b8f0', '#a891e0', '#fff4e4', '#ff9f7a', '#ffffff', 'marmol', '', 'oro'], ['#ffd9b8', '#f5b98a', '#2f6f73', '#ffe9c9', '#7a4a2c', 'madera', '#ff5470', 'gelatina'], ['#b9e3dc', '#86c7bd', '#ffffff', '#ff7d6b', '#ffffff', 'terrazo', '#7a4fe0', 'laca'], ['#24304f', '#141c33', '#e9c46a', '#fdf3dc', '#2b3560', 'liso', '', 'cromo'], ['#ffc2d1', '#f598b1', '#ffffff', '#b5305a', '#ffffff', 'marmol', '#ff3f7a', 'gelatina'], ['#dfe5ec', '#bcc7d4', '#ff8a3d', '#2c3e50', '#c89a68', 'madera', '', 'cromo'], ['#355e4b', '#1d3a2d', '#f4ead5', '#d8a45a', '#e8dcc6', 'terrazo', '', 'cobre'], ['#ffe49a', '#f7c95c', '#2b50c8', '#ffffff', '#ffffff', 'marmol', '#19b5a5', 'gelatina'], ['#8fc3f5', '#5f9fe0', '#fff7ea', '#ffcf4a', '#a8703f', 'madera', '#ff8b1f', 'gelatina'], ['#5b2a50', '#341430', '#ffb3a1', '#fff0e8', '#4a2142', 'liso', '', 'oro']];
-const PASOS3 = [[0, 2.1], [25, 2.7], [50, 3.0], [75, 3.0], [100, 3.7]];
-SCENES.blando = class extends Estudio {
-  init() {
-    const { R } = this; this.ob = this.o('ob', () => R.pick(['rodillos', 'aros', 'clavijas'])); this.qo = R.pick({ rodillos: ['capsula', 'cubo'], aros: ['bola', 'cubo'], clavijas: ['cubo', 'bola'] }[this.ob]); this.v = this.o('v', () => 1); const P = this.P = R.pick(BLANDURAS), a = hex(P[0]), b = hex(P[1]), lum = a[0] * .3 + a[1] * .59 + a[2] * .11; this.gi = R.pick([1, -1]); const m = this.O.mt3 && MATO[this.O.mt3] ? this.O.mt3 : P[7]; this.mo = { ...MATO[m], c: hex(MATO[m].c || P[6] || '#ff5470') };
-    this.luces({ bg0: a, bg1: b, cielo: mixL([.68, .70, .76], a, .3), tierra: mixL(b, [.45, .44, .46], .4), kc: [2.7, 2.6, 2.45], osc: lum < .5, bloom: .12 }); let t = 0; this.TR = PASOS3.map(([n, d]) => { const x = { n, a: t, d: d / this.v }; t += x.d; return x; }); this.endT = t; this.fadeT = .001; this.pide(...PASOS3.map(([n]) => 'blando_' + this.ob + '_' + this.qo + '_' + n));
-  }
-  monta3() { }
-  /* medidor: una barra que se va llenando, con el tanto por ciento encima */
-  nivel(g, n, z, n0, k) { const y0 = g.tc ? Math.max(-700, (g.tc.bajo - 960 + 26 + 60 * g.s - g.oy) / g.s) : -700, w = 560, q = 1 - (1 - k) ** 3, m = lerp(n0, n, q) / 100; g.txt(n + '%', 0, y0, 118 * z, [1, 1, 1], 1); const y = y0 + 104, c = this.mo.c.map(v => Math.pow(v, 1 / 1.15)); g.box(0, y, w + 20, 50, 0, 25, [1, 1, 1], .95); g.box(0, y, w, 32, 0, 16, [.10, .11, .15], .30); if (m > .005) { const l = Math.max(32, w * m); g.box(-w / 2 + l / 2, y, l, 32, 0, 16, c, 1); } for (let i = 1; i < 4; i++) g.box(-w / 2 + w * i / 4, y, 5, 32, 0, 2, [1, 1, 1], .9); }
-  tramo(t) { let i = 0; while (i < this.TR.length - 1 && t >= this.TR[i + 1].a) i++; return i; }
-  /* duro: un golpe seco. Blando: golpes de masa y, mientras se estruja y resbala, su roce húmedo, más grave cuanto más blando */
-  update(dt) {
-    if (!this.listo) return; const i = this.tramo(this.t), S = this.TR[i], T = this.TT[i], u = (this.t - S.a) * this.v, E = T.ev, F = T.fps; if (!T.G) { const vy = f => f < 1 || f >= E.length ? (f < 1 ? -2.5 : 0) : (E[f][1] - E[f - 1][1]) * F; T.G = this.golpes(T, f => E[f][0] > .3 || E[f + 1] && E[f + 1][0] > .3 ? vy(f + 1) - vy(f) : 0, .7, .14); T.mx = Math.max(8, ...E.map(e => e[0])); T.bv = E.map((_, f) => Math.abs((vy(f - 1) + vy(f) + vy(f + 1)) / 3)); }
-    this.toca(i, T.G, u, this.v, (q, x, en) => { const v = clamp(.30 + q * .13, .3, 1); if (!S.n) this.so('toc', v * .9, 0, 1.15, 0, en); else this.so(q > 1.6 || S.n < 50 ? 'pluf' : 'chuf', v, 0, 1.12 - S.n * .003, 0, en); });
-    const f = clamp(Math.floor(u * F), 0, E.length - 1), m = Math.tanh((T.bv[f] + (S.n ? .22 * E[f][2] : 0)) / 2.2) * Math.min(1, E[f][0] / T.mx * 1.6); if (S.n && m > .03) this.cama('goma', .85 * Math.pow(m, .8), 2, 0, 1.1 - S.n * .002);
-  }
-  render(g) {
-    const t3 = Tres.de(g), t = this.td(g); this.cam(g); if (!this.listo) return; const i = this.tramo(t), S = this.TR[i], T = this.TT[i], P = this.P, D = 21.6, el = .20, cy = 3.2, C1 = hex(P[2]), C2 = hex(P[3]), MT = { oro: hex('#f0b545'), pl: hex('#dfe3ea') }, [cj, c1] = mallas(t3), cil = t3.malla('cilE', () => Malla.torno([[0, 1, 1], [.93, 1, 1], [.98, .985], [1, .95], [1, -.95], [.98, -.985], [.93, -1, 1], [0, -1, 1]], 64)), lac = { mat: 'plastico', r: .22 }, met = { mat: 'plastico', r: .16, me: 1 }, QZ = [Math.SQRT1_2, 0, 0, Math.SQRT1_2], rz = a => { const c = Math.cos(a / 2), s = Math.sin(a / 2), h = Math.SQRT1_2; return [h * c, h * s, h * s, h * c]; };
-    Revelado.foto(t3, g, (t3, d) => {
-      const tt = Math.max(S.a, t - d), a = this.gi * .34 + .16 * (t / this.endT - .5) * this.gi, u = (tt - S.a) * this.v; t3.empieza({ ...this.F0, ojo: [Math.sin(a) * Math.cos(el) * D, cy + Math.sin(el) * D, Math.cos(a) * Math.cos(el) * D], centro: [0, cy, 0], campo: 25, R: 4.8, C: [0, 2.6, 0], luz: [-this.gi * .7, 1.25, .75], ao: .9, blando: 1.5, banda: .5 });
-      t3.pon(t3.malla('suelo3', () => Malla.plano()), [{ s: [70, 1, 70], c: hex(P[1]) }], { mat: 'plastico', r: .55, A: [0, 0, 0, D * .95], fog: 1, sin: 1, sinU: 1 });
-      const ped = hex(P[4]); t3.pon(cil, [{ y: .26, s: [2.4, .29, 2.4], c: ped }], P[5] === 'liso' ? { ...lac } : { mat: P[5], r: .25, C2: mul(ped, P[5] === 'madera' ? .55 : .6), C3: C2, rel: .4 }); t3.pon(t3.malla('toroP', () => toro3(2.40, .045)), [{ y: .12, c: MT.oro }], met);
-      if (this.ob === 'rodillos') for (const s of [-1, 1]) { const x = s * .97, y = 2.75, w = s * 3.2 * u; t3.pon(cil, [{ x, y, q: QZ, s: [.74, 1.55, .74], c: C1 }], lac); const I = []; for (let k = 0; k < 8; k++) { const b = w + k * TAU / 8; I.push({ x: x + Math.cos(b) * .728, y: y + Math.sin(b) * .728, q: [0, 0, Math.sin(b / 2), Math.cos(b / 2)], s: [.018, .085, 1.50], c: C2 }); } t3.pon(cj, I, { ...lac, B: .015 }); t3.pon(cil, [1.62, -1.62].flatMap(z => [{ x, y, z, q: QZ, s: [.30, .09, .30], c: MT.oro }]), met); t3.pon(cil, [{ x, y, q: QZ, s: [.10, 1.95, .10], c: MT.pl }], met); t3.pon(c1, [1.86, -1.86].map(z => ({ x: s * 1.25, y: 1.6, z: z * .93, s: [.13, 1.6, .06], c: C2 })), { ...lac, B: .05 }); }
-      else if (this.ob === 'aros') { T.ob.forEach(({ y, R }, k) => { t3.pon(t3.malla('toroA' + R, () => toro3(R, .13)), [{ y, c: k === 1 ? C2 : C1 }], lac); t3.pon(cil, [{ y, z: -(R + 1.45) / 2, q: QZ, s: [.055, (1.45 - R) / 2 + .10, .055], c: MT.oro }], met); }); t3.pon(cil, [{ y: 2.4, z: -1.5, s: [.10, 2.2, .10], c: MT.oro }], met); t3.pon(t3.malla('bolaG', () => Malla.esfera(64, 40)), [{ y: 4.66, z: -1.5, s: .19, c: MT.oro }], met); }
-      else { const L = [[-1.02, 3.75], [1.02, 3.75], [.42, 2.45], [-1.15, 1.85], [1.75, 1.65]]; t3.pon(c1, [{ y: 2.72, z: -1.42, s: [2.3, 2.15, .10], c: C1 }], { ...lac, r: .4, B: .08 }); t3.pon(cil, L.map(([x, y]) => ({ x, y, z: -.1, q: QZ, s: [.22, 1.25, .22], c: C2 })), lac); t3.pon(cil, L.map(([x, y]) => ({ x, y, z: 1.17, q: QZ, s: [.13, .025, .13], c: MT.oro })), met); }
-      const m = Suave.malla(T, u); t3.pon(t3.viva('blandoE', m.v, m.x), [{ c: this.mo.c }], { mat: this.mo.mat || 'plastico', r: this.mo.r, me: this.mo.me || 0 });
-    }, { foco: D - .6, ap: .012, mx: .007 });
-    const z = 1 + .10 * Math.exp(-(t - S.a) * 9); this.nivel(g, S.n, z, i ? this.TR[i - 1].n : 0, clamp((t - S.a) * 4));
-  }
-};

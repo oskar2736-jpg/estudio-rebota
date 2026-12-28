@@ -561,7 +561,23 @@ Bloques de miles de piezas brillantes caen sobre una reja y se cuelan por los hu
 De 1 a 8.000 cubos | From 1 to 8,000 cubes
 El mismo bloque cae una y otra vez, cada vez en trozos más pequeños, hasta que se mueve como si fuera agua. | The same block drops again and again, in smaller and smaller bits, until it moves like water.
 De duro a blando | From hard to soft
-El mismo objeto intenta pasar cinco veces, cada vez más blando: al principio se atasca y al final se escurre. | The same object tries to get through five times, softer every time: first it gets stuck, in the end it slips away.
+El mismo objeto baja cinco veces por un recorrido largo, cada vez más blando: al principio se atasca arriba y al final se escurre hasta abajo. | The same object goes down a long course five times, softer every time: first it gets stuck at the top, in the end it slips all the way down.
+Circuito | Course
+Encaje exacto | Exact fit
+Una pieza cae sobre una mesa que gira. Si llega torcida, rebota y se va rodando; cuando coincide, entra perfecta. | A piece drops onto a spinning table. If it lands crooked, it bounces and rolls away; when it lines up, it slides in perfectly.
+Pieza | Piece
+Bola de láminas | Slatted ball
+Engranaje | Gear
+Tres embudos | Three funnels
+Tres embudos de cristal, cada uno más estrecho. Cuanto más blando es el objeto, más lejos llega. | Three glass funnels, each one narrower. The softer the object, the further it gets.
+La prensa blanda | The soft press
+La misma prensa aplasta el mismo objeto con la misma fuerza: duro ni se inmuta, blando queda como una tortita y se recupera. | The same press squeezes the same object with the same force: when hard it doesn't flinch, when soft it goes flat as a pancake and springs back.
+Tarro de gelatinas | Jelly jar
+Gelatinas de colores caen una a una y se van apretando hasta llenar un tarro de cristal. | Colourful jellies drop one by one and squeeze together until they fill a glass jar.
+Dados | Dice
+Objeto | Object
+Cubo | Cube
+Metal | Metal
 Piezas | Pieces
 Barritas en panal | Rods in honeycomb
 Barritas en cuadros | Rods in squares
