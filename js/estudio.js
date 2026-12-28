@@ -9,10 +9,12 @@ const Toma = {
   trae(n) {
     let p = Toma.m.get(n); if (p) { Toma.m.delete(n); Toma.m.set(n, p); return p; }
     p = (async () => { let e; for (let k = 0; k < 3; k++) try { const r = await fetch('tomas/' + n + '.bin?v=' + Toma.V); if (!r.ok) throw new Error('toma ' + n + ' ' + r.status); return p.t = Toma.lee(await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()); } catch (x) { e = x; await new Promise(s => setTimeout(s, 700 * (k + 1))); } Toma.m.delete(n); throw e; })(); p.catch(() => { });
-    Toma.m.set(n, p); while (Toma.m.size > 6) Toma.m.delete(Toma.m.keys().next().value); return p;
+    Toma.m.set(n, p); p.then(Toma.poda, () => { }); return p;
   },
+  /* se guardan las últimas usadas, sin pasar de unos 90 MB */
+  poda() { let q = 0; for (const [k, p] of [...Toma.m].reverse()) { const t = p.t; q += t ? (t.d ? t.d.byteLength : t.N * (t.nk || 7) * 2 * t.nf) / 1e6 : 0; if (q > 90 && t) Toma.m.delete(k); } },
   lee(b) {
-    const u = new Uint8Array(b), hl = new Uint32Array(b, 0, 1)[0], h = JSON.parse(new TextDecoder().decode(u.subarray(4, 4 + hl))); let p = 4 + hl; const { N, nf, nk = 7 } = h, get = () => { let v = u[p++]; if (v >= 254) { v = u[p] | u[p + 1] << 8; p += 2; } return v & 1 ? -((v + 1) >> 1) : v >> 1; };
+    const u = new Uint8Array(b), hl = new Uint32Array(b, 0, 1)[0], h = JSON.parse(new TextDecoder().decode(u.subarray(4, 4 + hl))); let p = 4 + hl; if (h.tot) return Flujo.lee(h, u, p); const { N, nf, nk = 7 } = h, get = () => { let v = u[p++]; if (v >= 254) { v = u[p] | u[p + 1] << 8; p += 2; } return v & 1 ? -((v + 1) >> 1) : v >> 1; };
     const D = h.D = Array.from({ length: nf }, () => new Int16Array(N * nk)); for (let k = 0; k < nk; k++) for (let f = 0; f < nf; f++) { const a = D[f], b1 = f ? D[f - 1] : null, b2 = f > 1 ? D[f - 2] : b1; if (!f) { let q = 0; for (let i = 0, j = k; i < N; i++, j += nk) a[j] = q = q + get(); } else if (f === 1) for (let i = 0, j = k; i < N; i++, j += nk) a[j] = b1[j] + get(); else for (let i = 0, j = k; i < N; i++, j += nk) a[j] = 2 * b1[j] - b2[j] + get(); }
     return h;
   },
@@ -118,10 +120,10 @@ SCENES.panal = class extends Estudio {
   }
 };
 
-/* ===== De 1 a 8.000 cubos: el mismo bloque cae una y otra vez, cada vez en trozos más pequeños ===== */
+/* ===== De 1 a 15.000 cubos: el mismo bloque cae una y otra vez, cada vez en trozos más pequeños ===== */
 /* [fondo arriba, fondo abajo y suelo, colores del bloque, obstáculo, metal del obstáculo] */
 const CUBERIAS = [['#3a3d45', '#1d1f24', ['#e0202c'], '#d9dde3', 1], ['#27346b', '#141a38', ['#ffb800', '#ff7a00', '#ff3d5a'], '#f3f5fa', 0], ['#f1e7dc', '#d9c7b6', ['#0f6fff', '#23b7ff', '#7fe3ff'], '#f0b03c', 1], ['#5a2a6e', '#2a1238', ['#ff4fa3', '#ffd23f', '#3ddbd9'], '#f0b03c', 1], ['#0f5c55', '#06302d', ['#ffd166', '#fff3d6'], '#d9dde3', 1], ['#e9eef5', '#c3cddb', ['#ff3b30', '#ff9500', '#ffcc00', '#34c759', '#0a84ff', '#af52de'], '#2b2f38', 0], ['#20222a', '#0e0f13', ['#ff3b30', '#ff9500', '#ffcc00', '#34c759', '#0a84ff', '#af52de'], '#f0b03c', 1], ['#ffb3c7', '#f08aa8', ['#ffffff', '#e4004f'], '#ffffff', 0], ['#214d2e', '#0d2415', ['#b6ff3b', '#4ce05a', '#0fa36b'], '#d9dde3', 1], ['#ffcf4d', '#f0a51c', ['#1c1f2b', '#ffffff'], '#e0202c', 0], ['#2b5fd9', '#142f7a', ['#ffffff', '#cfe4ff', '#86b8ff'], '#ff8a1c', 0], ['#8c3b1f', '#45190b', ['#ffe3b0', '#ffb35c', '#f2703a'], '#d9dde3', 1]];
-const TRAMOS3 = [[1, 1.9], [2, 2.0], [4, 2.2], [8, 2.6], [16, 3.1], [20, 4.1]];
+const TRAMOS3 = [[1, 1.9], [2, 2.0], [4, 2.2], [8, 2.6], [16, 3.1], [20, 4.1], [25, 4.8]];
 SCENES.cubos = class extends Estudio {
   init() {
     const { R } = this; this.ob = this.o('ob', () => R.pick(['bola', 'cono', 'escalera'])); this.v = this.o('v', () => 1); const P = this.P = R.pick(CUBERIAS), a = hex(P[0]), b = hex(P[1]), lum = a[0] * .3 + a[1] * .59 + a[2] * .11;
@@ -144,7 +146,7 @@ SCENES.cubos = class extends Estudio {
       const tt = Math.max(S.a, t - d), a = this.gi * ((esc ? .42 : .62) + this.an) + .10 * (t / this.endT - .5) * this.gi, u = (tt - S.a) * this.v; t3.empieza({ ...this.F0, ojo: [cx + Math.sin(a) * Math.cos(el) * D, cy + Math.sin(el) * D, Math.cos(a) * Math.cos(el) * D], centro: [cx, cy, 0], campo: 27, R: 5.6, C: [cx, 1.8, 0], luz: [Math.sin(a - .55) * .75, 1.1, Math.cos(a - .55) * .75], ao: .95, blando: 1.3, banda: .5 });
       t3.pon(t3.malla('suelo3', () => Malla.plano()), [{ s: [70, 1, 70], c: hex(P[1]) }], { mat: 'plastico', r: .5, A: [0, 0, 0, D * .95], fog: 1, sin: 1, sinU: 1 });
       if (this.ob === 'bola') t3.pon(t3.malla('bolaG', () => Malla.esfera(64, 40)), [{ y: 1.05, s: 1.05, c: co }], pul); else if (this.ob === 'cono') t3.pon(t3.malla('conoG', () => Malla.torno([[0, 1.95], [.03, 1.945, 1], [.07, 1.92, 1], [1.22, .10, 1], [1.25, .05, 1], [1.24, 0, 1]], 72)), [{ c: co }], pul); else { const I = []; for (let k = 0; k < 7; k++) { const h = (7 - k) * .42; I.push({ x: -2.5 + k * .72, y: h / 2, s: [.36, h / 2, 1.9], c: co }); } I.push({ x: -4.16, y: 1.47, s: [1.3, 1.47, 1.9], c: co }); t3.pon(c1, I, { ...pul, B: .05 }); }
-      const n0 = t3.ni || 0, n = Toma.pon(T, u, t3.ia, n0 * 20, t3.cap - n0, { s: [T.s, T.s, T.s], c: this.col[i], y0: -1 }); t3.ni = n0 + n; t3.L.push({ m: T.n > 8 ? c1 : cj, i: n0, n, k: { mat: 'plastico', r: .2, B: T.s * .10 } });    // los pequeños, con menos caras: no se nota y va mucho más ligero
+      const n0 = t3.ni || 0, n = Toma.pon(T, u, t3.ia, n0 * 20, t3.cap - n0, { s: [T.s, T.s, T.s], c: this.col[i], y0: -1 }); t3.ni = n0 + n; t3.L.push({ m: T.n > 16 ? cubito3(t3) : T.n > 8 ? c1 : cj, i: n0, n, k: { mat: 'plastico', r: .2, B: T.s * .10 } });    // los pequeños, con menos caras: no se nota y va mucho más ligero
     }, { foco: D - .8, ap: .022, mx: .009 });
     const n = T.N, z = 1 + .10 * Math.exp(-(t - S.a) * 9); this.cartel(g, 'x' + String(n).replace(/(?=\d{3}$)/, n > 999 ? ',' : ''), -660, 128 * z);
   }
