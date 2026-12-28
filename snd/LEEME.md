@@ -20,7 +20,7 @@ Sonidos del apartado Prueba, hechos igual, sólo con grabaciones reales de domin
 - madera que se desliza y encaja (desliza, encaja): 649898, un cajón de madera
 - piezas y cubos (tecla; teclas y granitos son lluvias de cientos de esas mismas teclas, cada una a su tiempo): teclados mecánicos de sonido hondo, 869164 y 869165 (aliyahb) y 868632 (adamlenhart), más graves y sin la punta aguda
 - mármol (losa, losita, posa): piezas de ajedrez que se posan (629181, Amatsuuu) y losas pequeñas de mármol (166081), bajadas de tono, sin punta y con una entrada de unos 40 ms, como sobre un paño. Piedra que rueda (gira): 316688 (Alex_hears_things). Piedra que roza (roza): 583994 (theoratkin) y 799521
-- seda (velo, manto): edredón 404903 (H0wlr) y 666584 (Greaseball), almohada que cae 594517 (werrie.f_) y cama 491740 (_lourii)
+- seda (velo, manto): almohadas lanzadas 191956 y 191957 (Aiyumi)
 
 Las posiciones están en la constante RELAX2 de js/sound.js, con el mismo formato.
 
