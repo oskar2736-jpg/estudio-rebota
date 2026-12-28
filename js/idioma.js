@@ -566,6 +566,13 @@ De duro a blando | From hard to soft
 El mismo objeto baja cinco veces por un recorrido largo, cada vez más blando: al principio se atasca arriba y al final se escurre hasta abajo. | The same object goes down a long course five times, softer every time: first it gets stuck at the top, in the end it slips all the way down.
 Circuito | Course
 Encaje exacto | Exact fit
+De 1 cara a seda | From 1 face to silk
+La misma sábana cae sobre el mismo objeto: primero es una tabla de una sola cara y, con cada caída, tiene más, hasta que cae como la seda. | The same sheet drops on the same object: first it is a board with a single face and, with every drop, it has more, until it falls like silk.
+Rosquilla | Donut
+Por el tubo | Down the tube
+Una barra tiene que bajar por un tubo de cristal en espiral y colarse por el agujero. Dura no entra; blanda, se desliza hasta el fondo. | A bar has to go down a spiral glass tube and slip into the hole. Hard, it won't fit; soft, it slides all the way down.
+Canal curvo | Winding channel
+Una cápsula intenta atravesar un canal curvo tallado en un bloque, cada vez más blanda, hasta que lo recorre entero. | A capsule tries to get through a curved channel carved in a block, softer each time, until it makes it all the way.
 Una pieza llena de láminas, arcos o púas cae sobre su pareja, que no para de girar. Si llega torcida, rebota; al 100 %, se cruzan sin rozarse. | A piece full of fins, arcs or spikes drops onto its match, which never stops spinning. Off by a little, it bounces away; at 100%, they slide into each other without touching.
 Cápsulas que se cruzan | Interlocking capsules
 Rueda de arcos | Wheel of arcs

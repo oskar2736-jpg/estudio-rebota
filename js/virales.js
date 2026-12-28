@@ -89,3 +89,99 @@ SCENES.laminas = class extends Ablanda {
     let n = 0; while (n < 4 && u0 > T.ti[n] + 1.05) n++; const cae = u0 >= T.ti[n], e = this.falta(T, cae ? T.ti[n] : u0), pc = Math.round(100 - e / (T.sim / 2) * 100), m = Math.max(.06, pc / 100), ok = n === 4 && u0 > T.ti[4] - .4; this.barra(g, pc + '%', 1 + (cae ? .14 * Math.exp(-(u0 - T.ti[n]) * 8) : 0), m, ok ? [.18, .80, .44] : cae ? [.94, .25, .27] : [1, .72, .20], 0);
   }
 };
+
+/* ===== De 1 cara a seda: la misma sábana cae sobre el mismo objeto, cada vez con más caras ===== */
+/* [fondo arriba, fondo abajo, sábana, forro, objeto, ¿metal?] */
+const SABANAS = [['#f6d9cf', '#e2a994', '#e4572e', '#ffd9a8', '#f1ede4', 0], ['#cfe3f2', '#93b9d8', '#2456c4', '#9fd0ff', '#f0b545', 1], ['#e6dcf7', '#b9a3e6', '#7a45e0', '#ffc2ee', '#dfe3ea', 1], ['#20263f', '#10142a', '#f2b632', '#fff0c2', '#6f7bff', 0], ['#d8efe0', '#96cba9', '#12876a', '#c6f5d5', '#ff9f6b', 0], ['#ffd2de', '#f39ab2', '#d81e5b', '#ffd6e2', '#ffffff', 0], ['#3c1f33', '#1d0d1a', '#ff5d8f', '#ffd0b5', '#f0b545', 1], ['#ffe6a6', '#f3bf55', '#1f3b73', '#ffcf6b', '#e8413c', 0], ['#dfe4ea', '#a9b4c2', '#1b1f2a', '#ff6b4a', '#dfe3ea', 1], ['#123a40', '#08201f', '#eef4ee', '#7fe0cc', '#ff8a4c', 0]];
+const CAIDAS = [[1, 2.1], [4, 2.3], [16, 2.4], [64, 2.9], [128, 3.4]];
+const Sabana = {
+  lee(h, u, p) {
+    const { N, nf, n } = h, m = n + 1, get = () => { let v = u[p++]; if (v === 254) { v = u[p] | u[p + 1] << 8; p += 2; } return v & 1 ? -((v + 1) >> 1) : v >> 1; }, D = h.D = Array.from({ length: nf }, () => new Int16Array(N * 3)), r = new Int32Array(N); h.nk = 3;
+    for (let k = 0; k < 3; k++) for (let f = 0; f < nf; f++) { const a = D[f], b = D[f - 1], c = D[f - 2]; for (let i = 0, j = k; i < N; i++, j += 3) { const q = r[i] = get() + (i % m ? r[i - 1] : i ? r[i - m] : 0); a[j] = f ? f > 1 ? q + 2 * b[j] - c[j] : q + b[j] : q; } } return h;
+  },
+  /* la tela en el instante t: cara de arriba con su canto y, aparte, el forro. Pocas caras: cada una plana; muchas: seda */
+  malla(T, t, liso) {
+    const { n, N, D, KP } = T, m = n + 1, F = n * n, G = 4 * n, W = T.W || (T.W = (() => { const x = new Uint32Array(F * 6 + G * 6), y = new Uint32Array(F * 6), q = (i, j) => liso ? j * m + i : 0, V = liso ? N : F * 4; let e = 0; for (let j = 0; j < n; j++) for (let i = 0; i < n; i++, e += 6) { const b = (j * n + i) * 4, [A, B, C, E] = liso ? [q(i, j), q(i + 1, j), q(i, j + 1), q(i + 1, j + 1)] : [b, b + 1, b + 2, b + 3]; x.set([A, C, B, B, C, E], e); y.set([A, B, C, B, E, C], e); } for (let i = 0; i < G; i++, e += 6) { const b = V + i * 4; x.set([b, b + 1, b + 2, b + 1, b + 3, b + 2], e); }
+      const o = []; for (let i = 0; i < n; i++) o.push([i, i + 1]); for (let i = 0; i < n; i++) o.push([i * m + n, (i + 1) * m + n]); for (let i = n; i > 0; i--) o.push([n * m + i, n * m + i - 1]); for (let i = n; i > 0; i--) o.push([i * m, (i - 1) * m]); return { x, y, o, V, a: new Float32Array((V + G * 4) * 10), b: new Float32Array(V * 10), p: new Float32Array(N * 3), g: new Float32Array(N * 3) }; })()), { p, g, a, b, o, V } = W;
+    const f = clamp(t * T.fps, 0, T.nf - 1.001), i0 = f | 0, al = f - i0, A = D[i0], B = D[i0 + 1], kp = 1 / KP, h = Math.min(T.TH * .55, 5.1 / n * .14); for (let i = 0; i < N * 3; i++) p[i] = (A[i] + (B[i] - A[i]) * al) * kp;
+    const L = (i, j) => (j * m + i) * 3; for (let j = 0; j < m; j++) for (let i = 0; i < m; i++) { const u = L(Math.min(n, i + 1), j), v = L(Math.max(0, i - 1), j), w = L(i, Math.min(n, j + 1)), z = L(i, Math.max(0, j - 1)), ax = p[u] - p[v], ay = p[u + 1] - p[v + 1], az = p[u + 2] - p[v + 2], bx = p[w] - p[z], by = p[w + 1] - p[z + 1], bz = p[w + 2] - p[z + 2], x = by * az - bz * ay, y = bz * ax - bx * az, k = bx * ay - by * ax, l = 1 / (Math.hypot(x, y, k) || 1), q = L(i, j); g[q] = x * l; g[q + 1] = y * l; g[q + 2] = k * l; }
+    const pon = (w, q, r, s, x, y, z) => { w[q] = p[r] + g[r] * s; w[q + 1] = p[r + 1] + g[r + 1] * s; w[q + 2] = p[r + 2] + g[r + 2] * s; w[q + 3] = x; w[q + 4] = y; w[q + 5] = z; };
+    if (liso) for (let i = 0; i < N; i++) { const r = i * 3; pon(a, i * 10, r, h, g[r], g[r + 1], g[r + 2]); pon(b, i * 10, r, -h, -g[r], -g[r + 1], -g[r + 2]); }
+    else for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const c = [L(i, j), L(i + 1, j), L(i, j + 1), L(i + 1, j + 1)], ax = p[c[3]] - p[c[0]], ay = p[c[3] + 1] - p[c[0] + 1], az = p[c[3] + 2] - p[c[0] + 2], bx = p[c[2]] - p[c[1]], by = p[c[2] + 1] - p[c[1] + 1], bz = p[c[2] + 2] - p[c[1] + 2], x = by * az - bz * ay, y = bz * ax - bx * az, z = bx * ay - by * ax, l = 1 / (Math.hypot(x, y, z) || 1), e = (j * n + i) * 40; for (let k = 0; k < 4; k++) { pon(a, e + k * 10, c[k], h, x * l, y * l, z * l); pon(b, e + k * 10, c[k], -h, -x * l, -y * l, -z * l); } }
+    for (let i = 0; i < o.length; i++) { const r = o[i][0] * 3, s = o[i][1] * 3, dx = p[s] - p[r], dy = p[s + 1] - p[r + 1], dz = p[s + 2] - p[r + 2], x = dy * g[r + 2] - dz * g[r + 1], y = dz * g[r] - dx * g[r + 2], z = dx * g[r + 1] - dy * g[r], l = 1 / (Math.hypot(x, y, z) || 1), e = (V + i * 4) * 10; pon(a, e, r, h, x * l, y * l, z * l); pon(a, e + 10, s, h, x * l, y * l, z * l); pon(a, e + 20, r, -h, x * l, y * l, z * l); pon(a, e + 30, s, -h, x * l, y * l, z * l); }
+    return W;
+  }
+};
+SCENES.sabana = class extends Estudio {
+  init() {
+    const { R } = this; this.qo = this.o('qs', () => R.pick(['bola', 'cubo', 'dona'])); this.v = this.o('v', () => 1); const P = this.P = R.pick(SABANAS), a = hex(P[0]), b = hex(P[1]), lum = a[0] * .3 + a[1] * .59 + a[2] * .11; this.gi = R.pick([1, -1]);
+    this.luces({ bg0: a, bg1: b, cielo: mixL([.68, .70, .76], a, .3), tierra: mixL(b, [.45, .44, .46], .4), kc: [2.8, 2.7, 2.55], osc: lum < .5, bloom: .12 }); this.sitio3(this.gi * .4); let t = 0; this.TR = CAIDAS.map(([n, d]) => { const x = { n, a: t, d: d / this.v }; t += x.d; return x; }); this.endT = t; this.fadeT = .001; this.pide(...CAIDAS.map(([n]) => 'tela_' + this.qo + '_' + n * n));
+  }
+  monta3(L) { for (const T of L) if (!T.G) T.G = this.golpes(T, f => T.n < 16 ? T.ev[f][0] : f && T.ev[f][3] && !T.ev[f - 1][3] ? 4 : 0, 1.2, .16); }
+  tramo(t) { let i = 0; while (i < this.TR.length - 1 && t >= this.TR[i + 1].a) i++; return i; }
+  /* tabla, luego tela: el golpe se vuelve cada vez más blando y queda sólo el roce al posarse */
+  update(dt) {
+    if (!this.listo) return; const i = this.tramo(this.t), S = this.TR[i], T = this.TT[i], u = (this.t - S.a) * this.v;
+    this.toca(i, T.G, u, this.v, (q, x, en) => { if (T.n < 16) this.so(q > 3 ? 'toc' : 'taco', clamp(.25 + q * .08, .25, .9), 0, T.n > 1 ? 1.15 : .9, 0, en); else this.so('chuf', T.n > 100 ? .5 : .75, 0, T.n > 16 ? .85 : 1.05, 0, en); });
+    const v = this.ev(T, u, 3) ? this.ev(T, u, 2) : 0; if (T.n > 1 && v > .12) this.cama('desliza', (T.n < 16 ? .4 : .8) * Math.pow(Math.min(1, v / 3), .7), 2, 0, T.n > 100 ? .8 : T.n > 16 ? .9 : 1.1);
+  }
+  render(g) {
+    const t3 = Tres.de(g), t = this.td(g); this.cam(g); if (!this.listo) return; const i = this.tramo(t), S = this.TR[i], T = this.TT[i], P = this.P, liso = T.n > 100, k0 = clamp((t - S.a) * this.v / 2.6 - .25), D = 22.5 - (liso ? 5 * k0 * k0 * (3 - 2 * k0) : 0), el = .32, cy = 1.45, ob = { mat: 'plastico', r: P[5] ? .15 : .2, me: P[5] }, co = hex(P[4]), tela = { mat: 'plastico', r: liso ? .34 : .42 };
+    Revelado.foto(t3, g, (t3, d) => {
+      const tt = Math.max(S.a, t - d), a = this.gi * (.40 + .10 * (t / this.endT - .5)), u = (tt - S.a) * this.v; t3.empieza({ ...this.F0, ojo: [Math.sin(a) * Math.cos(el) * D, cy + Math.sin(el) * D, Math.cos(a) * Math.cos(el) * D], centro: [0, cy, 0], campo: 27, R: 5, C: [0, 1.2, 0], luz: [-this.gi * .85, 1.05, .6], ao: .95, blando: 1.3, banda: .5 }); this.lugar3(t3, tt);
+      if (this.qo === 'bola') t3.pon(t3.malla('bolaG', () => Malla.esfera(64, 40)), [{ y: 1.25, s: 1.25, c: co }], ob); else if (this.qo === 'dona') t3.pon(t3.malla('donaS', () => toro3(1.12, .62)), [{ y: .62, c: co }], ob); else t3.pon(mallas(t3)[0], [{ y: 1.02, s: 1.02, q: [0, -Math.sin(.35), 0, Math.cos(.35)], c: co }], { ...ob, B: .16 });
+      const W = Sabana.malla(T, u, liso); t3.pon(t3.viva('sabA', W.a, W.x), [{ c: hex(P[2]) }], tela); t3.pon(t3.viva('sabB', W.b, W.y), [{ c: hex(P[3]) }], tela);
+    }, { foco: D - 1, ap: .016, mx: .009 });
+    const n = T.n * T.n, z = 1 + .10 * Math.exp(-(t - S.a) * 9); this.cartel(g, String(n).replace(/(?=\d{3}$)/, n > 999 ? ',' : '') + (n > 1 ? ' FACES' : ' FACE'), 78 * z);
+  }
+};
+
+/* ===== Por el tubo y por la ranura: la misma pieza lo intenta cinco veces, cada vez más blanda ===== */
+const Cauce = {
+  /* un tubo de radio r a lo largo de la línea C */
+  tubo(C, r, a = 40) { const v = [], x = [], n = C.length, nr = u => { const l = Math.hypot(...u) || 1; return u.map(q => q / l); }, cr = (u, w) => [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]]; let U = null; for (let i = 0; i < n; i++) { const A = C[Math.max(0, i - 1)], B = C[Math.min(n - 1, i + 1)], T = nr(B.map((q, k) => q - A[k])); if (!U) U = nr(cr(T, Math.abs(T[0]) < .8 ? [1, 0, 0] : [0, 0, 1])); const d = U[0] * T[0] + U[1] * T[1] + U[2] * T[2]; U = nr(U.map((q, k) => q - d * T[k])); const W = cr(T, U); for (let j = 0; j <= a; j++) { const c = Math.cos(j / a * TAU), s = Math.sin(j / a * TAU), N = [0, 1, 2].map(k => U[k] * c + W[k] * s); v.push(...C[i].map((q, k) => q + N[k] * r), ...N, 0, 0, 0, 0); } } Malla.tira(x, a, n - 1); return derecha3({ v, x }); },
+  /* pedestal redondo con un agujero que no está en el centro */
+  pedestal(H, r, R, y, f) { const v = [], x = [], n = 96, F = [], b = .035, P = [...Array(n + 1)].map((_, i) => { const a = i / n * TAU, c = Math.cos(a), s = Math.sin(a), k = H.x * c + H.z * s, t = -k + Math.sqrt(k * k + R * R - H.x * H.x - H.z * H.z), X = H.x + c * t, Z = H.z + s * t; return [c, s, X / R, Z / R]; }), an = g => { F.push(1); for (const p of P) v.push(...g(p), 0, 0, 0, 0); };
+    const de = (q, h, m, k) => an(([c, s]) => [H.x + c * q, h, H.z + s * q, c * m, k, s * m]), fu = (q, h, m, k) => an(([, , X, Z]) => [X * q, h, Z * q, X * m, k, Z * m]);
+    de(r, y - f, -1, 0); de(r, y - b, -1, 0); de(r + b * .3, y - b * .3, -.7, .7); de(r + b, y, 0, 1); fu(R - b, y, 0, 1); fu(R - b * .3, y - b * .3, .7, .7); fu(R, y - b, 1, 0); fu(R, 0, 1, 0); Malla.tira(x, n, F.length - 1); return derecha3({ v, x }); },
+  /* canal: centro y medio ancho a la altura y */
+  canal(A, y) { const u = (A.y1 - y) / (A.y1 - A.y0), e = Math.min(1, u * 5, (1 - u) * 5), s = u <= 0 || u >= 1 ? 0 : e * e * (3 - 2 * e), b = u < .12 ? (.12 - u) / .12 : u > .9 ? (u - .9) / .1 * .5 : 0; return [A.A * s * Math.sin(u * TAU * A.k), A.w + b * b * .55]; },
+  borde(A, s, n = 120) { return [...Array(n + 1)].map((_, i) => { const y = A.y0 + (A.y1 - A.y0) * i / n, [c, w] = Cauce.canal(A, y); return [c + s * w, y]; }); },
+  /* medio bloque: cara de delante, pared del canal, costado, tapa y fondo */
+  bloque(A, s) { const v = [], x = [], B = Cauce.borde(A, s), n = B.length - 1, X = s * A.X, Z = A.Z, b = .03, q = (P, N) => { const i = v.length / 10; for (const p of P) v.push(...p, ...N, 0, 0, 0, 0); x.push(i, i + 1, i + 2, i, i + 2, i + 3); };
+    const col = (g, h) => { const i = v.length / 10; for (let k = 0; k <= n; k++) v.push(...g(k), 0, 0, 0, 0, ...h(k), 0, 0, 0, 0); for (let k = 0; k < n; k++) { const a = i + k * 2; x.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } }, nm = k => { const p = B[Math.max(0, k - 1)], r = B[Math.min(n, k + 1)], dx = r[0] - p[0], dy = r[1] - p[1], l = Math.hypot(dx, dy); return [-s * dy / l, s * dx / l]; };
+    { const i = v.length / 10; for (let k = 0; k <= n; k++) { v.push(B[k][0] + s * b, B[k][1], Z, 0, 0, 1, 0, 0, 0, 0, X - s * b, B[k][1], Z, 0, 0, 1, 0, 0, 0, 0); } for (let k = 0; k < n; k++) { const a = i + k * 2; x.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } }
+    { const i = v.length / 10; for (let k = 0; k <= n; k++) { const [a, c] = nm(k); v.push(B[k][0] + s * b, B[k][1], Z, a * .7, c * .7, .7, 0, 0, 0, 0, B[k][0], B[k][1], Z - b, a, c, 0, 0, 0, 0, 0, B[k][0], B[k][1], -Z, a, c, 0, 0, 0, 0, 0); } for (let k = 0; k < n; k++) for (const e of [0, 1]) { const a = i + k * 3 + e; x.push(a, a + 1, a + 3, a + 1, a + 4, a + 3); } }
+    q([[X - s * b, A.y0, Z], [X, A.y0, Z - b], [X, A.y1, Z - b], [X - s * b, A.y1, Z]], [s * .7, 0, .7]); q([[X, A.y0, Z - b], [X, A.y0, -Z], [X, A.y1, -Z], [X, A.y1, Z - b]], [s, 0, 0]); q([[B[n][0], A.y1, Z - b], [X, A.y1, Z - b], [X, A.y1, -Z], [B[n][0], A.y1, -Z]], [0, 1, 0]); q([[B[0][0], A.y0, Z], [X, A.y0, Z], [X, A.y0, -Z], [B[0][0], A.y0, -Z]], [0, -1, 0]); return derecha3({ v, x }); }
+};
+class Pasa extends Ablanda {
+  prep4(ob, ds) {
+    const { R } = this; this.ob = ob; this.qo = ''; this.v = this.o('v', () => 1); const P = this.P = R.pick(BLANDURAS), a = hex(P[0]), b = hex(P[1]), lum = a[0] * .3 + a[1] * .59 + a[2] * .11; this.gi = R.pick([1, -1]); const m = this.O.mt3 && MATO[this.O.mt3] ? this.O.mt3 : R.pick(['oro', 'oro', 'cromo', 'cobre', 'laca', 'gelatina']); this.mo = { ...MATO[m], c: hex(MATO[m].c || P[6] || '#ff5470') }; this.cb = hex(m === 'cromo' ? (P[6] || '#ff8a3d') : MATO[m].c || P[6] || '#ff5470'); this.pm = R.pick(['marmol', 'marmol', 'terrazo', 'madera', 'liso']);
+    this.luces({ bg0: a, bg1: b, cielo: mixL([.68, .70, .76], a, .3), tierra: mixL(b, [.45, .44, .46], .4), kc: [2.7, 2.6, 2.45], osc: lum < .5, bloom: .12 }); this.sitio3(this.gi * .3); let t = 0; this.TR = ds.map((d, i) => { const x = { n: i * 25, a: t, d: d / this.v }; t += x.d; return x; }); this.endT = t; this.fadeT = .001; this.pide(...this.TR.map(({ n }) => 'v_' + ob + '_' + n));
+  }
+  monta3() { }
+  so(n, v, ...a) { super.so(n, this.ob === 'espiral' ? v * 1.35 : v, ...a); }
+  update(dt) { super.update(dt); if (!this.listo || this.enc) return; const i = this.tramo(this.t), T = this.TT[i]; if (i < 4) return; const y = this.ev(T, (this.t - this.TR[4].a) * this.v, 1); if (y < (this.ob === 'espiral' ? 1.4 : 1.7)) { this.enc = 1; if (this.ob === 'espiral') this.so('encaja', .8, 0, .9); } }
+  render(g) {
+    const t3 = Tres.de(g), t = this.td(g); this.cam(g); if (!this.listo) return; const i = this.tramo(t), S = this.TR[i], T = this.TT[i], P = this.P, es = this.ob === 'espiral', D = es ? 26 : 23.4, el = es ? .15 : .09, cy = es ? 5.9 : 5.1, OR = hex(METAL3.oro), met = { mat: 'plastico', r: .16, me: 1 }, cil = cil3(t3), [, c1] = mallas(t3);
+    const pc = hex({ marmol: '#f6f3ee', terrazo: '#ffffff', madera: '#a8703f', liso: P[2] }[this.pm]), pie = this.pm === 'liso' ? { mat: 'plastico', r: .22 } : { mat: this.pm, r: .22, C2: mul(pc, this.pm === 'madera' ? .55 : .6), C3: hex(P[3]), rel: .4 };
+    Revelado.foto(t3, g, (t3, d) => {
+      const tt = Math.max(S.a, t - d), a = this.gi * (es ? .30 + .22 * (t / this.endT - .5) : .24 + .16 * (t / this.endT - .5)), u = (tt - S.a) * this.v; t3.empieza({ ...this.F0, ojo: [Math.sin(a) * Math.cos(el) * D, cy + Math.sin(el) * D, Math.cos(a) * Math.cos(el) * D], centro: [0, cy, 0], campo: 27, R: 6, C: [0, cy - .6, 0], luz: [-this.gi * .7, 1.2, .8], ao: .9, blando: 1.4, banda: .5 }); this.si.y0 = es ? .7 : 0; this.lugar3(t3, tt);
+      if (es) {
+        const H = T.hoy, C = T.cu, m = C.length - 1; t3.pon(t3.malla('pedV', () => Cauce.pedestal(H, H.r, 2.3, T.yp, 1.3)), [{ c: pc }], pie); t3.pon(cil, [{ y: .73, s: [2.2, .03, 2.2], c: mul(pc, .25) }], pie); t3.pon(t3.malla('toroV', () => toro3(2.3, .045)), [{ y: .82, c: OR }], met); t3.pon(t3.malla('toroVH', () => toro3(H.r + .02, .035)), [{ x: H.x, y: T.yp + .005, z: H.z, c: OR }], met);
+        /* poste y brazos que sujetan el tubo */
+        const top = 8.5, I = [{ y: (T.yp + top) / 2, s: [.075, (top - T.yp) / 2, .075], c: OR }]; for (const k of [.16, .38, .60, .82]) { const c = C[Math.round(m * k)], l = Math.hypot(c[0], c[2]), an = Math.atan2(c[0], c[2]), h = Math.max(.05, l - T.rt) / 2, s = Math.SQRT1_2; I.push({ x: c[0] / l * h, y: c[1], z: c[2] / l * h, q: [s * Math.cos(an / 2), s * Math.sin(an / 2), -s * Math.sin(an / 2), s * Math.cos(an / 2)], s: [.04, h, .04], c: OR }); } t3.pon(cil, I, met); t3.pon(t3.malla('bolaG', () => Malla.esfera(64, 40)), [{ y: top + .05, s: .15, c: OR }], met);
+        t3.pon(t3.malla('toroVB', () => toro3(T.rt + .25, .045)), [{ x: C[0][0], y: C[0][1] + .34, z: C[0][2], c: OR }], met);
+      } else {
+        const A = T.ra; for (const s of [-1, 1]) { t3.pon(t3.malla('medio' + s, () => Cauce.bloque(A, s)), [{ c: pc }], pie); t3.pon(t3.malla('filoV' + s, () => Cauce.tubo(Cauce.borde(A, s, 90).map(([x, y]) => [x + s * .02, y, A.Z]), .028, 10)), [{ c: OR }], met); }
+        t3.pon(c1, [{ y: (A.y0 + A.y1) / 2, z: -A.Z - .10, s: [A.X, (A.y1 - A.y0) / 2, .10], c: hex(P[3]) }], { mat: 'plastico', r: .30, B: .03 }); const I = []; for (const s of [-1, 1]) for (const z of [-.5, .5]) I.push({ x: s * 1.8, y: (A.y0 + T.yp) / 2, z: z * 1.1, s: [.09, (A.y0 - T.yp) / 2, .09], c: OR }); t3.pon(cil, I, met);
+        t3.pon(cil, [{ y: T.yp / 2, s: [2.75, T.yp / 2, 2.75], c: pc }], pie); t3.pon(t3.malla('toroVR', () => toro3(2.75, .045)), [{ y: .10, c: OR }], met);
+      }
+      const m = Suave.malla(T, u); if (es) for (let k = 1; k < m.v.length; k += 10) if (m.v[k] < .76) m.v[k] = .76; t3.pon(t3.viva('blandoE', m.v, m.x), [{ c: this.mo.c }], { mat: this.mo.mat || 'plastico', r: this.mo.r, me: this.mo.me || 0 });
+      if (es) { const K = T.rt + .03, C = T.cu, m = C.length - 1; for (const [k, r] of [['a', K], ['b', K + .05]]) t3.pon(t3.malla('tuboV' + k, () => Cauce.tubo(C, r)), [{ c: [.86, .96, 1] }], { mat: 'cristal', al: .999, sin: 1, nz: 1 }); t3.pon(t3.malla('toroVF', () => toro3(K + .03, .03)), [{ x: C[m][0], y: C[m][1], z: C[m][2], c: OR }], met); t3.pon(t3.malla('bocaV', () => Malla.torno([[K + .21, .34], [K, 0]], 64)), [{ x: T.cu[0][0], y: T.cu[0][1], z: T.cu[0][2], c: [.90, .97, 1] }], { mat: 'cristal', al: .999, sin: 1, nz: 1 }); }
+    }, { foco: D - 1, ap: .014, mx: .008, velo: [.79, .87] });
+    const z = 1 + .10 * Math.exp(-(t - S.a) * 9); this.nivel(g, S.n, z, i ? this.TR[i - 1].n : 0, clamp((t - S.a) * 4));
+  }
+}
+SCENES.tubo = class extends Pasa { init() { this.prep4('espiral', [1.7, 1.8, 2.2, 3.0, 4.1]); } };
+SCENES.ranura = class extends Pasa { init() { this.prep4('ranura', [1.7, 1.8, 2.2, 2.7, 4.3]); } };
