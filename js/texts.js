@@ -47,7 +47,7 @@ const TEXTS = {
   sabana: ['Wait for the last one 😮‍💨', 'From 1 face to pure silk 🪡', 'Every drop gets smoother 👀', '1 face vs 16,384 faces 🤯'],
   tubo: ['Will it reach the hole? 👀', 'Only 100% soft makes it 😮‍💨', 'Wait for the last drop 🌀', 'So close… wait for 100% 🤏'],
   ranura: ['Can it squeeze through? 👀', 'Only 100% soft gets out 😮‍💨', 'Wait for the last one 🤏', 'From solid to jelly 🫠'],
-  pliega: ['Wait for 100% 😮‍💨', 'Marble folding into marble 🤯', 'It only works at 100% 👀', 'The last drop is so satisfying 🤍'],
+  pliega: ['Wait for 100% 😮‍💨', 'Will the marble fit? 🤔', 'It only works at 100% 👀', 'The last drop is so satisfying 🤍'],
   laminas: ['Wait for the perfect fit 👀', 'Only 100% fits 📐', 'The last one is so satisfying 😮‍💨', 'Will it ever fit? 🤔'],
   embudos: ['How soft does it need to be? 🫠', 'Three funnels, five levels 👀', 'Wait until it is 100% soft 🫠', 'Will it reach the bottom? 👇'],
   prensa: ['Same force, softer every time 🫠', 'Watch it bounce back 👀', '0% vs 100% soft 🫠', 'So squishy 😮‍💨'],

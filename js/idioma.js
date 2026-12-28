@@ -566,8 +566,11 @@ De duro a blando | From hard to soft
 El mismo objeto baja cinco veces por un recorrido largo, cada vez más blando: al principio se atasca arriba y al final se escurre hasta abajo. | The same object goes down a long course five times, softer every time: first it gets stuck at the top, in the end it slips all the way down.
 Circuito | Course
 Encaje exacto | Exact fit
-Torre de mármol | Marble tower
-Seis figuras de mármol cortadas en láminas, distintas cada vez. Si no están alineadas, chocan y aguantan; al 100 %, unas se cuelan entre las otras y la torre se pliega. | Six marble figures cut into slats, different every time. Out of line, they hit and hold; at 100%, they slip between each other and the whole tower folds.
+¿Encaja el mármol? | Will the marble fit?
+Una figura de mármol cortada en láminas cae desde arriba, choca y no entra. Lo intenta una y otra vez, hasta que al 100 % encaja entera. Hay más de 80 figuras. | A marble figure cut into slats drops from above, hits and does not go in. It tries again and again, until at 100% it fits completely. Over 80 figures.
+Encaja en | Fits into
+Un bloque | A block
+Su gemela | Its twin
 De 1 cara a seda | From 1 face to silk
 La misma sábana cae sobre el mismo objeto: primero es una tabla de una sola cara y, con cada caída, tiene más, hasta que cae como la seda. | The same sheet drops on the same object: first it is a board with a single face and, with every drop, it has more, until it falls like silk.
 Rosquilla | Donut
