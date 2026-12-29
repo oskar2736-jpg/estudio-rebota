@@ -14,13 +14,12 @@ class Progre extends Estudio {
     const e = this.ev(T, u); if (n > 60 && e > .004) this.cama(n > 3000 ? 'granitos' : 'teclas', (T.bo ? .95 : 1.2) * Math.pow(Math.min(1, e / 1.5), .5), 2, 0, n > 7500 ? 1.05 : n > 3000 ? .95 : n > 1500 ? 1.1 : .92);
   }
   /* cámara, sitio y cubos; mas(t3, u, T): lo propio de cada modo */
-  escena(g, { D: D0, el, cy: cy0, R = 5.6, B = .10, cerca }, mas) {
-    let D = D0, cy = cy0;
+  escena(g, { D, el, cy, R = 5.6, B = .10 }, mas) {
     const t3 = Tres.de(g), t = this.td(g); this.cam(g); if (!this.listo) return; const i = this.tramo(t), S = this.TR[i], T = this.TT[i], cu = this.cu && this.cu[i], N = cu ? cu.N : T.N, [cj, c1] = mallas(t3);
     Revelado.foto(t3, g, (t3, d) => {
-      const tt = Math.max(S.a, t - d); let a = this.gi * (.5 + this.an) + .12 * (t / this.endT - .5) * this.gi; const u = Math.max(0, (tt - S.a) * this.v - (S.e ?? this.esp)); if (cerca) { const x = cerca(tt, S); D = D0 * (1 - .27 * x); cy = cy0 + .62 * x; a += this.gi * .34 * x; } t3.empieza({ ...this.F0, ojo: [Math.sin(a) * Math.cos(el) * D, cy + Math.sin(el) * D, Math.cos(a) * Math.cos(el) * D], centro: [0, cy, 0], campo: 29, R, C: [0, 1.8, 0], luz: [Math.sin(a - .55) * .75, 1.1, Math.cos(a - .55) * .75], ao: .95, blando: 1.3, banda: .5 });
+      const tt = Math.max(S.a, t - d); const a = this.gi * (.5 + this.an) + .12 * (t / this.endT - .5) * this.gi; const u = Math.max(0, (tt - S.a) * this.v - (S.e ?? this.esp)); t3.empieza({ ...this.F0, ojo: [Math.sin(a) * Math.cos(el) * D, cy + Math.sin(el) * D, Math.cos(a) * Math.cos(el) * D], centro: [0, cy, 0], campo: 29, R, C: [0, 1.8, 0], luz: [Math.sin(a - .55) * .75, 1.1, Math.cos(a - .55) * .75], ao: .95, blando: 1.3, banda: .5 });
       this.lugar3(t3, tt); const n0 = t3.ni || 0, n = cu ? Cubitos.pon(T, cu, this.col[i], u, t3.ia, n0 * 20, t3.cap - n0, T.s / cu.e) : Toma.pon(T, u, t3.ia, n0 * 20, t3.cap - n0, { s: [T.s, T.s, T.s], c: this.col[i], y0: -1 }); t3.ni = n0 + n; t3.L.push({ m: N > 3000 ? cubito3(t3) : N > 400 ? c1 : cj, i: n0, n, k: { mat: 'plastico', r: .2, B: T.s / (cu ? cu.e : 1) * B } }); mas(t3, u, T);
-    }, { foco: (cerca ? D0 * (1 - .27 * cerca(t, S)) : D) - .8, ap: .022, mx: .009 });
+    }, { foco: D - .8, ap: .022, mx: .009 });
     this.cartel(g, cuentaP(N), 112 * (1 + .10 * Math.exp(-(t - S.a) * 9)));
   }
 }
@@ -36,13 +35,13 @@ SCENES.impacto = class extends Progre {
   monta3(L) { this.bloque(L); }
   render(g) { const P = this.P; this.escena(g, { D: 20.5, el: .17, cy: 3.6 }, (t3, u, T) => { const f = clamp(u * T.fps, 0, T.bo.length - 1.001), i = Math.floor(f), k = f - i, A = T.bo[i], B = T.bo[i + 1], q = A.map((v, j) => v + (B[j] - v) * k); if (q[1] > -1) t3.pon(t3.malla('bolaG', () => Malla.esfera(64, 40)), [{ x: q[0], y: q[1], z: q[2], s: T.rb, c: hex(P[3]) }], { mat: 'plastico', r: P[4] ? .16 : .3, me: P[4] }); }); }
 };
-/* ===== De bloque a figura: en cada caída hay más cubos y la figura se reconoce mejor; la última, con miles, de cerca antes de caer ===== */
+/* ===== De bloque a figura: en cada caída hay más cubos y la figura se reconoce mejor; la última, con miles, cae igual que las demás ===== */
 const FONDOS3 = [['#ffd9e2', '#f2a9bb'], ['#bfe6f5', '#86c6e0'], ['#eae4f7', '#c3b4e6'], ['#fff0d6', '#f2cf9a'], ['#27346b', '#141a38'], ['#dff1ee', '#a9d6cf'], ['#20222a', '#0e0f13'], ['#f1e7dc', '#d9c7b6']];
 SCENES.figura = class extends Progre {
   init() {
     const { R } = this; this.fi = this.o('fi', () => R.pick(Object.keys(FIGS))); if (!FIGS[this.fi]) this.fi = 'corazon'; this.F3 = Cubitos.de(this.fi, R.i(0, 99)); const L = [1, 3, 6, 12, 24, 64]; this.P = R.pick(FONDOS3); this.cu = L.map(n => Cubitos.nivel(this.F3, n));
-    this.monta(this.P, [[1, 1.5], [3, 1.6], [6, 1.8], [12, 2.2], [24, 2.9], [64, 3.8, 2.1]], L.map(n => n > 1 ? 'fig_' + this.fi + '_' + n : 'fig_1'), .5);
+    this.monta(this.P, [[1, 1.5], [3, 1.6], [6, 1.8], [12, 2.2], [24, 2.9], [64, 3.8]], L.map(n => n > 1 ? 'fig_' + this.fi + '_' + n : 'fig_1'), .5);
   }
   monta3() { const C = this.F3.C.map(hex); this.col = this.cu.map(({ N, c }) => { const o = new Float32Array(N * 3), h = new RNG(this.az); for (let i = 0; i < N; i++) { const p = C[c[i] - 1], z = 1 + (h.n() - .5) * .10; for (let k = 0; k < 3; k++) o[i * 3 + k] = p[k] * z; } return o; }); }
-  render(g) { const s = x => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); }; this.escena(g, { D: 18.6, el: .15, cy: 3.35, cerca: (t, S) => S.n === 64 ? s((t - S.a) * this.v / 1) * (1 - s(((t - S.a) * this.v - S.e + .1) / .9)) : 0 }, () => {}); }
+  render(g) { this.escena(g, { D: 18.6, el: .15, cy: 3.35 }, () => {}); }
 };
