@@ -24,6 +24,15 @@ Sonidos del apartado Prueba, hechos igual, sólo con grabaciones reales de domin
 
 Las posiciones están en la constante RELAX2 de js/sound.js, con el mismo formato.
 
+# doblar.mp3
+
+Los materiales de «Doblar materiales», también con grabaciones reales de freesound (CC0 1.0). Los blandos suenan sordos y con la entrada muy redonda; cuanto más duro es el material, más se oye el crujido:
+- seda: 805465; papel: 851248, 841880; cuero: 559003; goma: 876917
+- cobre: 556714, 457542; muelle: 457542, 369432
+- madera: 338286, 518791, 637746; chocolate: 331136; cristal: 465946, 883995
+
+Las posiciones están en la constante RELAX3 de js/sound.js.
+
 # Acabado suave
 
 A las dos pistas se les ha dado el mismo repaso, sobre las mismas grabaciones y sin mover ningún tiempo: el arranque de cada golpe se redondea (de 1-3 ms a 3-12 ms), los agudos que raspan bajan entre 5 y 11 dB, los graves cálidos suben un poco y, en Prueba, se añade un reflejo cortísimo de cerca (no es una sala).

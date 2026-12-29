@@ -565,7 +565,7 @@ Bola contra bloque | Ball vs block
 La misma bola cae sobre el mismo bloque. Entero ni se inmuta; en 15.000 cubitos salpica como el agua. | The same ball drops on the same block. Whole, it doesn't flinch; as 15,000 little cubes it splashes like water.
 De líquido a sólido | From liquid to solid
 De sólido a líquido | From solid to liquid
-Un personaje hecho de piezas cae una y otra vez. Al 5 % se derrite como la miel y al 100 % se monta y aguanta entero. También al revés. | A character made of bricks drops again and again. At 5% it melts like honey; at 100% it builds itself and stays whole. Also in reverse.
+Un personaje hecho de miles de piezas cae una y otra vez. Al 5 % se derrite como la miel y al 100 % se monta y aguanta entero. También al revés. | A character made of thousands of bricks drops again and again. At 5% it melts like honey; at 100% it builds itself and stays whole. Also in reverse.
 Personaje | Character
 Sentido | Direction
 Chico con cascos | Boy with headphones
@@ -586,9 +586,48 @@ Minero | Miner
 Astronauta | Astronaut
 Unicornio | Unicorn
 Monstruo | Monster
+Cactus | Cactus
+Trofeo | Trophy
+Corona | Crown
+Velero | Sailboat
+Avión | Plane
+Tren | Train
+Globo | Hot air balloon
+Casa | House
+Calabaza | Pumpkin
+Ballena | Whale
+Tortuga | Turtle
+Pulpo | Octopus
+Caracol | Snail
+Abeja | Bee
+Piña | Pineapple
+Donut | Donut
+Taza | Mug
+Guitarra | Guitar
+Balón | Ball
+Rey de ajedrez | Chess king
+Ovni | UFO
+Tetera | Teapot
+Palmera | Palm tree
+Elefante | Elephant
+Jirafa | Giraffe
+Cámara | Camera
+Búho | Owl
+Rana | Frog
+Mariquita | Ladybug
+Magdalena | Cupcake
+Pizza | Pizza
+Zanahoria | Carrot
+Llave | Key
+Ancla | Anchor
+Doblar materiales | Bending materials
+Una manivela enrolla tiras de materiales reales, de blando a duro. La seda se pliega, el cobre se queda doblado y el cristal se rompe. | A crank winds up strips of realistic materials, from soft to hard. Silk folds, copper stays bent and glass breaks.
+Materiales | Materials
+Solo blandos | Soft only
+Solo duros | Hard only
 De bloque a figura | From block to figure
 Figura | Figure
-Empieza siendo un solo cubo. Con cada caída tiene más y más pequeños, hasta que la figura queda perfecta y se deshace. | It starts as a single cube. Every drop has more, smaller cubes, until the figure is perfect and falls apart.
+Empieza siendo un solo cubo. Con cada caída tiene más y más pequeños, hasta que miles de ellos forman una figura perfecta y se deshace. Hay 60 figuras. | It starts as a single cube. Every drop has more, smaller cubes, until thousands of them build a perfect figure and it falls apart. 60 figures to pick from.
 Rodillos | Rollers
 Cuatro | Four
 El mismo bloque cae una y otra vez, cada vez en trozos más pequeños, hasta que se mueve como si fuera agua. | The same block drops again and again, in smaller and smaller bits, until it moves like water.

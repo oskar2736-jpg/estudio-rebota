@@ -47,6 +47,7 @@ const TEXTS = {
   vaso: ['It does not fit… yet 👀', 'From 1 cube to liquid 🌊', 'Wait for the last pour 😮‍💨', 'Same block, smaller cubes 🤯'],
   impacto: ['Same ball, smaller cubes 🤯', 'From 1 cube to a splash 🌊', 'Wait for the last drop 👀', 'Which one is the best? 👇'],
   figura: ['Can you guess it? 👀', 'It gets sharper every drop 🤯', 'Wait for the last one 😮‍💨', 'When did you guess it? 👇'],
+  doblar: ['Which one bends best? 👇', 'Wait for the last one 😮‍💨', 'From silk to solid 🤯', 'Sound on for this one 🎧'],
   viscoso: ['From honey to solid 🍯', 'Which % is your favourite? 👇', 'Wait for 100% 👀', 'It melts less every drop 🫠'],
   sabana: ['Wait for the last one 😮‍💨', 'From 1 face to pure silk 🪡', 'Every drop gets smoother 👀', '1 face vs 16,384 faces 🤯'],
   tubo: ['Will it reach the hole? 👀', 'Only 100% soft makes it 😮‍💨', 'Wait for the last drop 🌀', 'So close… wait for 100% 🤏'],
