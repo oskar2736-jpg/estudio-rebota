@@ -222,6 +222,66 @@ const Maciza = {
     const y1 = V.reduce((m, p) => Math.max(m, p[1]), 0); r = { L: Q.map((q, i) => ({ me: q.filter(p => p.x.length).map(({ m, v, x }) => ({ m, v, x })), id: id + '_' + i })), xs, y1 }; Maciza.m.set(id, r); if (Maciza.m.size > 30) Maciza.m.delete(Maciza.m.keys().next().value); return r;
   },
 };
+/* otras maneras de cortar los dientes. s: en qué diente cae un punto (los bordes, en los medios enteros); en: el punto de un diente a lo largo de su propio camino u;
+   u: lo contrario; U: hasta dónde llega el camino; n: cuántos dientes hay en una vuelta (0 si no dan la vuelta); per: cada cuántos grados vuelven a coincidir;
+   k: lo que gira la pieza por cada unidad que baja, como un tornillo */
+const Diente = {
+  tri: t => { t = t / TAU - Math.floor(t / TAU); return t < .5 ? 4 * t - 1 : 3 - 4 * t; },
+  /* láminas onduladas o en zigzag */
+  onda: (w, A, f, h) => ({ n: 0, k: 0, per: 180, w, s: (x, y, z) => (x - A * h(z * f)) / w, en: (s, u) => [s * w + A * h(u * f), u], u: (x, z) => z, U: R => [-R, R] }),
+  /* aspas que salen del centro: rectas, curvadas (c) y, si k, enroscadas */
+  aspa: (n, c, k, a, h = r => r) => ({ n, k, per: 720 / n, s: (x, y, z) => { const t = (Math.atan2(z, x) + k * (y - a) + c * h(Math.hypot(x, z))) * n / TAU; return t - n * Math.floor(t / n); }, en: (s, r, y) => { const t = s * TAU / n - k * (y - a) - c * h(r); return [Math.cos(t) * r, Math.sin(t) * r]; }, u: (x, z) => Math.hypot(x, z), U: R => [0, R] }),
+  /* contornos unos dentro de otros; g: el contorno según el ángulo; ph: lo que gira cada uno sobre el de fuera */
+  cerco: (w, m, g, k, a) => ({ n: 0, k, per: 360 / m, ce: 1, s: (x, y, z) => Math.hypot(x, z) / g(Math.atan2(z, x) + k * (y - a)) / w, en: (s, u, y) => { const r = Math.max(0, s) * w * g(u + k * (y - a)); return [Math.cos(u) * r, Math.sin(u) * r]; }, u: (x, z) => Math.atan2(z, x), U: () => [-PI, PI] }),
+  poli: (m, o) => t => { const s = TAU / m, q = t - s * Math.round(t / s); return Math.min(1.18, 1 / Math.cos(q)) * o; },
+  flor: (m, A) => t => 1 + A * Math.cos(t * m),
+  estre: (m, A) => t => 1 + A * Diente.tri(t * m),
+  /* los que hay: [nombre, cómo se hace, ¿dientes más largos?] */
+  T: {
+    olas: (R, a) => Diente.onda(.125, R.r(.10, .15), R.r(4.2, 6), Math.sin), zigzag: (R, a) => Diente.onda(.135, .11, R.r(5, 7.5), Diente.tri),
+    aspas: (R, a) => Diente.aspa(R.pick([16, 20]), 0, 0, a), remolino: (R, a) => Diente.aspa(R.pick([12, 14, 16]), R.pick([1, -1]) * R.r(1.3, 2.3), 0, a), rizo: (R, a) => Diente.aspa(16, .22, 0, a, r => Math.sin(r * 9)),
+    tornillo: (R, a) => Diente.aspa(R.pick([10, 12, 14]), 0, R.pick([1, -1]) * R.r(1.9, 2.5), a), broca: (R, a) => { const s = R.pick([1, -1]); return Diente.aspa(12, s * R.r(.9, 1.6), s * R.r(1.8, 2.3), a); },
+    cuadros: (R, a) => Diente.cerco(.135, 4, Diente.poli(4, .94), 0, a), estrellas: (R, a) => Diente.cerco(.15, 5, Diente.estre(5, .17), 0, a), petalos: (R, a) => Diente.cerco(.145, 6, Diente.flor(6, .13), 0, a), rosca: (R, a) => Diente.cerco(.15, 5, Diente.flor(5, .13), R.pick([1, -1]) * R.r(1.5, 1.9), a),
+  },
+};
+/* las dos mitades de una figura con uno de esos cortes entre las alturas a y b */
+// Trozos que quedan sueltos en una mitad (el corte los separa de ella): pasan a la otra, donde ya están rodeados.
+Maciza.une = L => {
+  const D = .02, sep = me => {
+    const M = new Map(), P = [], f = i => { while (P[i] !== i) i = P[i] = P[P[i]]; return i; }, K = (a, b, c) => (a + 200) * 160000 + (b + 200) * 400 + c + 200, C = [], B = [];
+    const cel = (v, o) => { const a = Math.round(v[o] / D), b = Math.round(v[o + 1] / D), c = Math.round(v[o + 2] / D), k = K(a, b, c); let i = M.get(k); if (i === undefined) { M.set(k, i = P.length); P.push(i); C.push([a, b, c]); } return i; };
+    const T = me.map(m => { const t = new Int32Array(m.x.length / 3); for (let q = 0; q < t.length; q++) { const a = f(cel(m.v, m.x[3 * q] * 10)), b = f(cel(m.v, m.x[3 * q + 1] * 10)), c = f(cel(m.v, m.x[3 * q + 2] * 10)); P[b] = a; P[f(c)] = f(a); t[q] = a; } return t; });
+    C.forEach(([a, b, c], i) => { for (let j = 14; j < 27; j++) { const k = M.get(K(a + (j / 9 | 0) - 1, b + (j / 3 | 0) % 3 - 1, c + j % 3 - 1)); if (k !== undefined) { const x = f(i), y = f(k); if (x !== y) P[y] = x; } } });
+    const n = new Map(); C.forEach((c, i) => { const r = f(i); n.set(r, (n.get(r) || 0) + 1); }); let g = 0, G = 0; n.forEach((v, r) => { if (v > G) { G = v; g = r; } });
+    return { n: n.size, T: T.map(t => t.map(i => f(i) === g ? 0 : 1)) };
+  };
+  const S = L.map(l => sep(l.me)); if (S.every(s => s.n < 2)) return 0;
+  const N = L.map(l => l.me.map(m => ({ m: m.m, v: [], x: [] })));
+  L.forEach((l, i) => l.me.forEach((m, j) => { const id = [new Map(), new Map()]; S[i].T[j].forEach((o, q) => { const t = o ? 1 - i : i; let d = N[t].find(e => e.m === m.m && e.x.length < 1.9e6); if (!d) N[t].push(d = { m: m.m, v: [], x: [] }); for (let e = 0; e < 3; e++) { const a = m.x[3 * q + e]; let b = id[o].get(a); if (b === undefined) { b = d.v.length / 10; id[o].set(a, b); for (let z = 0; z < 10; z++) d.v.push(m.v[a * 10 + z]); } d.x.push(b); } }); }));
+  L.forEach((l, i) => { l.me = N[i].filter(m => m.x.length).slice(); }); return S.reduce((a, s) => a + s.n - 1, 0);
+};
+Maciza.talla = (id, G, W, a, b, C) => {
+  let r = Maciza.m.get(id); if (r) return r; const M = Maciza.piel(G), co = W.length + 1, mk = () => [['', null], ...W, ['corte', null]].map(([m]) => ({ m, v: [], x: [] })), Q = [mk(), mk()], { V, T } = M, f = G[0], { n, s, en } = C, iS = 6 + W.length, mod = i => n ? (i % n + n) % n : i;
+  const pon = (d, pn, P, N) => { const { v, x } = Q[d][pn], b = v.length / 10; P.forEach((p, i) => { const q = N ? N[i] || N[0] : [p[3], p[4], p[5]]; v.push(p[0], p[1], p[2], q[0], q[1], q[2], 0, 0, 0, 0); }); for (let i = 2; i < P.length; i++) x.push(b, b + i - 1, b + i); };
+  let Rm = 0; for (const p of V) Rm = Math.max(Rm, Math.hypot(p[0], p[2])); Rm += .03; const [u0, u1] = C.U(Rm), nu = C.ce ? 150 : Math.ceil((u1 - u0) / .036), eu = (u1 - u0) / nu, ny = Math.max(6, Math.round((b - a) / .036)), ey = (b - a) / ny, F = (t, u, y) => { const [x, z] = en(t, u, y); return f(x, y, z); };
+  /* cada diente, por trozos: el que no toca el arranque de su mitad se va con la otra */
+  const ma = new Map(), tro = i => { i = mod(i); let m = ma.get(i); if (m) return m; ma.set(i, m = new Int8Array(ny * nu).fill(-1)); const p = i & 1; for (let k = 0; k < nu; k++) for (let j = 0; j < ny; j++) if ([-.38, 0, .38].some(q => F(i + q, u0 + (k + .5) * eu, a + (j + .5) * ey) < 0)) m[k * ny + j] = 2;
+    for (let q = 0; q < m.length; q++) { if (m[q] !== 2) continue; const L = [q]; m[q] = 3; let A = 0, B = 0; for (let h = 0; h < L.length; h++) { const c = L[h], j = c % ny, k = (c - j) / ny; if (!j) A = 1; if (j === ny - 1) B = 1; const mira = (k, j) => { if (C.ce) k = (k + nu) % nu; if (k < 0 || k >= nu || j < 0 || j >= ny) return; const d = k * ny + j; if (m[d] === 2) { m[d] = 3; L.push(d); } }; mira(k, j + 1); mira(k, j - 1); mira(k + 1, j); mira(k - 1, j); } const o = p ? (B || !A ? 1 : 0) : A || !B ? 0 : 1; for (const c of L) m[c] = o; } return m; };
+  const due = (i, u, y) => { const m = tro(i), j = clamp(Math.floor((y - a) / ey), 0, ny - 1), k = clamp(Math.floor((u - u0) / eu), 0, nu - 1); for (let r = 0; r < 5; r++) for (let q = -r; q <= r; q++) for (let h = -r; h <= r; h++) { if (Math.max(Math.abs(q), Math.abs(h)) !== r) continue; let c = k + h; if (C.ce) c = (c + nu) % nu; if (j + q < 0 || j + q >= ny || c < 0 || c >= nu) continue; const o = m[c * ny + j + q]; if (o >= 0) return o; } return mod(i) & 1; }, cen = P => { let x = 0, y = 0, z = 0; for (const p of P) { x += p[0]; y += p[1]; z += p[2]; } const l = P.length; return [C.u(x / l, z / l), y / l]; };
+  const gv = W.map(([, g]) => V.map(p => g(p[0], p[1], p[2]))), sv = V.map(p => s(p[0], p[1], p[2]));
+  T.forEach(t => {
+    const s0 = sv[t[0]]; let li = t.map(i => [...V[i], ...gv.map(q => q[i]), n ? sv[i] + n * Math.round((s0 - sv[i]) / n) : sv[i]]); const S = []; for (let k = 0; k < W.length && li; k++) { const [A, B] = Maciza.corta(li, li.map(p => p[6 + k])); if (A) S.push([k + 1, A]); li = B; } if (li) S.push([0, li]);
+    for (const [pn, P] of S) { const [L, R] = Maciza.corta(P, P.map(p => p[1] - a)); if (L) pon(0, pn, L); if (!R) continue; let [K, U] = Maciza.corta(R, R.map(p => p[1] - b)); if (U) pon(1, pn, U); while (K) { const i = Math.floor(Math.min(...K.map(p => p[iS])) + .5 + 1e-7), [A, B] = Maciza.corta(K, K.map(p => p[iS] - i - .5)); if (A) pon(due(i, ...cen(A)), pn, A); K = B; } }
+  });
+  /* caras de los dientes. Cada una es una rejilla sobre su propia superficie, recortada por donde se acaba la figura */
+  const e = .004, i1 = n ? n - 1 : Math.ceil(Math.max(...sv) + .5), i0 = n || C.ce ? 0 : -i1, P3 = (t, u, y) => { const [x, z] = en(t, u, y); return [x, y, z]; }, rej = (g, A, nA, B, nB, h) => { const v = []; for (let i = 0; i <= nA; i++) for (let j = 0; j <= nB; j++) { const p = g(A[0] + (A[1] - A[0]) * i / nA, B[0] + (B[1] - B[0]) * j / nB); v.push([...p, f(...p), i, j]); } for (let i = 0; i < nA; i++) for (let j = 0; j < nB; j++) { const o = i * (nB + 1) + j, [K] = Maciza.corta([v[o], v[o + nB + 1], v[o + nB + 2], v[o + 1]], [o, o + nB + 1, o + nB + 2, o + 1].map(q => v[q][3])); if (K) h(K, (A[0] + (A[1] - A[0]) * (i + .5) / nA), B[0] + (B[1] - B[0]) * (j + .5) / nB); } };
+  for (let i = i0; i < i1 + (n ? 1 : 0); i++) rej((u, y) => P3(i + .5, u, y), [u0, u1], nu, [a, b], ny, (K, u, y) => {
+    const p = due(i, u, y), q = due(i + 1, u, y); if (p === q) return; const N = K.map(k => { const U = u0 + (u1 - u0) * k[4] / nu, Y = a + (b - a) * k[5] / ny, o = P3(i + .5, U, Y), A = P3(i + .5, U + e, Y), B = P3(i + .5, U, Y + e), D = P3(i + .55, Math.max(U, .02), Y), O = P3(i + .5, Math.max(U, .02), Y); let N = V3.n(V3.cr(V3.sub(A, o), V3.sub(B, o))); if (N.some(q => !isFinite(q))) N = [1, 0, 0]; return V3.dot(N, V3.sub(D, O)) < 0 ? N.map(q => -q) : N; });
+    pon(p, co, K, N); pon(q, co, K.slice().reverse(), N.slice().reverse().map(q => q.map(v => -v)));
+  });
+  for (const [y, d] of [[a, 1], [b, 0]]) for (let i = i0; i <= i1; i++) rej((u, t) => P3(t, u, y), [u0, u1], nu, [C.ce && !i ? 0 : i - .5, i + .5], C.ce || n ? 3 : 4, (K, u) => { if (due(i, u, y) !== d) return; pon(0, co, K, [[0, 1, 0]]); pon(1, co, K.slice().reverse(), [[0, -1, 0]]); });
+  r = { L: Q.map((q, i) => ({ me: q.filter(p => p.x.length).map(({ m, v, x }) => m === 'corte' ? derecha3({ m, v, x }) : { m, v, x }), id: id + '_' + i })), y1: V.reduce((m, p) => Math.max(m, p[1]), 0) }; Maciza.une(r.L); Maciza.m.set(id, r); if (Maciza.m.size > 30) Maciza.m.delete(Maciza.m.keys().next().value); return r;
+};
 /* por dónde se corta cada figura: [altura del centro de los dientes, largo de los dientes], sobre el alto total. Las que no están se quedarían en trozos sueltos */
 const CORTES = { esfera: 0.5, cubo: 0.5, cilindro: 0.5, rosca: 0.5, huevo: 0.5, reloj: 0.5, yoyo: 0.7, cono: 0.26, piramide: 0.26, diamante: 0.66, gota: 0.34, oso: 0.5, cerdo: 0.5, pez: [0.5, 0.2], gato: 0.46, conejo: 0.38, pato: 0.38, jarron: 0.46, barril: 0.5, torreon: 0.46, taza: 0.46, engrane: [0.58, 0.2], bombilla: 0.66, botella: 0.38, peon: 0.26, bolo: 0.34, copa: 0.66, casa: 0.46, cohete: 0.38, corona: 0.3, llave: 0.7, corazon: 0.58, seta: 0.66, calabaza: 0.46, nube: 0.5, pina: 0.38, manzana: 0.46, cactus: [0.38, 0.2], estrella: 0.46, luna: 0.42, abeto: 0.42, helado: 0.58, muneco: 0.42, octaedro: 0.54, dodecaedro: 0.5, cruz: 0.5, salomonica: 0.54, rana: 0.46, tortuga: 0.38, elefante: 0.58, ballena: 0.54, pollito: 0.38, dino: 0.42, pulpo: 0.54, campana: 0.38, candado: 0.34, tetera: 0.46, tren: 0.5, robot: [0.54, 0.2], sofa: 0.42, castillo: 0.26, fresa: 0.46, pera: 0.3, platano: 0.34, magdalena: 0.38, hamburguesa: 0.54, hueso: 0.5, calavera: 0.58, fantasma: 0.42, volcan: 0.3 };
 /* figuras sencillas; las demás son complejas */
@@ -269,34 +329,34 @@ class Rigida {
 }
 SCENES.pliega = class extends Ablanda {
   init() {
-    const { R } = this; this.v = this.o('v', () => 1); this.gr = this.o('gr', () => R.pick(['s', 'x'])); const P = this.P = R.pick(TORREM), a = hex(P[0]), b = hex(P[1]), lum = a[0] * .3 + a[1] * .59 + a[2] * .11; this.gi = R.pick([1, -1]);
+    const { R } = this; this.v = this.o('v', () => 1); this.gr = this.o('gr', () => R.pick(['s', 'x', 'b', 'b'])); const P = this.P = R.pick(TORREM), a = hex(P[0]), b = hex(P[1]), lum = a[0] * .3 + a[1] * .59 + a[2] * .11; this.gi = R.pick([1, -1]);
     this.luces({ bg0: a, bg1: b, cielo: mixL([.68, .70, .76], a, .3), tierra: mixL(b, [.45, .44, .46], .4), kc: [2.7, 2.6, 2.45], osc: lum < .5, bloom: .12 }); this.sitio3(this.gi * .35); this.si.y0 = 0;
     /* arriba y abajo van las dos mitades de la misma figura, cortada con dientes: al juntarse queda entera, sin junta */
-    const gr = this.gr, f = R.pick(Object.keys(FIGUR).filter(k => CORTES[k] && (gr === 's' || gr === 'c' ? SENCI.has(k) : gr === 'x' ? !SENCI.has(k) : gr === 'm' || FIGUR[k][4] === gr))), V0 = viste(f, 2.6, 1.5), es = Math.min(1, 1.52 / Maciza.mide(V0.G)[1]), V = es < 1 ? viste(f, 2.6 * es, 1.5 * es) : V0, G = V.G;
+    const gr = this.gr, f = this.O._f || R.pick(Object.keys(FIGUR).filter(k => CORTES[k] && (gr === 's' || gr === 'c' ? SENCI.has(k) : gr === 'x' ? !SENCI.has(k) : gr === 'm' || FIGUR[k][4] === gr))), V0 = viste(f, 2.6, 1.5), es = Math.min(1, 1.52 / Maciza.mide(V0.G)[1]), V = es < 1 ? viste(f, 2.6 * es, 1.5 * es) : V0, G = V.G;
     /* mármoles que se distingan bien: la figura, de uno que le pegue o de la paleta */
     const col = k => hex(MARMO[k][0]).map(Math.sqrt), dis = (a, b) => Math.hypot(...col(a).map((v, i) => v - col(b)[i])), elige = (L, no, m) => { const Q = L.filter(k => no.every(j => dis(j, k) > m)); return Q.length ? R.pick(Q) : R.pick(Object.keys(MARMO).filter(k => no.every(j => dis(j, k) > m))); }, nat = DETA[f].n || P[3], mf = R.pick(R.r(0, 1) < .8 || 'an'.includes(FIGUR[f][4]) ? nat : P[3]), ms = elige(['calacata', 'carrara', 'crema', 'rosa', 'miel', ...P[3]], [mf], .24), mc = elige(['calacata', 'crema', 'miel', 'coral', 'turquesa', 'azul', 'ciruela', ...P[2], ...P[3]], [mf], .45);
     /* de qué va cada parte, según el mármol que la rodea */
-    const parte = (m, r) => m === '' ? r : m === 'L' ? ['calacata', 'crema', 'carrara', 'rosa'].find(k => dis(k, r) > .20) : m === 'luz' ? (dis(r, 'negro') < .55 ? 'negro' : 'carrara') : m === 'ojo' ? (dis(r, 'negro') < .55 ? 'oro' : m) : m === 'oro' ? m : m === 'S' || dis(m, r) < .16 ? ms : m, [c, kd] = [CORTES[f]].flat(), [yh, rh] = Maciza.mide(G), d = Math.max(.30, (kd || .27) * yh), a0 = c * yh - d / 2, b0 = a0 + d, g = G[0], M = Maciza.hace(f, G, V.W, a0, b0), o = [R.r(0, 40), R.r(0, 40), R.r(0, 40)];
+    const parte = (m, r) => m === '' ? r : m === 'L' ? ['calacata', 'crema', 'carrara', 'rosa'].find(k => dis(k, r) > .20) : m === 'luz' ? (dis(r, 'negro') < .55 ? 'negro' : 'carrara') : m === 'ojo' ? (dis(r, 'negro') < .55 ? 'oro' : m) : m === 'oro' ? m : m === 'S' || dis(m, r) < .16 ? ms : m, [c, kd] = [CORTES[f]].flat(), [yh, rh] = Maciza.mide(G), fina = kd || Math.min(G[1], G[3]) < .55, az = R.pick(fina ? ['laminas', 'olas', 'zigzag'] : FIGUR[f][4] === 'b' ? ['laminas', ...Object.keys(Diente.T)] : ['laminas', 'laminas', 'laminas', 'laminas', ...Object.keys(Diente.T)]), cz = this.o('cz', () => az), co = this.O._c || (fina && !['olas', 'zigzag'].includes(cz) ? 'laminas' : cz), nv = R.i(1, 4), hc = k => Diente.T[co](new RNG(nv * 77), k), ro = co !== 'laminas' && hc(0).k, d = Math.max(.30, (ro ? .40 : kd || .27) * yh), a0 = Math.max(.10, c * yh - d / 2), b0 = a0 + d, g = G[0], dn = this.dn = co === 'laminas' ? { k: 0, per: 180 } : hc(a0), M = co === 'laminas' ? Maciza.hace(f, G, V.W, a0, b0) : Maciza.talla(f + '_' + co + nv, G, V.W, a0, b0, dn), o = [R.r(0, 40), R.r(0, 40), R.r(0, 40)];
     /* la misma veta en las dos mitades. Para los choques, cada una es maciza hasta la punta de sus dientes */
-    this.dz = d; this.fj = f; this.pt = M.L.map((L, n) => ({ L, G: n ? [(x, y, z) => Math.max(g(x, y, z), a0 - y), G[1], G[2], G[3]] : [(x, y, z) => Math.max(g(x, y, z), y - b0), G[1], G[2], G[3]], o, me: L.me.map((q, i) => [L.id + '_' + i, q, q.m === 'corte' ? 'corte' : parte(q.m, mf)]) })); for (const q of this.pt) q.f = q.G[0]; this.mc = mc; this.y1 = yh; this.rh = rh;
+    this.dz = d; this.fj = f; this.gz = co !== 'laminas' || FIGUR[f][4] === 'b'; this.pt = M.L.map((L, n) => ({ L, G: n ? [(x, y, z) => Math.max(g(x, y, z), a0 - y), G[1], G[2], G[3]] : [(x, y, z) => Math.max(g(x, y, z), y - b0), G[1], G[2], G[3]], o, me: L.me.map((q, i) => [L.id + '_' + i, q, q.m === 'corte' ? 'corte' : parte(q.m, mf)]) })); for (const q of this.pt) q.f = q.G[0]; this.mc = mc; this.y1 = yh; this.rh = rh;
     this.la = R.pick([1, -1]); this.fz3 = this.ensaya(); this.endT = this.fz3.T / this.v; this.fadeT = .001; this.TT = []; this.listo = true;
   }
   /* calcula todas las tomas de una vez. La base no para de girar; la pieza cae, choca, rebota y se va o se queda encima, y se corta a la siguiente con el
      mismo plano. El número es lo que coincide el giro de la pieza con el de la base: sólo si llega clavada, se cuela.
      M: 120 veces por segundo, [x, y, z, giro de la pieza (4), giro de la base]; gol: [momento, fuerza, ¿final?]; roz: cuánto roza; in4: [corte, golpe, reposo] */
   ensaya() {
-    const { R } = this, H = 1 / 480, G = 11.5, U = PRECIS.length - 1, M = [], gol = [], roz = [], gir = [], in4 = [], su = YPIE, pr = this.dz, te = su + pr, y1 = te + 1.15, v0 = 1, W = .62 * this.la, C = new Rigida(this.pt[1], this.pt[0], YPIE), tc = (Math.sqrt(v0 * v0 + 2 * G * (y1 - te)) - v0) / G; let t = 0, n = 0;
+    const { R } = this, me = this.dn.per * PI / 360, kt = this.dn.k, H = 1 / 480, G = 11.5, U = PRECIS.length - 1, M = [], gol = [], roz = [], gir = [], in4 = [], su = YPIE, pr = this.dz, te = su + pr, y1 = te + 1.15, v0 = 1, W = .62 * this.la, C = new Rigida(this.pt[1], this.pt[0], YPIE), tc = (Math.sqrt(v0 * v0 + 2 * G * (y1 - te)) - v0) / G; let t = 0, n = 0;
     for (let k = 0; k <= U; k++) {
-      while (n % 4) n++, t += H; const t0 = t; let g1 = 0, fin = 0, ul = -1, fu = 0; const fi = this.gi * .42 - W * .55 + (k < U ? R.r(-.25, .25) : 0), fa = (1 - PRECIS[k] / 100) * PI / 2, a0 = fi - Math.sign(W) * fa - W * tc;
+      while (n % 4) n++, t += H; const t0 = t; let g1 = 0, fin = 0, ul = -1, fu = 0; const fi = this.gi * .42 - W * .55 + (k < U ? R.r(-.25, .25) : 0), fa = (1 - PRECIS[k] / 100) * (me < 1 ? me * 2 : PI / 2), a0 = fi - Math.sign(W) * fa - W * tc, wy = this.gz && k < U ? R.pick([1, -1]) * R.r(1.1, 3.0) : 0, f0 = fi - wy * tc;
       if (k < U) {
         /* cae un poco ladeada: menos cuanto más se acerca al cien */
-        const b = [.40, .35, .30, .25, .20][k] * R.r(.8, 1.15), d = R.r(0, TAU), s = Math.sin(b / 2), q0 = [Math.cos(d) * s, 0, Math.sin(d) * s, Math.cos(b / 2)], c = Math.cos(fi / 2), z = Math.sin(fi / 2), q = [q0[0] * c - q0[2] * z, q0[3] * z, q0[2] * c + q0[0] * z, q0[3] * c], la = R.r(0, TAU), lr = R.r(.12, .34), lx = Math.cos(la) * lr, lz = Math.sin(la) * lr; C.suelta(lx, y1 + C.c[1], lz, q, [0, -v0, 0], [R.r(-.5, .5), R.r(-.2, .2), R.r(-.5, .5)]);
+        const b = [.40, .35, .30, .25, .20][k] * R.r(.8, 1.15), d = R.r(0, TAU), s = Math.sin(b / 2), q0 = [Math.cos(d) * s, 0, Math.sin(d) * s, Math.cos(b / 2)], c = Math.cos(f0 / 2), z = Math.sin(f0 / 2), q = [q0[0] * c - q0[2] * z, q0[3] * z, q0[2] * c + q0[0] * z, q0[3] * c], la = R.r(0, TAU), lr = R.r(.12, .34), lx = Math.cos(la) * lr, lz = Math.sin(la) * lr; C.suelta(lx, y1 + C.c[1], lz, q, [0, -v0, 0], [R.r(-.5, .5), wy || R.r(-.2, .2), R.r(-.5, .5)]);
         for (;;) { const a = a0 + W * (t - t0), go = C.paso(H, a, W, G); t += H; if (go > .55) { if (!g1) g1 = t; if (t - ul > .075) { gol.push([t, go, 0]); ul = t; } else { const q = gol[gol.length - 1]; q[1] = Math.max(q[1], go); } } if (!g1 && t > t0 + 1.2) g1 = t; if (++n % 4 === 0) { M.push([...C.sitio(), ...C.q, a + W * H]); roz.push(0); gir.push(C.nk ? Math.hypot(...C.w) * .17 + Math.hypot(C.v[0], C.v[2]) * .30 : 0); } if (Math.hypot(C.x[0], C.x[2]) > 3.1) fu += H; if (g1 && (t > g1 + 1.65 || fu > .10 && t > g1 + .9) && n % 4 === 0) break; }
       } else {
         /* las láminas se cruzan: entra frenada por el roce, ya girando con la base, y baja sin prisa hasta el fondo */
-        const vm = Math.max(.34, pr / 1.35); let y = y1, v = -1, a = a0, g = fi, w = W; while (!fin || t < fin + 2.4) { v -= G * H; if (y < te) { if (!g1) g1 = t; const h = clamp((te - y) / .10); if (v < -vm) v += (-vm - v) * (1 - Math.exp(-H * 42 * h)); } y += v * H; if (y <= su) { y = su; if (!fin) { fin = t; gol.push([t, -v, 1]); } v = 0; } if (g1) w += (W * .34 - w) * H * 1.1; a += w * H; if (g1) g = a; t += H; if (++n % 4 === 0) { M.push([0, y, 0, 0, Math.sin(g / 2), 0, Math.cos(g / 2), a]); roz.push(!fin && y < te ? -v : 0); gir.push(0); } }
+        const vm = Math.max(.34, pr / 1.35), rl = y => { const q = clamp((y - te) / .6); return kt * (Math.min(pr, y - su) + .6 * (q - q * q * q + q * q * q * q / 2)); }; let y = y1, v = -1, a = a0, g = fi, w = W; while (!fin || t < fin + 3.6) { v -= G * H; if (y < te) { if (!g1) g1 = t; const h = clamp((te - y) / .10); if (v < -vm) v += (-vm - v) * (1 - Math.exp(-H * 42 * h)); } y += v * H; if (y <= su) { y = su; if (!fin) { fin = t; gol.push([t, -v, 1]); } v = 0; } if (g1) w += ((fin ? Math.sign(W) * (.16 + 1.9 * Math.sin(PI * clamp((t - fin - .5) / 2.9)) ** 2) : W * .34) - w) * H * (fin ? 6 : 1.1); a += w * H; if (g1) g = a; t += H; if (++n % 4 === 0) { const q = (g + rl(y)) / 2; M.push([0, y, 0, 0, Math.sin(q), 0, Math.cos(q), a]); roz.push(!fin && y < te ? -v : 0); gir.push(fin ? Math.min(.5, Math.abs(w) * .22) : 0); } }
       } in4.push([t0, g1, fin || t]);
-    } return { M, gol, roz, gir: this.funde(gir, in4), in4, T: t, alto: y1 + this.y1, fin: su + this.y1, W };
+    } return { M, gol, roz, gir: this.funde(gir, in4), in4, T: t, alto: y1 + this.y1, fin: su + this.y1, W, me: me < 1 ? me * 2 : PI / 2 };
   }
   /* el rodar, sin saltos: sube y baja despacio dentro de cada toma */
   funde(A, I) { const o = new Float32Array(A.length); let e = 0, k = 1; for (let i = 0; i < A.length; i++) { if (k < I.length && i >= Math.round(I[k][0] * 120)) { e = 0; k++; } e += (A[i] - e) * (A[i] > e ? .06 : .05); o[i] = e; } return o; }
@@ -307,11 +367,11 @@ SCENES.pliega = class extends Ablanda {
   update(dt) {
     const E = this.fz3, u = this.t * this.v; this.gs ||= new Set(); E.goz ||= this.toques(E.gol); E.goz.forEach(([t, w, f], n) => {
       if (u < t - .14 || u > t + .05 || this.gs.has(n)) return; this.gs.add(n); const r = this.R.r(.97, 1.03), en = Math.max(1e-4, (t - u) / this.v - .015);
-      /* mármol pulido que se posa sobre paño: más grave cuanto más pesa; flojo, casi un susurro */
-      if (f) this.so('posa', .9, 0, r, 0, en); else if (w > 2.6) this.so('losa', clamp(.36 + .05 * w, .1, .75), 0, lerp(1.0, .86, clamp(w / 9)) * r, 0, en); else this.so('losita', .16 + .12 * w, 0, .96 * r, 0, en);
+      /* piedra pulida muy cerca del oído: un toque redondo, con su cuartito detrás. El último se posa hondo */
+      const p = this.R.r(-.22, .22); if (f) { this.so('mpon', 1, 0, r, 0, en); } else if (w > 1.9) this.so('mtok', clamp(.34 + .055 * w, .1, .8), p, lerp(1.06, .92, clamp(w / 8)) * r, 0, en); else this.so('mtic', .30 + .20 * w, p, .98 * r, 0, en);
     });
-    /* y entre toque y toque, la piedra que rueda y se acomoda, muy bajito */
-    const s = this.lee3(E.roz, u), g = this.lee3(E.gir, u); if (s > .05) this.cama('roza', .8 * Math.pow(Math.min(1, s / 1.1), .7), 2, 0, .92); if (g > .06) this.cama('gira', .7 * Math.pow(Math.min(1, g), .8), 2, 0, .95);
+    /* al encajar, piedra contra piedra, lisa y despacio; entre toque y toque, sólo un roce muy leve */
+    const s = this.lee3(E.roz, u), g = this.lee3(E.gir, u); if (s > .05) this.cama('mroce', .95 * Math.pow(Math.min(1, s / 1.1), .7), 2, 0, .95); else if (g > .08) this.cama('mroce', .30 * Math.pow(Math.min(1, g), .9), 2, 0, .84);
   }
   /* de una ristra de golpecitos sólo se oye el que manda: los demás son el mismo apoyo y ensucian */
   toques(G) { const o = []; for (const q of G) { const a = o[o.length - 1]; if (q[2] || !a || q[0] - a[0] > .30 && q[1] > .9 || q[0] - a[0] > .17 && q[1] > 1.5 && q[1] > a[1] * .8) o.push([...q]); else if (q[0] - a[0] < .05) a[1] = Math.max(a[1], q[1]); } return o; }
@@ -322,6 +382,6 @@ SCENES.pliega = class extends Ablanda {
       const [x, y, z, a1, a2, a3, a4, b] = this.lee3(E.M, u), l = 1 / Math.hypot(a1, a2, a3, a4), qb = [0, Math.sin(b / 2), 0, Math.cos(b / 2)]; t3.pon(cil, [{ y: .17, s: [1.50, .17, 1.50], q: qb, c: hex(pie[0]), o: [3, 1, 2] }, { y: .38, s: [1.37, .06, 1.37], q: qb, c: hex(pie[0]), o: [7, 1, 2] }], mm(pie)); t3.pon(t3.malla('toroT', () => toro3(1.405, .042)), [{ y: .335, c: OR }], met);
 T3.forEach((L, n) => { if (n || !this.oculta) for (const [M, c, k, o, m] of L) if (m !== 'corte' || u < pl) t3.pon(M, [n ? { x, y, z, q: [a1 * l, a2 * l, a3 * l, a4 * l], c, o } : { y: YPIE, q: qb, c, o }], k); });
     }, { foco: D - .7, ap: .010, mx: .007, velo: [.80, .88] });
-    const cae = u0 >= gp, pc = cae ? PRECIS[n] : clamp(Math.floor(PRECIS[n] - Math.abs(E.W) * (gp - u0) / (PI / 2) * 100), 0, 99), col = !cae ? [1, .72, .20] : n === UL ? [.18, .80, .44] : [.94, .25, .27]; this.barra(g, pc + '%', 1 + (cae ? .14 * Math.exp(-(u0 - gp) * 8) : 0), Math.max(.06, pc / 100), col, 0);
+    const cae = u0 >= gp, pc = cae ? PRECIS[n] : clamp(Math.floor(PRECIS[n] - Math.abs(E.W) * (gp - u0) / E.me * 100), 0, 99), col = !cae ? [1, .72, .20] : n === UL ? [.18, .80, .44] : [.94, .25, .27]; this.barra(g, pc + '%', 1 + (cae ? .14 * Math.exp(-(u0 - gp) * 8) : 0), Math.max(.06, pc / 100), col, 0);
   }
 };

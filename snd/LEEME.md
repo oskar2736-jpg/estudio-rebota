@@ -33,6 +33,14 @@ Los materiales de «Doblar materiales», también con grabaciones reales de free
 
 Las posiciones están en la constante RELAX3 de js/sound.js.
 
+# marmol.mp3
+
+La piedra de «¿Encaja el mármol?», sólo con grabaciones reales de freesound (CC0 1.0), con la entrada redondeada y los agudos bajados:
+- toques de piedra sobre tabla y sobre corcho (mtok, mtic, mpon): 588317, 875427, 733927
+- piedra que se desliza (mroce): 424169
+
+Las posiciones están en la constante RELAX4 de js/sound.js.
+
 # Acabado suave
 
 A las dos pistas se les ha dado el mismo repaso, sobre las mismas grabaciones y sin mover ningún tiempo: el arranque de cada golpe se redondea (de 1-3 ms a 3-12 ms), los agudos que raspan bajan entre 5 y 11 dB, los graves cálidos suben un poco y, en Prueba, se añade un reflejo cortísimo de cerca (no es una sala).

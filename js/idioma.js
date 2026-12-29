@@ -636,7 +636,7 @@ Una gominola baja cinco veces por el mismo recorrido, cada vez más blanda y cad
 Circuito | Course
 Encaje exacto | Exact fit
 ¿Encaja el mármol? | Will the marble fit?
-Media figura de mármol cae sobre su otra mitad, que no para de girar. Si no llega clavada, rebota y sale rodando; al 100 %, se cuelan una en la otra y queda una sola figura. Hay 70 figuras, sencillas y complejas. | Half a marble figure drops onto its other half, which never stops spinning. If it is not spot on, it bounces and rolls away; at 100%, they slide into each other and become one single figure. 70 figures, simple and complex.
+Media figura de mármol cae sobre su otra mitad, que no para de girar. Si no llega clavada, rebota y sale rodando; al 100 %, se cuelan una en la otra y queda una sola figura. Hay 104 figuras, muchas abstractas, y 12 formas de encajar; en algunas, la pieza entra girando como un tornillo. | Half a marble figure drops onto its other half, which never stops spinning. If it is not spot on, it bounces and rolls away; at 100%, they slide into each other and become one single figure. 104 figures, many of them abstract, and 12 ways to fit; in some, the piece spins in like a screw.
 Sencillas | Simple
 Complejas | Complex
 De 1 cara a seda | From 1 face to silk
@@ -646,13 +646,31 @@ Por el tubo | Down the tube
 Una barra tiene que bajar por un tubo de cristal en espiral y colarse por el agujero. Dura no entra; blanda, se desliza hasta el fondo. | A bar has to go down a spiral glass tube and slip into the hole. Hard, it won't fit; soft, it slides all the way down.
 Canal curvo | Winding channel
 Una cápsula intenta atravesar un canal curvo tallado en un bloque, cada vez más blanda, hasta que lo recorre entero. | A capsule tries to get through a curved channel carved in a block, softer each time, until it makes it all the way.
-Una pieza llena de láminas, arcos o púas cae sobre su pareja, que no para de girar. Si llega torcida, rebota; al 100 %, se cruzan sin rozarse. | A piece full of fins, arcs or spikes drops onto its match, which never stops spinning. Off by a little, it bounces away; at 100%, they slide into each other without touching.
+Una pieza abstracta llena de láminas, anillos o púas cae girando sobre su pareja, que tampoco para. Si llega torcida, rebota; al 100 %, se cruzan sin rozarse. Hay 17 piezas, y tres entran como un tornillo. | An abstract piece full of fins, rings or spikes spins as it drops onto its match, which never stops either. Off by a little, it bounces away; at 100%, they slide into each other without touching. 17 pieces, and three of them go in like a screw.
 Cápsulas que se cruzan | Interlocking capsules
 Rueda de arcos | Wheel of arcs
 Bola de púas | Spiked ball
 Turbina | Turbine
 Pieza | Piece
 Bola de láminas | Slatted ball
+Abstractas | Abstract
+Forma de encajar | Way to fit
+Láminas | Fins
+Zigzag | Zigzag
+Porciones | Slices
+Remolino | Swirl
+Rizos | Curls
+Tornillo | Screw
+Broca | Drill bit
+Rosca | Thread
+Cuadrados | Squares
+Estrellas | Stars
+Pétalos | Petals
+Rayos | Lightning
+Trenza | Braid
+Cuadrados girados | Twisted squares
+Laberinto | Maze
+Cruz | Cross
 Tres embudos | Three funnels
 Una gominola tiene que colarse por tres embudos de cristal, cada uno más estrecho. Cada vez llega más lejos, hasta que llena el vaso justo al ras. | A gummy has to squeeze through three glass funnels, each one narrower. It gets further every time, until it fills the glass right to the rim.
 La prensa blanda | The soft press
