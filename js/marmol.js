@@ -365,13 +365,13 @@ SCENES.pliega = class extends Ablanda {
   /* valor entre dos muestras, sin mezclar nunca dos tomas */
   lee3(A, u) { const I = this.fz3.in4, n = this.toma(u), f = clamp(u * 120, Math.round(I[n][0] * 120), A.length - 1.001), i = f | 0, c = I[n + 1], j = c && i + 1 >= Math.round(c[0] * 120) ? i : i + 1, k = f - i; return Array.isArray(A[0]) ? A[i].map((q, m) => lerp(q, A[j][m], k)) : lerp(A[i], A[j], k); }
   update(dt) {
-    const E = this.fz3, u = this.t * this.v; this.gs ||= new Set(); E.goz ||= this.toques(E.gol); E.goz.forEach(([t, w, f], n) => {
-      if (u < t - .14 || u > t + .05 || this.gs.has(n)) return; this.gs.add(n); const r = this.R.r(.97, 1.03), en = Math.max(1e-4, (t - u) / this.v - .015);
-      /* piedra pulida muy cerca del oído: un toque redondo, con su cuartito detrás. El último se posa hondo */
-      const p = this.R.r(-.22, .22); if (f) { this.so('mpon', 1, 0, r, 0, en); } else if (w > 1.9) this.so('mtok', clamp(.34 + .055 * w, .1, .8), p, lerp(1.06, .92, clamp(w / 8)) * r, 0, en); else this.so('mtic', .30 + .20 * w, p, .98 * r, 0, en);
+    const E = this.fz3, u = this.t * this.v, [x] = this.lee3(E.M, u); this.gs ||= new Set(); E.goz ||= this.toques(E.gol); E.goz.forEach(([t, w, f], n) => {
+      if (u < t - .20 || u > t + .05 || this.gs.has(n)) return; this.gs.add(n); const r = this.R.r(.96, 1.04), en = Math.max(1e-4, (t - u) / this.v), p = clamp(x * .25, -.3, .3) + this.R.r(-.08, .08);
+      /* mármol que se posa en mármol, sin chasquido, y con su arrastre detrás. El último se posa hondo */
+      if (f) this.so('mpon', .85, 0, r, 0, en); else if (w > 1.9) this.so('mtok', clamp(.24 + .035 * w, .1, .50), p, lerp(1.05, .92, clamp(w / 8)) * r, 0, en); else this.so('mtic', (.26 + .17 * w), p, r, 0, en);
     });
-    /* al encajar, piedra contra piedra, lisa y despacio; entre toque y toque, sólo un roce muy leve */
-    const s = this.lee3(E.roz, u), g = this.lee3(E.gir, u); if (s > .05) this.cama('mroce', .95 * Math.pow(Math.min(1, s / 1.1), .7), 2, 0, .95); else if (g > .08) this.cama('mroce', .30 * Math.pow(Math.min(1, g), .9), 2, 0, .84);
+    /* lo que se oye de verdad es el roce: piedra lisa que resbala. Sube al tocar, se va despacio y pasa de un oído al otro con la pieza. Debajo, casi nada, la base que gira */
+    const s = this.lee3(E.roz, u), g = this.lee3(E.gir, u), m = Math.max(s > .05 ? .60 * Math.pow(Math.min(1, s / 1.1), .6) : 0, .46 * Math.pow(Math.min(1, g), 1.1), .012); this.rz = (this.rz ?? .012) + (m - (this.rz ?? .012)) * (m > (this.rz ?? .012) ? .05 : .03); this.cama('mroce', this.rz, 2, clamp(x * .3, -.4, .4), s > .05 ? 1 : .94);
   }
   /* de una ristra de golpecitos sólo se oye el que manda: los demás son el mismo apoyo y ensucian */
   toques(G) { const o = []; for (const q of G) { const a = o[o.length - 1]; if (q[2] || !a || q[0] - a[0] > .30 && q[1] > .9 || q[0] - a[0] > .17 && q[1] > 1.5 && q[1] > a[1] * .8) o.push([...q]); else if (q[0] - a[0] < .05) a[1] = Math.max(a[1], q[1]); } return o; }

@@ -35,9 +35,9 @@ Las posiciones están en la constante RELAX3 de js/sound.js.
 
 # marmol.mp3
 
-La piedra de «¿Encaja el mármol?», sólo con grabaciones reales de freesound (CC0 1.0), con la entrada redondeada y los agudos bajados:
-- toques de piedra sobre tabla y sobre corcho (mtok, mtic, mpon): 588317, 875427, 733927
-- piedra que se desliza (mroce): 424169
+La piedra de «¿Encaja el mármol?», sólo con grabaciones reales de freesound (CC0 1.0). Manda el roce; los toques van flojos:
+- mármol negro que toca mármol (mtok, mtic, mpon): 593486, sin el chasquido del primer instante, con un poco del mismo roce detrás
+- piedra lisa que resbala (mroce): una piedra que frota el borde de un plato de porcelana (583994) y un cuenco de cristal que se desliza por una encimera (323002)
 
 Las posiciones están en la constante RELAX4 de js/sound.js.
 
