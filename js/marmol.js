@@ -366,15 +366,15 @@ SCENES.pliega = class extends Ablanda {
   lee3(A, u) { const I = this.fz3.in4, n = this.toma(u), f = clamp(u * 120, Math.round(I[n][0] * 120), A.length - 1.001), i = f | 0, c = I[n + 1], j = c && i + 1 >= Math.round(c[0] * 120) ? i : i + 1, k = f - i; return Array.isArray(A[0]) ? A[i].map((q, m) => lerp(q, A[j][m], k)) : lerp(A[i], A[j], k); }
   update(dt) {
     const E = this.fz3, u = this.t * this.v, [x] = this.lee3(E.M, u); this.gs ||= new Set(); E.goz ||= this.toques(E.gol); E.goz.forEach(([t, w, f], n) => {
-      if (u < t - .20 || u > t + .05 || this.gs.has(n)) return; this.gs.add(n); const r = this.R.r(.97, 1.03), en = Math.max(1e-4, (t - u) / this.v), p = clamp(x * .2, -.25, .25);
+      if (u < t - .32 || u > t + .05 || this.gs.has(n)) return; this.gs.add(n); const r = this.R.r(.97, 1.03), en = Math.max(1e-4, (t - u) / this.v), p = clamp(x * .2, -.25, .25);
       /* nada de piedra: cada apoyo es blando y redondo. El último se posa hondo */
-      if (f) this.so('mpon', .60, 0, r, 0, en); else if (w > 2.2) this.so('mtok', clamp(.22 + .03 * w, .26, .44), p, r, 0, en); else this.so('mtic', .24 + .05 * w, p, r, 0, en);
+      if (f) this.so('mpon', .34, 0, r, 0, en); else if (w > 2.2) this.so('mtok', clamp(.14 + .015 * w, .16, .24), p, r, 0, en); else this.so('mtic', .12 + .03 * w, p, r, 0, en);
     });
     /* el roce respira: sube y se va muy despacio con el movimiento, y pasa un poco de un oído al otro */
-    const s = this.lee3(E.roz, u), g = this.lee3(E.gir, u), m = Math.max(s > .05 ? .46 * Math.pow(Math.min(1, s / 1.1), .6) : 0, .40 * Math.min(1, g), .02); this.rz = (this.rz ?? .02) + (m - (this.rz ?? .02)) * (m > (this.rz ?? .02) ? .028 : .013); this.cama('mroce', this.rz, 2, clamp(x * .3, -.35, .35), 1);
+    const s = this.lee3(E.roz, u), g = this.lee3(E.gir, u), m = Math.max(s > .05 ? .30 * Math.pow(Math.min(1, s / 1.1), .6) : 0, .18 * Math.min(1, g), .02); this.rz = (this.rz ?? .02) + (m - (this.rz ?? .02)) * (m > (this.rz ?? .02) ? .016 : .008); this.cama('mroce', this.rz, 2, clamp(x * .3, -.35, .35), 1);
   }
   /* sólo suena el apoyo que manda en cada momento: los rebotes de alrededor son el mismo y cansan */
-  toques(G) { const o = [], fi = G.find(q => q[2]); for (const q of [...G].sort((a, b) => b[1] - a[1])) if (q[2] || q[1] > 1.1 && !(fi && q[0] > fi[0] - .5) && o.every(a => Math.abs(a[0] - q[0]) > .55)) o.push([...q]); return o.sort((a, b) => a[0] - b[0]); }
+  toques(G) { const o = [], fi = G.find(q => q[2]); for (const q of [...G].sort((a, b) => b[1] - a[1])) if (q[2] || q[1] > 1.4 && !(fi && q[0] > fi[0] - .8) && o.every(a => Math.abs(a[0] - q[0]) > .8)) o.push([...q]); return o.sort((a, b) => a[0] - b[0]); }
   render(g) {
     const t3 = Tres.de(g), t = this.td(g), E = this.fz3, u0 = clamp(t * this.v, 0, E.T), P = this.P, Q = this.pt, cil = cil3(t3), OR = hex(METAL3.oro), met = { mat: 'plastico', r: .16, me: 1 }; this.cam(g); const su = k => k * k * (3 - 2 * k), UL = E.in4.length - 1, [, ge, pl] = E.in4[UL], n = this.toma(u0), [t0, gp] = E.in4[n], k = su(clamp((u0 - ge + .1) / (pl - ge + .7))), alt = E.alto + .12, D0 = Math.max(11.3, alt * 2.5, this.rh * 7.4), D1 = Math.max(10.2, E.fin * 3.6, this.rh * 7.6), D = lerp(D0, D1, k), cy = lerp(alt * .50, E.fin * .70, k), el = lerp(.30, .40, k), mm = q => ({ mat: 'marmol', r: .15, C2: mixL(hex(q[0]), hex(q[1]), .62), C3: OR, ...(q[2] ? { A: [1, 0, 0, 0] } : {}), rel: .25 }), pie = MARMO[P[4]], piel = m => m === 'oro' ? [OR, met] : m === 'corte' ? [hex(MARMO[this.mc][0]), mm(MARMO[this.mc])] : m === 'ojo' ? [hex('#0b0b0f'), { mat: 'plastico', r: .10 }] : [hex(MARMO[m][0]), mm(MARMO[m])], T3 = Q.map(q => q.me.map(([id, M, m]) => [t3.malla('torre' + id, () => M), ...piel(m), q.o, m]));
     Revelado.foto(t3, g, (t3, d) => {
