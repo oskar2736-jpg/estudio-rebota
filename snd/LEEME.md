@@ -35,9 +35,9 @@ Las posiciones están en la constante RELAX3 de js/sound.js.
 
 # marmol.mp3
 
-El sonido de «¿Encaja el mármol?», blando como una almohada, sólo con grabaciones reales de freesound (CC0 1.0). Cada toque sube en unos 200 ms y se va despacio, sin golpe:
-- cada apoyo (mtok, mtic, mpon): almohada 728541, con un poco de edredón 404903
-- el roce (mroce): almohada de plumas 207275 y sábanas con manta 856380, sin agudos
+El sonido de «¿Encaja el mármol?»: dos piezas de madera que chocan, sólo con grabaciones reales de freesound (CC0 1.0). Casi toda la fuerza está entre 400 y 2500 Hz, para que se oiga en el altavoz de un móvil:
+- cada choque (mtok, mtic, mpon): piezas de juegos de mesa 569788 y 555190, con el primer instante redondeado
+- el roce del encaje (mroce): un cajón de madera 649898
 
 Las posiciones están en la constante RELAX4 de js/sound.js.
 
