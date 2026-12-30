@@ -639,6 +639,15 @@ El aro que se enrosca | The screwing ring
 Un aro de aspas cae sobre una torre de aspas retorcidas que no para de girar. Si se desvía unos grados, rebota y vuelca; a 0°, baja dando vueltas hasta el fondo. | A ring of blades drops onto a tower of twisted fins that never stops spinning. A few degrees off and it bounces and tips over; at 0°, it spins all the way down.
 El bloque abierto | The open block
 Una pieza retorcida cae en un bloque abierto por delante, así se ve cómo entra. Falla y falla hasta que al 100 % baja girando, el bloque se cierra y queda todo de una pieza. | A twisted piece drops into a block that is open at the front, so you can see it go in. It misses again and again until, at 100%, it spins down, the block closes and it all becomes one piece.
+Todas a la vez | All at once
+Una chapa con un hueco para cada figura cae sobre varias columnas distintas. O entran todas o no entra ninguna: rebota y vuelca hasta que al 100 % baja de un tirón. | A plate with one hole for each shape drops onto several different columns. Either they all go in or none does: it bounces and tips over until, at 100%, it slides all the way down.
+Los discos que giran | The spinning discs
+Una pieza cae sobre una pila de discos de cristal que giran cada uno a su aire. Falla y falla hasta que los huecos se alinean uno tras otro y baja por todos. | A piece drops onto a stack of glass discs, each spinning its own way. It misses again and again until the holes line up one after another and it slides through them all.
+Alturas | Heights
+Cúpula | Dome
+Valle | Valley
+Chapa | Plate
+Discos | Discs
 Aro | Ring
 Bala | Bullet
 Peonza | Spinning top

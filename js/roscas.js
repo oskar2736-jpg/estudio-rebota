@@ -59,15 +59,18 @@ const matR = (m, i = 0) => m === 'metal' ? { mat: 'plastico', r: .15, me: 1 } : 
    Cada modo dice: su, altura en que se posa; te, donde empieza a entrar; W, lo que gira la base mientras tanto; Wp, lo que gira la pieza al caer; PR, los números; fa(k), lo que le falta por girar */
 class Enrosca extends SCENES.pliega {
   ensaya() {
-    const { R, su, te, W, Wp } = this, kt = this.dn.k, H = 1 / 480, G = 11.5, U = this.PR.length - 1, M = [], gol = [], roz = [], gir = [], in4 = [], pr = te - su, y1 = te + 1.15, v0 = 1, C = new Rigida(this.pt[1], this.pt[0], YPIE), tc = (Math.sqrt(v0 * v0 + 2 * G * (y1 - te)) - v0) / G; let t = 0, n = 0;
+    const { R, su, te, W, Wp } = this, kt = this.dn.k, H = 1 / 480, G = 11.5, U = this.PR.length - 1, M = [], gol = [], roz = [], gir = [], in4 = [], pr = te - su, y1 = te + 1.15, v0 = 1, C = new Rigida(this.pt[1], this.pt[0], YPIE), tc = (Math.sqrt(v0 * v0 + 2 * G * (y1 - te)) - v0) / G; let t = 0, n = 0, rep = 0;
     for (let k = 0; k <= U; k++) {
-      while (n % 4) n++, t += H; const t0 = t; let g1 = 0, fin = 0, ul = -1, fu = 0; const fi = this.fi0 + (k < U ? R.r(-.2, .2) * this.fiv : 0), fa = this.fa(k), a0 = fi - (W ? Math.sign(W) * fa + W * tc : 0), f0 = fi + (W ? 0 : fa * Math.sign(Wp)) - Wp * tc; if (this.hondo) C.b = this.hondo(k);
+      while (n % 4) n++, t += H; const t0 = t, n0 = n, m0 = M.length, o0 = gol.length; let g1 = 0, fin = 0, ul = -1, fu = 0; const fi = this.fi0 + (k < U ? R.r(-.2, .2) * this.fiv : 0), fa = this.fa(k), a0 = fi - (W ? Math.sign(W) * fa + W * tc : 0), f0 = fi + (W ? 0 : fa * Math.sign(Wp)) - Wp * tc; if (this.hondo) C.b = this.hondo(k);
       if (k < U) {
         const b = [.34, .29, .25, .20, .15][k] * R.r(.8, 1.15), d = R.r(0, TAU), s = Math.sin(b / 2), q0 = [Math.cos(d) * s, 0, Math.sin(d) * s, Math.cos(b / 2)], c = Math.cos(f0 / 2), z = Math.sin(f0 / 2), q = [q0[0] * c - q0[2] * z, q0[3] * z, q0[2] * c + q0[0] * z, q0[3] * c], la = R.r(0, TAU), lr = R.r(...this.lr), lx = Math.cos(la) * lr, lz = Math.sin(la) * lr; C.suelta(lx, y1 + C.c[1], lz, q, [0, -v0, 0], [R.r(-.5, .5), Wp || R.r(-.2, .2), R.r(-.5, .5)]);
         for (;;) { const a = a0 + W * (t - t0), go = C.paso(H, a, W, G); t += H; if (go > .55) { if (!g1) g1 = t; if (t - ul > .075) { gol.push([t, go, 0]); ul = t; } else { const q = gol[gol.length - 1]; q[1] = Math.max(q[1], go); } } if (!g1 && t > t0 + 1.2) g1 = t; if (++n % 4 === 0) { M.push([...C.sitio(), ...C.q, a + W * H]); roz.push(0); gir.push(0); } if (Math.hypot(C.x[0], C.x[2]) > 3.1) fu += H; if (g1 && (t > g1 + 1.65 || fu > .10 && t > g1 + .9) && n % 4 === 0) break; }
       } else {
         const vm = Math.max(.5, pr / 1.45), rl = y => { const q = clamp((y - te) / .6); return kt * (Math.min(pr, y - su) + .6 * (q - q * q * q + q * q * q * q / 2)); }; let y = y1, v = -1, a = a0, g = fi, w = W; while (!fin || t < fin + this.cola) { v -= G * H; if (y < te) { if (!g1) g1 = t; const h = clamp((te - y) / .10); if (v < -vm) v += (-vm - v) * (1 - Math.exp(-H * 42 * h)); } y += v * H; if (y <= su) { y = su; if (!fin) { fin = t; gol.push([t, -v, 1]); } v = 0; } const s = this.vuelta(fin ? t - fin : -1); w += (s - w) * H * (fin ? 6 : 1.1) * (g1 ? 1 : 0); a += w * H; if (g1) g = a; t += H; if (++n % 4 === 0) { const q = (g + rl(y)) / 2; M.push([0, y, 0, 0, Math.sin(q), 0, Math.cos(q), a]); roz.push(!fin && y < te ? -v : fin && this.roce ? this.roce(t - fin) : 0); gir.push(0); } }
-      } in4.push([t0, g1, fin || t]);
+      }
+      /* si en una toma mala la pieza acaba colándose sola, esa toma no vale: se vuelve a tirar */
+      if (k < U && this.cuela && rep < 6 && M.slice(m0).some(q => this.cuela(q))) { rep++; k--; t = t0; n = n0; M.length = roz.length = gir.length = m0; gol.length = o0; continue; }
+      rep = 0; in4.push([t0, g1, fin || t]);
     } return { M, gol, roz, gir, in4, T: t, alto: y1 + this.y1, fin: su + this.y1 };
   }
 }
